@@ -1,0 +1,69 @@
+name: Installateur Windows
+
+on:
+  push:
+    branches: [installateur]
+    tags: ["setup-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliothèques
+        run: pip install numpy matplotlib scipy pyinstaller
+      - name: Construire MiniLab.exe
+        run: python outils/construire.py
+      - name: Essayer MiniLab.exe
+        run: python outils/test_exe.py dist/MiniLab/MiniLab.exe
+      - name: Fabriquer l'installateur
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $v = Get-Content build\version.txt
+          & $iscc "/DVersion=$v" outils\installateur.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Installer, vérifier, désinstaller
+        shell: pwsh
+        run: |
+          $v = Get-Content build\version.txt
+          $p = Start-Process "dist\MiniLab-Setup-$v.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=desktopicon,assocm" -Wait -PassThru
+          if ($p.ExitCode) { throw "installation : code $($p.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\MiniLab-App"
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\MiniLab.lnk"
+          if (-not (Test-Path "$app\MiniLab.exe")) { throw "exe absent" }
+          if (-not (Test-Path $menu)) { throw "raccourci du menu Démarrer absent" }
+          $entry = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" | Where-Object DisplayName -eq "MiniLab"
+          if (-not $entry) { throw "absent de la liste des applications installées" }
+          "Liste des applications : $($entry.DisplayName) $($entry.DisplayVersion) / $($entry.Publisher)"
+          Get-StartApps | Where-Object Name -eq "MiniLab" | Format-Table -AutoSize | Out-String
+          if (-not (Test-Path "HKCU:\Software\Classes\MiniLab.m\shell\open\command")) { throw "association .m absente" }
+          python outils/test_exe.py "$app\MiniLab.exe"
+          if ($LASTEXITCODE) { throw "le programme installé échoue" }
+          Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Sleep 8
+          if (Test-Path "$app\MiniLab.exe") { throw "désinstallation incomplète" }
+          if (Test-Path $menu) { throw "raccourci encore présent" }
+          "Installation et désinstallation vérifiées."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniLab-Setup
+          path: dist/MiniLab-Setup-*.exe
+      - name: Publier (seulement sur une étiquette setup-*)
+        if: startsWith(github.ref, 'refs/tags/setup-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $v = Get-Content build\version.txt
+          gh release create "$env:GITHUB_REF_NAME" "dist\MiniLab-Setup-$v.exe" --title "MiniLab $v pour Windows" --notes "Téléchargez MiniLab-Setup-$v.exe puis ouvrez-le. Le programme n'est pas signé : Windows peut afficher un avertissement."
