@@ -1,0 +1,77 @@
+MiniLab 1.2 — environnement de calcul pour fichiers .m
+======================================================
+
+INSTALLATION SUR WINDOWS
+ 1. Installer Python 3.9 ou plus récent (https://www.python.org), en cochant
+    « Add python.exe to PATH ».
+ 2. Décompresser entièrement le dossier MiniLab.
+ 3. Double-cliquer sur Installer.bat (Internet nécessaire cette seule fois).
+ 4. Lancer MiniLab avec son icône sur le Bureau ou dans le menu Démarrer.
+    Ensuite tout fonctionne hors ligne.
+ Désinstaller : Desinstaller.bat dans %LOCALAPPDATA%\Programs\MiniLab
+
+INSTALLER SUR UN PC SANS INTERNET
+ Sur un PC connecté : double-cliquer sur Preparer_hors_ligne.bat, puis copier tout le
+ dossier (avec « paquets ») et l'installateur de Python sur une clé USB. Sur l'autre PC :
+ installer Python, puis Installer.bat. Les deux PC doivent avoir la même version de
+ Python et le même type de Windows (64 bits).
+
+VRAI FICHIER .EXE (facultatif)
+ Construire_executable.bat crée dist\MiniLab\MiniLab.exe, avec l'icône. Le dossier
+ dist\MiniLab se copie sur un autre PC Windows sans y installer Python.
+ (Windows peut afficher un avertissement car le programme n'est pas signé.)
+
+MISES À JOUR
+ A. Par fichier (le plus simple) : Paramètres > « Installer depuis un fichier .zip »,
+    et choisir le fichier MiniLab_maj_X.Y.Z.zip reçu. Fermer puis rouvrir MiniLab.
+ B. En ligne, pour plusieurs PC :
+    1. Créer un dépôt PUBLIC sur https://github.com (compte à vous).
+    2. Y déposer les deux fichiers : manifest.json et MiniLab_maj_X.Y.Z.zip.
+    3. Ouvrir manifest.json sur GitHub, cliquer « Raw », copier l'adresse.
+    4. Sur chaque PC : Paramètres > Adresse de mise à jour > coller > Enregistrer.
+    À la prochaine version, remplacer manifest.json et ajouter le nouveau .zip :
+    chaque PC connecté affiche une demande de mise à jour (rien sans votre accord).
+    Protégez ce compte (mot de passe fort, double authentification) : celui qui
+    contrôle cette adresse contrôle le code que vos PC installent.
+    Pour fabriquer soi-même ces fichiers : changer le numéro dans version.json puis
+    python outils/preparer_mise_a_jour.py
+ Le lanceur (minilab.py) et les bibliothèques ne sont pas modifiés par ces mises à
+ jour ; un tel changement demanderait de relancer Installer.bat.
+
+VOS DONNÉES
+ Réglages, historique, brouillons : %APPDATA%\MiniLab, sur chaque PC uniquement.
+ MiniLab n'est relié ni à Claude ni à vos conversations, et n'envoie rien. Son seul
+ accès à Internet est le téléchargement des mises à jour, et seulement si vous avez
+ indiqué une adresse (le serveur voit alors votre adresse IP, comme tout site web).
+ Ce que vous joignez vous-même à une conversation avec Claude (code, captures) y est
+ en revanche visible : retirez-en les informations personnelles. Ne publiez jamais vos
+ fichiers personnels dans le dépôt des mises à jour.
+
+OUVRIR / ENREGISTRER
+ Dans la fenêtre : coller un chemin (même entre guillemets) puis Entrée ; boutons
+ Documents, Bureau, disques ; « Nouveau dossier ». La case du nom accepte aussi un
+ chemin complet. La case « Dossier courant » à gauche accepte également un chemin.
+
+RACCOURCIS (F1 dans MiniLab)
+ Ctrl+C arrêter l'exécution      F5 exécuter           F9 exécuter la sélection
+ Ctrl+S / Ctrl+Maj+S             Ctrl+O ouvrir         Ctrl+Alt+N nouveau
+ Alt+W fermer l'onglet           Ctrl+F rechercher     Ctrl+G aller à la ligne
+ Ctrl+/ commenter                Ctrl+L effacer        exit quitter
+ Un calcul unique très lourd (énorme matrice) ne s'interrompt qu'une fois terminé.
+
+LANGAGE PRIS EN CHARGE
+ Scalaires, matrices 2D, complexes, booléens, texte, cellules, structures simples ;
+ if, for, while, switch, try/catch ; fonctions et fonctions anonymes ; graphiques 2D.
+ Non pris en charge : toolboxes, Simulink, syms, classdef, matrices 3D, tableaux de
+ structures, types int8/int32, tracés 3D, débogueur.
+
+NOUVEAUTÉS 1.2
+ Erreurs : ligne soulignée pendant la frappe (rouge = syntaxe ou exécution, orange = nom
+ inconnu), liste sous l'éditeur avec explication et bouton de correction ; dans la console,
+ le message indique la ligne, un conseil et les appels de fonctions.
+ La vérification pendant la frappe signale la première erreur de syntaxe à la fois.
+ Nouvelles fonctions : magic, cellfun, num2cell, cell2mat, nnz, mode, nchoosek, ismember,
+ union, intersect, setdiff, strjoin, contains, startsWith, endsWith, isrow, iscolumn,
+ save et load (fichiers .mat ; nombres, booléens et textes).
+ Aide aux paramètres en tapant « nom( », fichiers récents, réouverture des onglets.
+ Fichiers .m : Paramètres > « Proposer MiniLab pour ouvrir les fichiers .m ».

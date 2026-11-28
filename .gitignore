@@ -1,0 +1,6 @@
+__pycache__/
+publication/
+paquets/
+dist/
+build/
+*.spec

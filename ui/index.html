@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniLab</title>
+<link rel="icon" href="/icone.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <img src="/icone.png" alt="" width="22" height="22"><strong>MiniLab</strong>
+  <button id="bNew" title="Ctrl+Alt+N">Nouveau</button>
+  <button id="bOpen" title="Ctrl+O">Ouvrir</button>
+  <button id="bRecent">Récents ▾</button>
+  <button id="bSave" title="Ctrl+S">Enregistrer</button>
+  <button id="bSaveAs">Enregistrer sous</button>
+  <span class="sep"></span>
+  <button id="bRun" class="run" title="F5">▶ Exécuter</button>
+  <button id="bSel" title="F9">Exécuter la sélection</button>
+  <button id="bStop" title="Ctrl+Pause" disabled>■ Arrêter</button>
+  <span class="sep"></span>
+  <button id="bClc">Effacer la console</button>
+  <button id="bFind" title="Ctrl+F">Rechercher</button>
+  <button id="bSettings">⚙ Paramètres</button>
+  <button id="bHelp" title="F1">Raccourcis</button>
+  <button id="bUpdate" class="run" hidden>Mise à jour disponible</button>
+  <span id="status">Prêt</span>
+</header>
+<main>
+  <aside id="left">
+    <h2>Dossier courant</h2>
+    <input id="folder" title="Collez un chemin puis Entrée" spellcheck="false">
+    <ul id="files"></ul>
+  </aside>
+  <section id="center">
+    <div id="tabs"></div>
+    <div id="find" hidden>
+      <input id="fText" placeholder="Rechercher"><input id="fRepl" placeholder="Remplacer par">
+      <button id="fNext">Suivant</button><button id="fOne">Remplacer</button><button id="fAll">Tout</button><button id="fClose">✕</button><span id="fInfo"></span>
+    </div>
+    <div id="editor">
+      <pre id="gutter"></pre>
+      <div id="code">
+        <pre id="hl" aria-hidden="true"></pre>
+        <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+    </div>
+    <div id="problems" hidden></div>
+    <div class="split" id="split"></div>
+    <div id="console">
+      <h2>Fenêtre de commande</h2>
+      <div id="scroll">
+        <div id="out"></div>
+        <div id="line"><span id="prompt">&gt;&gt;</span><textarea id="cmd" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <aside id="right">
+    <h2>Espace de variables</h2>
+    <div id="vars"><table><thead><tr><th>Nom</th><th>Valeur</th><th>Taille</th><th>Classe</th></tr></thead><tbody></tbody></table></div>
+    <h2>Historique <button id="bHist">vider</button></h2>
+    <ul id="history" title="Clic : recopier — double-clic : exécuter"></ul>
+  </aside>
+</main>
+<div id="complete" hidden></div>
+<div id="signature" hidden></div>
+<div id="figures" hidden><div class="bar"><div id="figTabs"></div><a id="figSave" download="figure.png">Enregistrer l'image</a><button id="figClose">✕</button></div><img id="figImg" alt="Figure"></div>
+<dialog id="dlg"></dialog>
+<script src="/app.js"></script>
+</body>
+</html>
