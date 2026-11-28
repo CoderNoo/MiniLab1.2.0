@@ -1,6 +1,14 @@
 {
-  "version": "1.2.0",
-  "notes": "Erreurs surlignées pendant la frappe et expliquées, correction en un clic, nouvelles fonctions (magic, cellfun, save, load...), aide aux paramètres, fichiers récents, corrections de blocages.",
-  "url": "MiniLab_maj_1.2.0.zip",
-  "sha256": "f68829145b663e4ee20b328c5d80295072331028f651581d22d2c24001dc3572"
+  "version": "1.2.1",
+  "notes": "Séance restaurée au redémarrage ; redémarrage en un clic ; vérification automatique des mises à jour ; réinitialisation ; correction de la connexion perdue ; nouveaux Paramètres.",
+  "changes": [
+    "Votre séance est reprise : onglets, curseur, console, dossier courant et variables simples.",
+    "Après une mise à jour, le bouton « Redémarrer maintenant » relance MiniLab.",
+    "Les mises à jour sont recherchées automatiquement ; rien ne s'installe sans votre accord.",
+    "Nouveaux Paramètres en onglets, avec réinitialisation et rapport d'erreur.",
+    "Une seule fenêtre MiniLab à la fois.",
+    "Le moteur ne s'arrête plus quand la fenêtre est en sommeil ou après la veille du PC."
+  ],
+  "url": "MiniLab_maj_1.2.1.zip",
+  "sha256": "79c00e4a8a2ef8fe689f7f754f982fb6df9f026c93f621c84612abc73a8d8a5d"
 }
