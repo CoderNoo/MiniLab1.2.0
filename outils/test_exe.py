@@ -76,7 +76,7 @@ def run(code):
 
 
 try:
-    subprocess.Popen([EXE, "--sans-fenetre"], env=env)
+    subprocess.Popen([os.path.realpath(EXE), "--sans-fenetre"], env=env)
     wait_for(lambda: call("ping")["minilab"])
     start = call("init")
     version = start["version"]
@@ -124,7 +124,7 @@ finally:
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/IM", os.path.basename(EXE)], capture_output=True)
     else:
-        subprocess.run(["pkill", "-f", EXE], capture_output=True)
+        subprocess.run(["pkill", "-f", os.path.realpath(EXE)], capture_output=True)
 
 print(f"{len(failures)} échec(s)")
 sys.exit(1 if failures else 0)

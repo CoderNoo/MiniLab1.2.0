@@ -71,15 +71,18 @@ def version_file(version):
 def main():
     os.makedirs(BUILD, exist_ok=True)
     version = prepare_sources()
+    windows = os.name == "nt"
     command = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--name", "MiniLab",
                "--distpath", os.path.join(ROOT, "dist"), "--workpath", os.path.join(BUILD, "pyi"),
-               "--specpath", BUILD, "--icon", os.path.join(APP, "ui", "icone.ico"),
-               "--version-file", version_file(version),
+               "--specpath", BUILD,
                "--add-data", APP + os.pathsep + "app",
                "--exclude-module", "minilab",       # indispensable pour que les mises à jour s'appliquent
                "--exclude-module", "tkinter"]
+    if windows:
+        command += ["--icon", os.path.join(APP, "ui", "icone.ico"), "--version-file", version_file(version)]
     for module in imports_used():
-        command += ["--hidden-import", module]
+        if windows or module not in ("winreg", "ctypes.wintypes"):
+            command += ["--hidden-import", module]
     for package in ("scipy.io", "scipy.integrate", "scipy.optimize"):
         command += ["--collect-submodules", package]
     subprocess.check_call(command + [os.path.join(ROOT, "minilab.py")], cwd=BUILD)

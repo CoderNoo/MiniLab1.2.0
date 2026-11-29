@@ -53,7 +53,8 @@ def load_program():
 
 def open_window(url):
     """Ouvre une fenêtre « application » avec Edge ou Chrome, sinon le navigateur par défaut."""
-    candidates = [shutil.which(n) for n in ("msedge", "chrome", "google-chrome", "chromium")]
+    candidates = [shutil.which(n) for n in ("msedge", "chrome", "google-chrome", "chromium",
+                                          "google-chrome-stable", "chromium-browser", "microsoft-edge", "brave-browser")]
     for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"),
                  os.environ.get("LOCALAPPDATA")):
         if base:
@@ -75,11 +76,29 @@ def alert(message):
         import ctypes
         ctypes.windll.user32.MessageBoxW(0, message, "MiniLab", 0x10)
     else:
-        print(message)
+        print(message, flush=True)
+        if sys.platform.startswith("linux") and getattr(sys, "frozen", False) and "--sans-fenetre" not in sys.argv:
+            for command in (["zenity", "--error", "--text", message], ["notify-send", "MiniLab", message]):
+                if shutil.which(command[0]):
+                    subprocess.call(command)
+                    break
+
+
+def clean_environment():
+    """Exe Linux : le navigateur et les autres programmes ne doivent pas hériter des bibliothèques de MiniLab."""
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+        original = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original is None:
+            os.environ.pop("LD_LIBRARY_PATH", None)
+        else:
+            os.environ["LD_LIBRARY_PATH"] = original
 
 
 def main():
-    if sys.stderr is None or sys.stdout is None:        # lancé sans console (pythonw / .exe)
+    clean_environment()
+    menu = (sys.platform.startswith("linux") and getattr(sys, "frozen", False)      # lancé depuis le menu
+            and "--sans-fenetre" not in sys.argv and not sys.stdout.isatty())
+    if sys.stderr is None or sys.stdout is None or menu:   # lancé sans console (pythonw / .exe)
         log = open(os.path.join(data_folder(), "journal.txt"), "w", encoding="utf-8")
         sys.stdout = sys.stderr = log
     try:
