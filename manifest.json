@@ -1,14 +1,18 @@
 {
-  "version": "1.2.1",
-  "notes": "Séance restaurée au redémarrage ; redémarrage en un clic ; vérification automatique des mises à jour ; réinitialisation ; correction de la connexion perdue ; nouveaux Paramètres.",
+  "version": "1.2.2",
+  "notes": "Écran de chargement, barre à onglets et thème homogène ; sections %% ; indentation automatique ; valeur au survol ; graphiques en un clic ; aide des fonctions ; panneaux redimensionnables.",
   "changes": [
-    "Votre séance est reprise : onglets, curseur, console, dossier courant et variables simples.",
-    "Après une mise à jour, le bouton « Redémarrer maintenant » relance MiniLab.",
-    "Les mises à jour sont recherchées automatiquement ; rien ne s'installe sans votre accord.",
-    "Nouveaux Paramètres en onglets, avec réinitialisation et rapport d'erreur.",
-    "Une seule fenêtre MiniLab à la fois.",
-    "Le moteur ne s'arrête plus quand la fenêtre est en sommeil ou après la veille du PC."
+    "Écran de chargement au lancement.",
+    "Position du curseur (ligne et colonne) affichée sous l'éditeur.",
+    "Moins de processeur et de mémoire : moins de fils de calcul, redessin et sauvegarde allégés.",
+    "Nouvelle barre à onglets : Accueil, Édition, Exécution, Graphiques, Affichage, Aide.",
+    "Le même style pour toutes les fenêtres, en thème clair comme en sombre.",
+    "Sections %% : exécutez un exercice à la fois avec Ctrl+Entrée.",
+    "Indentation automatique du fichier avec Ctrl+I.",
+    "La valeur d'une variable s'affiche au survol dans l'éditeur.",
+    "Graphiques en un clic et aide des fonctions avec exemples.",
+    "Panneaux redimensionnables et masquables."
   ],
-  "url": "MiniLab_maj_1.2.1.zip",
-  "sha256": "79c00e4a8a2ef8fe689f7f754f982fb6df9f026c93f621c84612abc73a8d8a5d"
+  "url": "MiniLab_maj_1.2.2.zip",
+  "sha256": "fdc36509fde5c2497e32afa20dd3e33c06349f30839703de12bfbc055421d59e"
 }
