@@ -40,7 +40,7 @@ def imports_used():
     """Le programme est chargé comme des données : on déclare ses imports à PyInstaller."""
     found = {"csv", "datetime", "itertools", "functools", "collections", "statistics", "textwrap",
              "numpy", "matplotlib.figure", "matplotlib.backends.backend_agg",
-             "scipy.io", "scipy.integrate", "scipy.optimize", "winreg"}
+             "scipy.io", "scipy.integrate", "scipy.optimize", "winreg", "ctypes.wintypes"}
     folder = os.path.join(APP, "minilab")
     for name in os.listdir(folder):
         if not name.endswith(".py"):
