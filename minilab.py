@@ -92,6 +92,11 @@ def clean_environment():
             os.environ.pop("LD_LIBRARY_PATH", None)
         else:
             os.environ["LD_LIBRARY_PATH"] = original
+        for path in ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt",
+                     "/etc/ssl/ca-bundle.pem", "/etc/pki/tls/cacert.pem", "/etc/ssl/cert.pem"):
+            if os.path.isfile(path):                    # nécessaire pour les mises à jour en HTTPS
+                os.environ.setdefault("SSL_CERT_FILE", path)
+                break
 
 
 def main():

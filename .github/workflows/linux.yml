@@ -42,6 +42,23 @@ jobs:
       - name: Essayer aussi sous Debian 12
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:12 bash -c "apt-get update -qq && apt-get install -y -qq python3 procps ca-certificates ./dist/*.deb > /dev/null && python3 -B outils/test_exe.py /opt/minilab/MiniLab"
+      - name: Archive universelle sous Fedora, Arch et openSUSE
+        run: |
+          cat > /tmp/essai.sh <<'FIN'
+          set -e
+          mkdir /tmp/x && tar -xzf /src/dist/*.tar.gz -C /tmp/x
+          sh /tmp/x/MiniLab-*/installer.sh
+          python3 -B /src/outils/test_exe.py "$HOME/.local/share/minilab-app/MiniLab"
+          sh "$HOME/.local/share/minilab-app/desinstaller.sh"
+          test ! -e "$HOME/.local/share/minilab-app"
+          FIN
+          for essai in "fedora:latest|dnf install -y -q python3 procps-ng tar gzip" \
+                       "archlinux:latest|pacman -Sy --noconfirm --noprogressbar python procps-ng" \
+                       "opensuse/tumbleweed|zypper -qn install python3 procps tar gzip"; do
+            image=${essai%%|*}
+            echo "=== $image"
+            docker run --rm -v "$PWD:/src" -v /tmp/essai.sh:/essai.sh -w /src $image sh -c "${essai#*|} > /dev/null && sh /essai.sh"
+          done
       - name: Désinstaller
         run: |
           sudo apt-get remove -y minilab
@@ -50,4 +67,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: MiniLab-Linux
-          path: dist/*.deb
+          path: |
+            dist/*.deb
+            dist/*.tar.gz

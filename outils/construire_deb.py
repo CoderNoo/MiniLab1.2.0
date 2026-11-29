@@ -2,6 +2,7 @@
 import os
 import shutil
 import subprocess
+import tarfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD, DIST = os.path.join(ROOT, "build"), os.path.join(ROOT, "dist")
@@ -57,6 +58,22 @@ Description: MiniLab, petit environnement pour les fichiers .m
         os.chmod(folder, 0o755)
     target = os.path.join(DIST, f"minilab_{version}_amd64.deb")
     subprocess.check_call(["dpkg-deb", "--root-owner-group", "--build", PACKAGE, target])
+    print(target)
+    universal(version)
+
+
+def universal(version):
+    """Archive pour les autres distributions, avec son script d'installation."""
+    folder = os.path.join(BUILD, "tar", f"MiniLab-{version}")
+    shutil.rmtree(os.path.dirname(folder), ignore_errors=True)
+    shutil.copytree(os.path.join(DIST, "MiniLab"), os.path.join(folder, "app"), symlinks=True)
+    for source, name in (("installer_linux.sh", "installer.sh"), ("desinstaller_linux.sh", "desinstaller.sh")):
+        shutil.copy(os.path.join(ROOT, "outils", source), os.path.join(folder, name))
+        os.chmod(os.path.join(folder, name), 0o755)
+    shutil.copy(os.path.join(BUILD, "app", "ui", "icone.png"), os.path.join(folder, "minilab.png"))
+    target = os.path.join(DIST, f"MiniLab-{version}-linux-x86_64.tar.gz")
+    with tarfile.open(target, "w:gz") as archive:
+        archive.add(folder, arcname=os.path.basename(folder))
     print(target)
 
 
