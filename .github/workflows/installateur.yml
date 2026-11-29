@@ -1,8 +1,8 @@
 name: Installateur Windows
 
 on:
+  # lancement à la demande seulement : une publication de mise à jour ne fabrique rien
   push:
-    branches: [installateur]
     tags: ["setup-*"]
   workflow_dispatch:
 

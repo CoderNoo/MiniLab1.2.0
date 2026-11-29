@@ -1,8 +1,7 @@
 name: Paquet Linux
 
 on:
-  push:
-    branches: [installateur]
+  # lancement à la demande seulement : une publication de mise à jour ne fabrique rien
   workflow_dispatch:
 
 permissions:
