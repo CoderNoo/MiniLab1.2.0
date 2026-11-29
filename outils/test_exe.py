@@ -81,12 +81,16 @@ try:
     start = call("init")
     version = start["version"]
     print("version", version)
+    with open(os.path.join(ROOT, "build", "version.txt")) as f:
+        built = f.read().strip()
+    check("version installée = dernière publiée", version == built, f"{version} / {built}")
     check("dossier d'exemples", os.path.isfile(os.path.join(start["folder"], "demo_bases.m")), start["folder"])
     out, _ = run("A=[4 1;2 3]; x=A\\[1;2]; fprintf('%.2f %d', x(1), sum(sum(magic(4))))")
     check("calcul matriciel", out == "0.10 136", out)
     out, events = run("x=linspace(0,1,20); plot(x,x.^2); title('essai')")
     check("graphique", any(e["type"] == "figure" for e in events), out)
-    out, _ = run("a=[1 2 3]; save essai a; clear; load essai; fprintf('%d', a)")
+    mat = os.path.join(temp, "essai").replace("\\", "/")
+    out, _ = run(f"a=[1 2 3]; save('{mat}', 'a'); clear; load('{mat}'); fprintf('%d', a)")
     check("save / load", out == "123", out)
     out, _ = run("fprintf('%.3f %.3f', integral(@(t) t.^2, 0, 1), fzero(@(t) t^2-2, 1))")
     check("integral / fzero", out == "0.333 1.414", out)
