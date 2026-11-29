@@ -38,7 +38,7 @@ jobs:
           cat /tmp/essai/navigateur.txt
           grep -q -- "--app=http://127.0.0.1" /tmp/essai/navigateur.txt
           if grep -q "libs=.*minilab" /tmp/essai/navigateur.txt; then echo "bibliothèques héritées"; exit 1; fi
-          pkill -f /opt/minilab/MiniLab || true
+          pkill -f '^/opt/minilab/MiniLab' || true
       - name: Essayer aussi sous Debian 12
         run: |
           docker run --rm -v "$PWD:/src" -w /src debian:12 bash -c "apt-get update -qq && apt-get install -y -qq python3 procps ca-certificates ./dist/*.deb > /dev/null && python3 -B outils/test_exe.py /opt/minilab/MiniLab"

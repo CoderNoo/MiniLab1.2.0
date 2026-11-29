@@ -124,7 +124,7 @@ finally:
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/IM", os.path.basename(EXE)], capture_output=True)
     else:
-        subprocess.run(["pkill", "-f", os.path.realpath(EXE)], capture_output=True)
+        subprocess.run(["pkill", "-f", "^" + os.path.realpath(EXE)], capture_output=True)
 
 print(f"{len(failures)} échec(s)")
 sys.exit(1 if failures else 0)
