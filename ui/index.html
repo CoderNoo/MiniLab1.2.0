@@ -4,35 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MiniLab</title>
-<link rel="icon" href="/icone.png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div id="splash">
+  <img src="/icone.png" alt="" width="88" height="88">
+  <h1>MiniLab</h1>
+  <p id="splashStep">Démarrage du moteur…</p>
+  <div class="loading"><i></i></div>
+</div>
 <header>
-  <img src="/icone.png" alt="" width="22" height="22"><strong>MiniLab</strong>
-  <button id="bNew" title="Ctrl+Alt+N">Nouveau</button>
-  <button id="bOpen" title="Ctrl+O">Ouvrir</button>
-  <button id="bRecent">Récents ▾</button>
-  <button id="bSave" title="Ctrl+S">Enregistrer</button>
-  <button id="bSaveAs">Enregistrer sous</button>
-  <span class="sep"></span>
-  <button id="bRun" class="run" title="F5">▶ Exécuter</button>
-  <button id="bSel" title="F9">Exécuter la sélection</button>
-  <button id="bStop" title="Ctrl+Pause" disabled>■ Arrêter</button>
-  <span class="sep"></span>
-  <button id="bClc">Effacer la console</button>
-  <button id="bFind" title="Ctrl+F">Rechercher</button>
-  <button id="bSettings">⚙ Paramètres</button>
-  <button id="bHelp" title="F1">Raccourcis</button>
-  <button id="bUpdate" class="run" hidden>Mise à jour disponible</button>
-  <span id="status">Prêt</span>
+  <div id="top">
+    <img src="/icone.png" alt="" width="24" height="24"><strong>MiniLab</strong>
+    <nav id="menu"><button data-tab="accueil" class=on>Accueil</button><button data-tab="edition">Édition</button><button data-tab="execution">Exécution</button><button data-tab="graphiques">Graphiques</button><button data-tab="affichage">Affichage</button><button data-tab="aide">Aide</button></nav>
+    <span id="status">Prêt</span>
+    <button id="bBell" title="Notifications">🔔<b id="bellCount" hidden></b></button>
+    <button id="bUpdate" class="run" hidden>Mise à jour disponible</button>
+    <button id="bRun" class="run" title="Exécuter (F5)">▶ Exécuter</button>
+    <button id="bStop" class="stop" title="Arrêter (Ctrl+C)" disabled>■ Arrêter</button>
+  </div>
+  <div class="ribbon" data-panel="accueil">
+    <div class="group"><div><button id="bNew" class="tool" title="Nouveau (Ctrl+Alt+N)"><i>📄</i><span>Nouveau</span></button><button id="bOpen" class="tool" title="Ouvrir (Ctrl+O)"><i>📂</i><span>Ouvrir</span></button><button id="bRecent" class="tool" title="Récents"><i>🕘</i><span>Récents</span></button><button id="bSave" class="tool" title="Enregistrer (Ctrl+S)"><i>💾</i><span>Enregistrer</span></button><button id="bSaveAs" class="tool" title="Enregistrer sous"><i>🗂</i><span>Enregistrer sous</span></button></div><small>Fichier</small></div>
+    <div class="group"><div><button id="bClc" class="tool" title="Effacer la console (Ctrl+L)"><i>🧹</i><span>Effacer console</span></button><button id="bClearVars" class="tool" title="Effacer variables"><i>🗑</i><span>Effacer variables</span></button><button id="bSettings" class="tool" title="Paramètres"><i>⚙</i><span>Paramètres</span></button></div><small>Session</small></div>
+  </div>
+  <div class="ribbon" data-panel="edition" hidden>
+    <div class="group"><div><button id="bUndo" class="tool" title="Annuler (Ctrl+Z)"><i>↶</i><span>Annuler</span></button><button id="bRedo" class="tool" title="Rétablir (Ctrl+Y)"><i>↷</i><span>Rétablir</span></button><button id="bFind" class="tool" title="Rechercher (Ctrl+F)"><i>🔍</i><span>Rechercher</span></button><button id="bGoto" class="tool" title="Aller à la ligne (Ctrl+G)"><i>↧</i><span>Aller à la ligne</span></button></div><small>Texte</small></div>
+    <div class="group"><div><button id="bComment" class="tool" title="Commenter (Ctrl+/)"><i>%</i><span>Commenter</span></button><button id="bUncomment" class="tool" title="Décommenter"><i>⌫</i><span>Décommenter</span></button><button id="bIndent" class="tool" title="Indenter tout le fichier (Ctrl+I)"><i>⇥</i><span>Indenter</span></button><button id="bSection" class="tool" title="Nouvelle section"><i>%%</i><span>Nouvelle section</span></button></div><small>Code</small></div>
+  </div>
+  <div class="ribbon" data-panel="execution" hidden>
+    <div class="group"><div><button id="bRun2" class="tool" title="Exécuter le fichier (F5)"><i>▶</i><span>Fichier</span></button><button id="bSel" class="tool" title="Exécuter la sélection (F9)"><i>▷</i><span>Sélection</span></button><button id="bRunSection" class="tool" title="Exécuter la section (Ctrl+Entrée)"><i>§</i><span>Section</span></button><button id="bNextSection" class="tool" title="Section et suivante"><i>⏭</i><span>Section et suivante</span></button></div><small>Lancer</small></div>
+    <div class="group"><div><button id="bStop2" class="tool" title="Arrêter (Ctrl+C)" disabled><i>■</i><span>Arrêter</span></button></div><small>Contrôle</small></div>
+  </div>
+  <div class="ribbon" data-panel="graphiques" hidden>
+    <div class="group"><div><label class="pick">Variable <select id="gVar"></select></label></div><small>Données</small></div>
+    <div class="group"><div><button id="gPlot" class="tool" title="Courbe"><i>📈</i><span>Courbe</span></button><button id="gBar" class="tool" title="Barres"><i>📊</i><span>Barres</span></button><button id="gHist" class="tool" title="Histogramme"><i>▥</i><span>Histogramme</span></button><button id="gScatter" class="tool" title="Nuage"><i>⁘</i><span>Nuage</span></button></div><small>Tracer</small></div>
+    <div class="group"><div><button id="gShow" class="tool" title="Afficher"><i>🖼</i><span>Afficher</span></button><button id="gClose" class="tool" title="Tout fermer"><i>✖</i><span>Tout fermer</span></button></div><small>Figures</small></div>
+  </div>
+  <div class="ribbon" data-panel="affichage" hidden>
+    <div class="group"><div><button id="vLeft" class="tool" title="Dossier"><i>◧</i><span>Dossier</span></button><button id="vRight" class="tool" title="Variables"><i>◨</i><span>Variables</span></button><button id="vConsole" class="tool" title="Console"><i>⬓</i><span>Console</span></button><button id="vReset" class="tool" title="Disposition d'origine"><i>▦</i><span>Disposition</span></button></div><small>Panneaux</small></div>
+    <div class="group"><div><button id="vTheme" class="tool" title="Thème"><i>◐</i><span>Thème</span></button><button id="vBigger" class="tool" title="Agrandir"><i>A+</i><span>Agrandir</span></button><button id="vSmaller" class="tool" title="Réduire"><i>A−</i><span>Réduire</span></button></div><small>Apparence</small></div>
+  </div>
+  <div class="ribbon" data-panel="aide" hidden>
+    <div class="group"><div><button id="bFunctions" class="tool" title="Aide des fonctions"><i>ƒ</i><span>Fonctions</span></button><button id="bHelp" class="tool" title="Raccourcis (F1)"><i>⌨</i><span>Raccourcis</span></button><button id="bNews" class="tool" title="Quoi de neuf"><i>✨</i><span>Quoi de neuf</span></button></div><small>Apprendre</small></div>
+    <div class="group"><div><button id="bReport" class="tool" title="Rapport d'erreur"><i>🛈</i><span>Rapport d'erreur</span></button><button id="bCheck" class="tool" title="Mises à jour"><i>⬇</i><span>Mises à jour</span></button></div><small>Assistance</small></div>
+  </div>
 </header>
+<div id="banner" hidden></div>
 <main>
   <aside id="left">
     <h2>Dossier courant</h2>
     <input id="folder" title="Collez un chemin puis Entrée" spellcheck="false">
     <ul id="files"></ul>
   </aside>
+  <div class="vsplit" id="splitLeft"></div>
   <section id="center">
     <div id="tabs"></div>
     <div id="find" hidden>
@@ -46,6 +71,7 @@
         <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
       </div>
     </div>
+    <div id="pos"></div>
     <div id="problems" hidden></div>
     <div class="split" id="split"></div>
     <div id="console">
@@ -56,6 +82,7 @@
       </div>
     </div>
   </section>
+  <div class="vsplit" id="splitRight"></div>
   <aside id="right">
     <h2>Espace de variables</h2>
     <div id="vars"><table><thead><tr><th>Nom</th><th>Valeur</th><th>Taille</th><th>Classe</th></tr></thead><tbody></tbody></table></div>
@@ -65,8 +92,11 @@
 </main>
 <div id="complete" hidden></div>
 <div id="signature" hidden></div>
+<div id="hover" hidden></div>
+<div id="toasts" aria-live="polite"></div>
 <div id="figures" hidden><div class="bar"><div id="figTabs"></div><a id="figSave" download="figure.png">Enregistrer l'image</a><button id="figClose">✕</button></div><img id="figImg" alt="Figure"></div>
 <dialog id="dlg"></dialog>
+<div id="overlay" hidden></div>
 <script src="/app.js"></script>
 </body>
 </html>

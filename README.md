@@ -6,22 +6,40 @@ Petit environnement de calcul en français pour écrire, enregistrer et exécute
 MiniLab prend en charge une **partie** du langage MATLAB, pour l'apprentissage.
 Ce n'est pas MATLAB et le projet n'est pas affilié à MathWorks.
 
-## Installation sur Windows
+## Installer MiniLab 1.2.4
 
-1. Installer [Python](https://www.python.org) 3.9 ou plus récent, en cochant « Add python.exe to PATH ».
-2. Sur cette page : bouton **Code** puis **Download ZIP**.
-3. Décompresser entièrement l'archive.
-4. Double-cliquer sur `Installer.bat` (Internet nécessaire cette seule fois).
-5. Lancer MiniLab avec son icône. Il fonctionne ensuite hors ligne.
+Un compte GitHub (gratuit) est nécessaire pour ces téléchargements, disponibles jusqu'à fin février 2027.
+La liste **Artifacts** se trouve en bas de chaque page.
 
-Les détails (installation sans Internet, mises à jour, raccourcis, limites) sont dans [LISEZMOI.txt](LISEZMOI.txt).
+| Système | Page de téléchargement | Installation |
+|---|---|---|
+| Windows | [MiniLab-Setup](https://github.com/CoderNoo/MiniLab1.2.0/actions/runs/46255510414) | Extraire, puis ouvrir `MiniLab-Setup-1.2.4.exe` |
+| Ubuntu, Mint, Debian | [MiniLab-Linux](https://github.com/CoderNoo/MiniLab1.2.0/actions/runs/46300285439) | `sudo apt install ./minilab_1.2.4_amd64.deb` |
+| Autres Linux récents | [MiniLab-Linux](https://github.com/CoderNoo/MiniLab1.2.0/actions/runs/46300285439) | Extraire le `.tar.gz`, puis `sh MiniLab-1.2.4/installer.sh` |
+
+Sans compte, avec Python 3.9 ou plus récent : bouton **Code** puis **Download ZIP**, décompresser,
+puis `installation\Installer.bat` (Windows) ou `python3 minilab.py` (avec numpy, matplotlib et scipy).
 
 ## Mises à jour
 
-Dans MiniLab : Paramètres > Adresse de mise à jour :
+Dans MiniLab : **Paramètres > Mises à jour > Vérifier maintenant**.
+Version 1.2.0 seulement : si l'adresse est demandée, indiquer
+`https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/main/manifest.json`.
 
-    https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/main/manifest.json
+## Organisation du dépôt
+
+| Emplacement | Contenu |
+|---|---|
+| `manifest.json` | Annonce la dernière mise à jour. **Ne jamais le déplacer ni le renommer.** |
+| `mises-a-jour/` | Le fichier de la dernière mise à jour |
+| `minilab/`, `ui/`, `exemples/`, `minilab.py` | Le programme |
+| `installation/` | Scripts Windows (installation avec Python) |
+| `outils/`, `.github/` | Fabrication des installateurs et des mises à jour |
+| `tests/` | `python tests/test_regression.py` |
+
+Le dépôt doit rester public et garder son nom : les copies installées viennent y chercher leurs mises à jour.
 
 ## Vos données
 
-Réglages, historique et brouillons restent sur votre ordinateur. MiniLab n'envoie rien.
+Réglages, historique et fichiers non enregistrés restent sur votre ordinateur. MiniLab n'envoie ni
+fichiers ni informations ; la recherche de mise à jour contacte seulement GitHub.

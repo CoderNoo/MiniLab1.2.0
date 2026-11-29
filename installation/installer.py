@@ -4,7 +4,8 @@ import shutil
 import subprocess
 import sys
 
-SOURCE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.path.dirname(HERE)                      # le dossier de MiniLab
 PACKAGES = os.path.join(SOURCE, "paquets")          # présent = installation sans Internet
 
 
@@ -20,8 +21,9 @@ def main():
         shutil.rmtree(os.path.join(target, name), ignore_errors=True)
         shutil.copytree(os.path.join(SOURCE, name), os.path.join(target, name),
                         ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("minilab.py", "version.json", "requirements.txt", "LISEZMOI.txt", "Desinstaller.bat"):
+    for name in ("minilab.py", "version.json", "requirements.txt", "LISEZMOI.txt"):
         shutil.copy2(os.path.join(SOURCE, name), target)
+    shutil.copy2(os.path.join(HERE, "Desinstaller.bat"), target)
 
     venv = os.path.join(target, "env")
     python = os.path.join(venv, "Scripts", "python.exe")

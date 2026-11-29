@@ -3,20 +3,43 @@
 Rien n'est envoyé : MiniLab télécharge seulement le fichier de description puis l'archive.
 """
 import hashlib
+import http.client
 import io
 import json
 import os
 import re
 import shutil
+import threading
+import urllib.error
 import urllib.request
 import zipfile
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from . import donnees
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_SIZE = 20_000_000
 ALLOWED = re.compile(r"^(version\.json|minilab/\w+\.py|ui/\w+\.(html|js|css|png|ico))$")
+
+
+# avancement de l'installation en cours, lu par la fenêtre
+PROGRESS = {"step": "", "done": 0, "total": 0}
+BUSY = threading.Lock()
+
+
+def report_step(step, done=0, total=0):
+    PROGRESS.update(step=step, done=done, total=total)
+
+
+def exclusive(action, *args):
+    """Une seule installation à la fois."""
+    if not BUSY.acquire(blocking=False):
+        raise ValueError("Une mise à jour est déjà en cours.")
+    try:
+        report_step("recherche")
+        return action(*args)
+    finally:
+        BUSY.release()
 
 
 def version_tuple(v):
@@ -35,42 +58,94 @@ def allowed_address(url):
     return url.startswith("https://") or re.match(r"http://(127\.0\.0\.1|localhost)[:/]", url)
 
 
-def download(url):
+# adresses d'où une mise à jour peut venir : le dépôt officiel et lui seul
+OFFICIAL = ("https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/",
+            "https://github.com/CoderNoo/MiniLab1.2.0/releases/download/")
+
+
+def official_file(manifest_url, file_url):
+    if manifest_url.startswith("http://127.0.0.1:"):          # essais
+        return file_url.startswith(manifest_url.rsplit("/", 1)[0] + "/")
+    return file_url.startswith(OFFICIAL) and "/../" not in file_url and "%2e" not in file_url.lower()
+
+
+def official_redirect(url, final):
+    """Après redirection, on doit rester chez GitHub."""
+    if url.startswith("http://127.0.0.1:"):
+        return final.startswith("http://127.0.0.1:")
+    host = urlparse(final).hostname or ""
+    return final.startswith("https://") and (host == "github.com" or host.endswith(".githubusercontent.com"))
+
+
+def download(url, step=None):
     if not allowed_address(url):
         raise ValueError("L'adresse de mise à jour doit commencer par https://")
     request = urllib.request.Request(url, headers={"User-Agent": "MiniLab", "Cache-Control": "no-cache"})
-    with urllib.request.urlopen(request, timeout=15) as response:
-        if not allowed_address(response.geturl()):
-            raise ValueError("Redirection non sécurisée refusée.")
-        data = response.read(MAX_SIZE + 1)
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            if not official_redirect(url, response.geturl()):
+                raise ValueError("Redirection hors de GitHub refusée.")
+            length = response.headers.get("Content-Length", "")
+            total = int(length) if length.isdigit() else 0
+            if total > MAX_SIZE:
+                raise ValueError("Fichier de mise à jour trop volumineux.")
+            data = bytearray()
+            while len(data) <= MAX_SIZE:
+                if step:
+                    report_step(step, len(data), total)
+                block = response.read1(16384)
+                if not block:
+                    break
+                data += block
+            if total and len(data) < total:
+                raise ValueError("Téléchargement interrompu : réessayez. Rien n'a été installé.")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise ValueError("Fichier de mise à jour introuvable (erreur 404) : le dépôt doit être public "
+                             "et l'adresse exacte.")
+        raise ValueError(f"Le serveur de mise à jour a répondu : erreur {e.code}.")
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:
+        if "CERTIFICATE" in str(e):
+            raise ValueError("Connexion sécurisée refusée (certificat). Vérifiez la date du PC et Windows Update."
+                             f"\nDétail : {e}")
+        raise ValueError("Impossible de joindre le serveur : vérifiez la connexion à Internet.")
     if len(data) > MAX_SIZE:
         raise ValueError("Fichier de mise à jour trop volumineux.")
-    return data
+    return bytes(data)
 
 
 def check(url):
     info = json.loads(download(url).decode("utf-8-sig"))
     newer = version_tuple(info["version"]) > version_tuple(current())
-    return {"available": newer, "version": info["version"], "notes": str(info.get("notes", "")),
+    from . import garde
+    return {"failed": garde.failed(info["version"]), "available": newer, "version": info["version"], "notes": str(info.get("notes", "")),
             "current": current()}
 
 
 def install_online(url):
+    report_step("recherche")
     info = json.loads(download(url).decode("utf-8-sig"))
-    data = download(urljoin(url, info["url"]))
+    address = urljoin(url, info["url"])
+    if not official_file(url, address):
+        raise ValueError("Cette mise à jour ne vient pas du dépôt officiel : elle est refusée.")
+    data = download(address, "telechargement")
+    report_step("verification", len(data), len(data))
     if hashlib.sha256(data).hexdigest() != info["sha256"].lower():
         raise ValueError("Archive endommagée ou modifiée (empreinte incorrecte). Rien n'a été installé.")
-    return install(data)
+    return install(data, str(info["version"]))
 
 
-def install(data):
+def install(data, expected=None):
     """Vérifie puis installe une archive de mise à jour.  Active au prochain démarrage."""
+    report_step("verification")
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
         names = [n for n in archive.namelist() if not n.endswith("/")]
         version = json.loads(archive.read("version.json").decode("utf-8-sig"))["version"]
     except (zipfile.BadZipFile, KeyError):
         raise ValueError("Ce fichier n'est pas une mise à jour MiniLab.")
+    if expected is not None and str(version) != expected:
+        raise ValueError(f"L'archive contient la version {version} et non la {expected} annoncée : refusée.")
     if any(not ALLOWED.match(n) for n in names) or sum(i.file_size for i in archive.infolist()) > MAX_SIZE:
         raise ValueError("Archive refusée : elle contient des fichiers inattendus.")
     if not {"minilab/serveur.py", "minilab/__init__.py", "ui/index.html", "ui/app.js"} <= set(names):
@@ -80,6 +155,7 @@ def install(data):
     for name in names:
         if name.endswith(".py"):
             compile(archive.read(name).decode("utf-8-sig"), name, "exec")
+    report_step("installation")
     root = os.path.join(donnees.folder(), "maj")
     target = os.path.join(root, version)
     temp = target + ".tmp"
@@ -87,6 +163,9 @@ def install(data):
     archive.extractall(temp)
     shutil.rmtree(target, ignore_errors=True)
     os.replace(temp, target)
+    from . import garde
+    garde.forget(version)
+    report_step("termine")
     return version
 
 

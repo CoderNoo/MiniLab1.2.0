@@ -1139,7 +1139,15 @@ def _save(it, args, nargout):
         it.write("Attention : non enregistrées (cellules, structures, fonctions) : " + ", ".join(skipped) + "\n")
     if not data:
         raise MError("save : aucune variable à enregistrer.")
-    savemat(mat_path(it, args), data)
+    path = mat_path(it, args)
+    ours = getattr(it, "saved_files", set())      # créés pendant cette séance : pas de question répétée
+    if os.path.exists(path) and path not in ours:
+        answer = it.read(f"Le fichier « {os.path.basename(path)} » existe déjà. Le remplacer ? (o/n) ")
+        if str(answer).strip().lower() not in ("o", "oui", "y", "yes"):
+            it.write("Enregistrement annulé : le fichier existant est conservé.\n")
+            return
+    savemat(path, data)
+    it.saved_files = ours | {path}
 
 
 @builtin("load", "load fichier", "Recharge des variables (.mat)")

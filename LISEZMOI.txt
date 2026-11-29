@@ -1,23 +1,23 @@
-MiniLab 1.2 — environnement de calcul pour fichiers .m
+MiniLab 1.2.4 — environnement de calcul pour fichiers .m
 ======================================================
 
 INSTALLATION SUR WINDOWS
  1. Installer Python 3.9 ou plus récent (https://www.python.org), en cochant
     « Add python.exe to PATH ».
  2. Décompresser entièrement le dossier MiniLab.
- 3. Double-cliquer sur Installer.bat (Internet nécessaire cette seule fois).
+ 3. Double-cliquer sur installation\Installer.bat (Internet nécessaire cette seule fois).
  4. Lancer MiniLab avec son icône sur le Bureau ou dans le menu Démarrer.
     Ensuite tout fonctionne hors ligne.
  Désinstaller : Desinstaller.bat dans %LOCALAPPDATA%\Programs\MiniLab
 
 INSTALLER SUR UN PC SANS INTERNET
- Sur un PC connecté : double-cliquer sur Preparer_hors_ligne.bat, puis copier tout le
+ Sur un PC connecté : double-cliquer sur installation\Preparer_hors_ligne.bat, puis copier tout le
  dossier (avec « paquets ») et l'installateur de Python sur une clé USB. Sur l'autre PC :
- installer Python, puis Installer.bat. Les deux PC doivent avoir la même version de
+ installer Python, puis installation\Installer.bat. Les deux PC doivent avoir la même version de
  Python et le même type de Windows (64 bits).
 
 VRAI FICHIER .EXE (facultatif)
- Construire_executable.bat crée dist\MiniLab\MiniLab.exe, avec l'icône. Le dossier
+ installation\Construire_executable.bat crée dist\MiniLab\MiniLab.exe, avec l'icône. Le dossier
  dist\MiniLab se copie sur un autre PC Windows sans y installer Python.
  (Windows peut afficher un avertissement car le programme n'est pas signé.)
 
@@ -36,7 +36,7 @@ MISES À JOUR
     Pour fabriquer soi-même ces fichiers : changer le numéro dans version.json puis
     python outils/preparer_mise_a_jour.py
  Le lanceur (minilab.py) et les bibliothèques ne sont pas modifiés par ces mises à
- jour ; un tel changement demanderait de relancer Installer.bat.
+ jour ; un tel changement demanderait de relancer installation\Installer.bat.
 
 VOS DONNÉES
  Réglages, historique, brouillons : %APPDATA%\MiniLab, sur chaque PC uniquement.
@@ -75,3 +75,29 @@ NOUVEAUTÉS 1.2
  save et load (fichiers .mat ; nombres, booléens et textes).
  Aide aux paramètres en tapant « nom( », fichiers récents, réouverture des onglets.
  Fichiers .m : Paramètres > « Proposer MiniLab pour ouvrir les fichiers .m ».
+
+NOUVEAUTÉS 1.2.1
+ Reprise de séance, redémarrage en un clic, vérification automatique des mises à jour
+ (adresse préremplie, désactivable), réinitialisation et rapport d'erreur dans les
+ Paramètres, une seule fenêtre à la fois. La séance est enregistrée sur ce PC, dans le
+ dossier de données : elle contient le texte de la console et les variables simples.
+
+NOUVEAUTÉS 1.2.2
+ Barre à onglets ; sections « %% » (Ctrl+Entrée) ; indentation (Ctrl+I) ; valeur au survol ;
+ graphiques en un clic ; aide des fonctions ; panneaux redimensionnables et masquables.
+ Écran de chargement ; ligne et colonne du curseur ; consommation de ressources réduite.
+
+NOUVEAUTÉS 1.2.3
+ Progression des mises à jour ; rapport d'erreur anonymisé ; icône multi-tailles.
+
+CONFIDENTIALITÉ
+ MiniLab n'envoie ni fichiers, ni statistiques, ni rapports. Sa seule communication externe est la
+ recherche de mise à jour (désactivable dans les paramètres) ; l'hébergeur (GitHub) voit alors
+ votre adresse IP. Le rapport d'erreur reste sur le PC tant que vous ne le copiez pas vous-même ;
+ relisez-le avant de le partager.
+ Confirmation avant écrasement ; mises à jour du dépôt officiel seulement ; tests : python tests/test_regression.py
+
+NOUVEAUTÉS 1.2.4
+ Une mise à jour qui ne démarre pas correctement est abandonnée après trois essais :
+ fermez MiniLab et rouvrez-le, la version précédente revient.
+ Notifications locales (cloche) ; icône plus nette.

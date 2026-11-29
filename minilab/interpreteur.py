@@ -609,6 +609,10 @@ class Interpreter:
         if isinstance(found, dict):
             return self.call_user(found, args, nargout)
         if found:
+            warned = getattr(self, "shadowed", set())
+            if name in self.builtins and found not in warned:
+                self.shadowed = warned | {found}
+                self.write(f"Attention : le fichier « {name}.m » du dossier courant remplace la fonction {name}.\n")
             return self.call_file(name, found, args, nargout)
         if name in self.builtins:
             try:

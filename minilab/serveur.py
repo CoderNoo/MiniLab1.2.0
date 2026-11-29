@@ -6,14 +6,17 @@ import queue
 import secrets
 import shutil
 import string
+import subprocess
 import sys
 import threading
 import time
 import traceback
+import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
-from . import donnees, maj
+from . import garde, icone_windows
+from . import donnees, maj, seance
 from .conseils import advice, check
 from .analyse import MError, KEYWORDS
 from .interpreteur import Interpreter
@@ -58,6 +61,18 @@ class Session:
             except (OSError, ValueError):
                 history = []
         self.history = [str(x) for x in history][-500:] if isinstance(history, list) else []
+        donnees.drop_obsolete()
+        if not self.settings["historique"]:
+            donnees.forget_history()
+        self.client = ""                       # fenêtre active (une seule à la fois)
+        self.server = self.restart = None
+        if self.settings["rouvrir"]:
+            last = donnees.load("etat.json", {}).get("folder")
+            if last and os.path.isdir(last):
+                self.it.cwd = last
+            if self.settings["variables"]:
+                seance.load_variables(self.it)
+                self.snapshot()
 
     def emit(self, kind, **data):
         with self.cond:
@@ -93,6 +108,16 @@ class Session:
                 del self.events[:extra]
                 self.dropped += extra
             return result
+
+    def remember_state(self):
+        try:
+            donnees.save("etat.json", {"folder": self.it.cwd})
+            if self.settings["variables"]:
+                seance.save_variables(self.it)
+            else:
+                donnees.remove("variables.json")
+        except Exception:
+            seance.note(traceback.format_exc())
 
     def describe(self, e, code, filename):
         """Tout ce qu'il faut pour expliquer une erreur : quoi, pourquoi, où."""
@@ -148,6 +173,7 @@ class Session:
             self.emit("error", message="Exécution interrompue par l'utilisateur.", file=None, line=None)
         except Exception as e:
             traceback.print_exc()
+            seance.note(traceback.format_exc())
             self.emit("error", message=f"Erreur interne : {e}", file=None, line=None)
         finally:
             try:
@@ -164,19 +190,72 @@ class Session:
                 variables = []
             finally:
                 self.busy = False
+            self.remember_state()
             self.emit("done", variables=variables, folder=self.it.cwd)
 
     # ------------------------------------------------------------ requêtes
     def api(self, name, d):
         it = self.it
+        if name == "ping":
+            return {"minilab": True}
+        if name == "openfiles":                 # second clic sur l'icône avec un fichier
+            for f in d["files"]:
+                self.files_to_open.append(str(f))
+            return {"ok": True}
+        if name == "session":
+            if not self.settings["historique"] and isinstance(d["session"], dict):
+                d["session"]["console"] = []
+            donnees.save("seance.json", d["session"])
+            return {"ok": True}
+        if name == "seen":
+            donnees.save("version_vue.json", maj.current())
+            return {"ok": True}
+        if name == "report":
+            return {"text": seance.report(maj.current(), d.get("window", []))}
+        if name == "restart":
+            if self.busy:
+                raise ValueError("Arrêtez d'abord l'exécution en cours (Ctrl+C).")
+            self.remember_state()
+            self.restart()
+            return {"ok": True}
+        if name == "reset":
+            if self.busy:
+                raise ValueError("Arrêtez d'abord l'exécution en cours (Ctrl+C).")
+            parts = set(d["parts"])
+            if "reglages" in parts:
+                donnees.remove("reglages.json")
+                self.settings = donnees.settings()
+                it.long = False
+                stored = donnees.load("seance.json", None)
+                if isinstance(stored, dict):
+                    stored.pop("layout", None)
+                    stored.pop("split", None)
+                    donnees.save("seance.json", stored)
+            if "historique" in parts:
+                self.history = []
+                donnees.save("historique.json", [])
+                donnees.forget_history()
+            if "seance" in parts:
+                for f in ("brouillons.json", "onglets.json", "variables.json", "etat.json"):
+                    donnees.remove(f)
+                donnees.save("seance.json", {"tabs": [], "console": [], "recent": []})
+                it.base.vars.clear()
+                it.global_vars.clear()
+                it.base.globals.clear()
+                it.figures.close("all")
+                self.variables = []
+                it.cwd = work_folder(self.settings)
+            return {"ok": True}
         if name == "init":
             functions = {k: {"usage": u, "doc": doc} for k, (u, doc) in HELP.items()}
             return {"functions": functions, "keywords": sorted(KEYWORDS), "history": self.history,
                     "variables": self.variables, "folder": it.cwd, "next": self.total(),
-                    "busy": self.busy, "settings": self.settings, "version": maj.current(),
+                    "busy": self.busy, "settings": self.settings, "version": maj.current(), "failed": garde.failed_newer(),
                     "data": donnees.folder(), "drafts": donnees.load("brouillons.json", []),
                     "tabs": donnees.load("onglets.json", {}), "windows": os.name == "nt",
-                    "files": self.files_to_open, "places": places()}
+                    "files": list(self.files_to_open), "places": places(),
+                    "session": donnees.load("seance.json", None), "news": seance.news(maj.current()),
+                    "changes": seance.changes()}
         if name == "events":
             return self.since(int(d.get("since", 0)))
         if name == "run":
@@ -223,6 +302,7 @@ class Session:
             if not os.path.isdir(folder):
                 raise ValueError(f"Dossier introuvable : {folder}")
             it.cwd = folder
+            donnees.save("etat.json", {"folder": folder})
             return {"folder": folder}
         if name == "open":
             path = self.path(d["path"])
@@ -237,6 +317,10 @@ class Session:
                 raise ValueError("Seuls les fichiers .m peuvent être enregistrés.")
             if d.get("new") and os.path.exists(path):
                 return {"exists": True}
+            expect = d.get("expect")
+            if expect is not None and os.path.isfile(path) and \
+                    read_text(path).replace("\r\n", "\n") not in (expect.replace("\r\n", "\n"), d["content"]):
+                return {"changed": True}
             if not os.path.isdir(os.path.dirname(path)):
                 raise ValueError(f"Le dossier n'existe pas : {os.path.dirname(path)}")
             # écriture en deux temps : une coupure de courant ne détruit pas l'ancien fichier
@@ -260,13 +344,24 @@ class Session:
             it.long = self.settings["format"] == "long"
             if not self.settings["historique"]:
                 donnees.remove("historique.json")
+                donnees.forget_history()
+            if not self.settings["variables"]:
+                donnees.remove("variables.json")
             return {"settings": self.settings}
         if name == "update_check":
+            if not self.settings["maj_url"]:
+                raise ValueError("Aucune adresse de mise à jour.")
             return maj.check(self.settings["maj_url"])
         if name == "update_online":
-            return {"version": maj.install_online(self.settings["maj_url"])}
+            return {"version": maj.exclusive(maj.install_online, self.settings["maj_url"])}
         if name == "update_file":
-            return {"version": maj.install(base64.b64decode(d["data"]))}
+            return {"version": maj.exclusive(maj.install, base64.b64decode(d["data"]))}
+        if name == "ready":                     # la fenêtre fonctionne : version confirmée
+            garde.confirm()
+            threading.Thread(target=icone_windows.apply, daemon=True).start()
+            return {"ok": True}
+        if name == "update_progress":
+            return dict(maj.PROGRESS)
         if name == "update_restore":
             maj.restore()
             return {"ok": True}
@@ -340,16 +435,58 @@ def work_folder(settings):
     return folder
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"      # sous Windows, deux serveurs pourraient partager le port
+
+
+class AlreadyRunning:
+    def serve_forever(self):
+        pass
+
+
+def running_instance(files):
+    """Adresse du MiniLab déjà lancé, ou None."""
+    info = donnees.load("instance.json", None)
+    try:
+        url, token = info["url"], info["url"].split("#")[1]
+        base = url.split("#")[0]
+        if not base.startswith("http://127.0.0.1:"):
+            return None
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+        def call(name, data):
+            request = urllib.request.Request(base + "api/" + name, json.dumps(data).encode(), {"X-Jeton": token})
+            with opener.open(request, timeout=1.5) as r:
+                return json.loads(r.read())
+
+        if call("ping", {}).get("minilab") is not True:
+            return None
+        if files:
+            call("openfiles", {"files": files})
+        return url
+    except Exception:
+        return None
+
+
 def make_server(files=(), port=0):
     sys.setrecursionlimit(12000)                 # récursion .m jusqu'à 500 appels
     threading.stack_size(64 * 1024 * 1024)
+    files = [os.path.abspath(f) for f in files if f.lower().endswith(".m")]
+    again = os.environ.pop("MINILAB_RESTART", "")
+    if not again:
+        url = running_instance(files)
+        if url:
+            return AlreadyRunning(), url
     session = Session(work_folder(donnees.settings()))
-    session.files_to_open = [os.path.abspath(f) for f in files if f.lower().endswith(".m")]
-    if session.files_to_open:
-        session.it.cwd = os.path.dirname(session.files_to_open[0])
+    session.files_to_open = files
+    if files:
+        session.it.cwd = os.path.dirname(files[0])
     # arrêt automatique quand la fenêtre est fermée (il n'y a pas de console)
     activity = {"last": time.monotonic(), "seen": False, "bye": False}
     token = secrets.token_urlsafe(24)
+    if again:                                    # redémarrage : même adresse, la fenêtre reste ouverte
+        port, token = int(again.split(":")[0]), again.split(":")[1]
     static = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
               "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"),
               "/favicon.ico": ("icone.ico", "image/x-icon")}
@@ -397,25 +534,65 @@ def make_server(files=(), port=0):
                     raise ValueError("Requête trop volumineuse.")
                 data = json.loads(self.rfile.read(length) or b"{}")
                 name = urlparse(self.path).path.removeprefix("/api/")
-                activity.update(last=time.monotonic(), seen=True, bye=name == "bye")
-                result = {"ok": True} if name == "bye" else session.api(name, data)
+                client = self.headers.get("X-Fenetre", "")
+                if name == "init":
+                    session.client = client
+                    session.emit("takeover", client=client)
+                if name not in ("ping", "openfiles") and client != session.client:
+                    result = {"stale": True}
+                else:
+                    if name not in ("ping", "openfiles"):
+                        activity.update(last=time.monotonic(), seen=True, bye=name == "bye")
+                    result = {"ok": True} if name == "bye" else session.api(name, data)
+                    if name == "events" and session.files_to_open and not data.get("since") is None:
+                        result["files"], session.files_to_open = session.files_to_open, []
+                    if name == "init":
+                        session.files_to_open = []
             except Exception as e:
+                if not isinstance(e, (ValueError, OSError)):
+                    seance.note(traceback.format_exc())
                 result = {"error": str(e)}
             self.send(200, json.dumps(result).encode())
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    server.daemon_threads = True
+    for attempt in range(50):
+        try:
+            server = Server(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            if attempt == 49:
+                port = 0
+                server = Server(("127.0.0.1", 0), Handler)
+            else:
+                time.sleep(0.2)
     url = f"http://127.0.0.1:{server.server_port}/#{token}"
 
+    donnees.save("instance.json", {"url": url})
+
+    def relaunch():
+        time.sleep(0.4)                          # laisser partir la réponse
+        server.shutdown()
+        server.server_close()
+        donnees.remove("instance.json")
+        env = dict(os.environ, MINILAB_RESTART=f"{server.server_port}:{token}", PYINSTALLER_RESET_ENVIRONMENT="1")
+        command = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(sys.argv[0])]
+        subprocess.Popen(command + ["--sans-fenetre"], env=env)
+
+    session.restart = lambda: threading.Thread(target=relaunch, daemon=False).start()
+
     def watch():
-        silent = 0
+        silent, previous = 0, time.monotonic()
         while True:
             time.sleep(2)
-            idle = time.monotonic() - activity["last"]
-            limit = 6 if activity["bye"] else 90 if activity["seen"] else 180
-            silent = silent + 1 if idle > limit else 0
-            if silent >= 3:                      # trois contrôles : tolère la mise en veille du PC
+            now = time.monotonic()
+            if now - previous > 10:               # le PC sortait de veille : on repart de zéro
+                activity["last"] = now
+            previous = now
+            # une fenêtre réduite ou mise en sommeil par le navigateur peut se taire longtemps
+            limit = 6 if activity["bye"] else 1800 if activity["seen"] else 180
+            silent = silent + 1 if now - activity["last"] > limit and not session.busy else 0
+            if silent >= 3:
                 session.it.stop = True
+                donnees.remove("instance.json")
                 server.shutdown()
                 return
 
