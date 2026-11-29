@@ -1,15 +1,15 @@
 {
-  "version": "1.2.3",
-  "notes": "Protection contre les écrasements de fichiers et source officielle imposée ; Suivi du téléchargement et de l'installation des mises à jour ; rapport d'erreur mieux anonymisé ; icône de la barre des tâches.",
+  "version": "1.2.4",
+  "notes": "Notifications ; icône plus nette ; Retour automatique à la version précédente si une mise à jour ne démarre pas correctement.",
   "changes": [
-    "save demande avant de remplacer un fichier .mat existant.",
-    "Avertissement si un fichier .m a été modifié ailleurs avant de l'enregistrer.",
-    "Les mises à jour en ligne ne peuvent venir que du dépôt officiel ; confirmation pour un fichier choisi à la main.",
-    "Les mises à jour affichent leur progression : recherche, téléchargement, vérification, installation.",
-    "Un téléchargement interrompu est détecté et rien n'est installé.",
-    "Rapport d'erreur : chemins, noms, adresses, clés et textes cités sont retirés.",
-    "Icône fournie en plusieurs tailles pour la barre des tâches."
+    "Historique désactivé ou effacé : la console enregistrée est vidée aussi.",
+    "Avertissement quand un fichier .m remplace une fonction intégrée.",
+    "Une archive dont la version diffère de celle annoncée est refusée.",
+    "Notifications dans MiniLab (cloche) : enregistrement, long calcul terminé, mise à jour disponible.",
+    "Icône plus nette, dans plus de tailles pour Windows.",
+    "Si une mise à jour ne démarre pas correctement, MiniLab revient seul à la version précédente après trois essais.",
+    "Une version abandonnée est signalée et n'est plus proposée automatiquement."
   ],
-  "url": "MiniLab_maj_1.2.3.zip",
-  "sha256": "d495bea1239b46c4e8d58ac792f3891f62be6cb724a7aba8ccb6aa096caf3fae"
+  "url": "MiniLab_maj_1.2.4.zip",
+  "sha256": "821f8f3777f1a9843d9410487a8fff42b5393023b319132041990e39738c7754"
 }
