@@ -1,18 +1,15 @@
 {
-  "version": "1.2.2",
-  "notes": "Écran de chargement, barre à onglets et thème homogène ; sections %% ; indentation automatique ; valeur au survol ; graphiques en un clic ; aide des fonctions ; panneaux redimensionnables.",
+  "version": "1.2.3",
+  "notes": "Protection contre les écrasements de fichiers et source officielle imposée ; Suivi du téléchargement et de l'installation des mises à jour ; rapport d'erreur mieux anonymisé ; icône de la barre des tâches.",
   "changes": [
-    "Écran de chargement au lancement.",
-    "Position du curseur (ligne et colonne) affichée sous l'éditeur.",
-    "Moins de processeur et de mémoire : moins de fils de calcul, redessin et sauvegarde allégés.",
-    "Nouvelle barre à onglets : Accueil, Édition, Exécution, Graphiques, Affichage, Aide.",
-    "Le même style pour toutes les fenêtres, en thème clair comme en sombre.",
-    "Sections %% : exécutez un exercice à la fois avec Ctrl+Entrée.",
-    "Indentation automatique du fichier avec Ctrl+I.",
-    "La valeur d'une variable s'affiche au survol dans l'éditeur.",
-    "Graphiques en un clic et aide des fonctions avec exemples.",
-    "Panneaux redimensionnables et masquables."
+    "save demande avant de remplacer un fichier .mat existant.",
+    "Avertissement si un fichier .m a été modifié ailleurs avant de l'enregistrer.",
+    "Les mises à jour en ligne ne peuvent venir que du dépôt officiel ; confirmation pour un fichier choisi à la main.",
+    "Les mises à jour affichent leur progression : recherche, téléchargement, vérification, installation.",
+    "Un téléchargement interrompu est détecté et rien n'est installé.",
+    "Rapport d'erreur : chemins, noms, adresses, clés et textes cités sont retirés.",
+    "Icône fournie en plusieurs tailles pour la barre des tâches."
   ],
-  "url": "MiniLab_maj_1.2.2.zip",
-  "sha256": "fdc36509fde5c2497e32afa20dd3e33c06349f30839703de12bfbc055421d59e"
+  "url": "MiniLab_maj_1.2.3.zip",
+  "sha256": "d495bea1239b46c4e8d58ac792f3891f62be6cb724a7aba8ccb6aa096caf3fae"
 }
