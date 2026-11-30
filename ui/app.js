@@ -291,7 +291,7 @@ function logEntry(entry) {
 }
 function print(text, cls, keep = true) {
   const out = $("out");
-  const n = el("span", {textContent: text, className: cls || ""});
+  const n = el("span", {textContent: text, className: (cls || "") + (cls === "err" || (cls !== "echo" && I18N.isSystem(String(text))) ? " sys" : "")});
   out.append(n);
   while (out.childNodes.length > 3000) out.firstChild.remove();
   $("scroll").scrollTop = $("scroll").scrollHeight;
@@ -412,7 +412,10 @@ function handle(ev) {
   else if (ev.type === "clc") clearConsole();
   else if (ev.type === "edit") ev.path ? editPath(ev.path) : newDoc();
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
-  else if (ev.type === "error") showError(ev);
+  else if (ev.type === "error") {
+    showError(ev);
+    if (ev.file && ev.line) notify("✖", `Erreur dans ${ev.file}, ligne ${ev.line}`, null, {kind: "line", file: ev.file, line: ev.line, col: ev.col});
+  }
   else if (ev.type === "figure") { figures.set(ev.number, ev.png); showFigure(ev.number); }
   else if (ev.type === "figures") { for (const n of [...figures.keys()]) if (!ev.open.includes(n)) figures.delete(n); if (!figures.has(figCurrent)) figures.size ? showFigure([...figures.keys()][0]) : $("figures").hidden = true; }
   else if (ev.type === "done") {
@@ -457,7 +460,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "") {
   return new Promise(done => {
     const finish = v => { d.close(); done(v); };
     const actions = el("div", {className: "actions"}, ...buttons.map(([label, value]) => el("button", {textContent: label,
-      className: label === "Annuler" || label === "Fermer" || label === "Plus tard" ? "" : "primary",
+      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version"].includes(label) ? "" : "primary",
       onclick: () => finish(typeof value === "function" ? value() : value)})));
     d.replaceChildren(el("div", {className: "sheet-head"}, el("span", {className: "sheet-icon", textContent: icon}),
       el("div", {}, el("h3", {textContent: title}), el("p", {textContent: subtitle}))), el("div", {className: "sheet-body"}, body), actions);
@@ -551,7 +554,7 @@ async function save(as = false) {
       r = await api("save", {path, content});
     }
     Object.assign(d, {path: r.path, name: base(r.path), saved: content});
-    notify("💾", `« ${base(r.path)} » enregistré.`);
+    toast("💾", `« ${base(r.path)} » enregistré.`);
     tabs(); files(); saveDrafts(); remember(r.path); scheduleCheck(50); return true;
   } catch (e) { print("Enregistrement impossible : " + e.message + "\n", "err"); return false; }
 }
@@ -599,7 +602,7 @@ $("split").onpointerdown = () => {
 let restoring = true, sessionTimer = 0, lastSession = "", lost = false, splitRatio = 0;
 function sessionData() {                       // ce qu'il faut pour retrouver son travail
   if (docs[cur]) Object.assign(docs[cur], {cursor: src.selectionStart, scroll: src.scrollTop});
-  return {active: cur, untitled, recent, console: consoleLog, split: splitRatio, layout,
+  return {active: cur, untitled, recent, notices, console: consoleLog, split: splitRatio, layout,
     tabs: docs.map(d => ({path: d.path, name: d.name, cursor: d.cursor || 0, scroll: d.scroll || 0,
       ...(d.content !== d.saved || !d.path ? {content: d.content, saved: d.saved} : {})}))};
 }
@@ -625,6 +628,7 @@ async function restoreSession(r) {
     s = {recent: r.tabs.recent, console: [], tabs: [...drafts, ...open.filter(p => !drafts.some(d => d.path === p)).map(path => ({path}))]};
   }
   recent = Array.isArray(s.recent) ? s.recent : [];
+  if (Array.isArray(s.notices)) { notices = s.notices.filter(n => n && typeof n.text === "string"); }
   untitled = s.untitled || 1;
   docs = [];
   for (const [key, value] of Object.entries(s.layout || {})) if (typeof value === typeof DEFAULT_LAYOUT[key]) layout[key] = value;
@@ -724,7 +728,9 @@ function applySettings() {
   lineHeight = Math.round(settings.police * 1.45);
   document.documentElement.style.setProperty("--fs", settings.police + "px");
   document.documentElement.style.setProperty("--lh", lineHeight + "px");
+  const changed = I18N.set(settings.langue);
   render();
+  if (changed) dispatchEvent(new Event("langue"));
 }
 /* ---------------------------------------------------------------- fenêtres présentables */
 const sheet = (icon, title, subtitle, body, buttons) => modal(title, body, buttons, icon, subtitle);
@@ -738,7 +744,7 @@ async function checkUpdate(silent) {
     if (r.available) {
       $("bUpdate").onclick = () => offerUpdate(r);
       $("bUpdate").textContent = "⬇ Mise à jour " + r.version;
-      if (silent && !r.failed && offered !== r.version && !$("dlg").open && !busy) { offered = r.version; notify("⬇", `La mise à jour ${r.version} est disponible.`); offerUpdate(r); }
+      if (silent && !r.failed && offered !== r.version && settings.ignore_maj !== r.version && !$("dlg").open && !busy) { offered = r.version; notify("⬇", `La mise à jour ${r.version} est disponible.`, () => offerUpdate(r)); offerUpdate(r); }
     }
     return r;
   } catch (e) { if (!silent) throw e; }       // hors ligne : aucun message
@@ -746,7 +752,8 @@ async function checkUpdate(silent) {
 async function offerUpdate(r) {
   const notes = r.notes.split(/(?<=[.;])\s+|\s*;\s*|,\s+/).filter(Boolean);
   const ok = await sheet("⬇", "Mise à jour disponible", `Version ${r.version} — vous utilisez la ${r.current}`,
-    el("div", {}, el("p", {textContent: "Nouveautés :"}), bullets(notes.length ? notes : ["—"])), [["Plus tard", false], ["Installer", true]]);
+    el("div", {}, el("p", {textContent: "Nouveautés :"}), bullets(notes.length ? notes : ["—"])), [["Passer cette version", "skip"], ["Plus tard", false], ["Installer", true]]);
+  if (ok === "skip") return quickSetting({ignore_maj: r.version});
   if (!ok) return;
   try { const version = await installWithProgress(r.version, () => api("update_online"), true); $("bUpdate").hidden = true; installed(version); }
   catch (e) { message("⚠", "Mise à jour impossible", e.message); }
@@ -852,6 +859,7 @@ function openSettings(startTab = 0) {
     theme: select(settings.theme, [["clair", "Clair"], ["sombre", "Sombre"]]),
     police: el("input", {type: "number", min: 11, max: 24, value: settings.police}),
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
+    langue: select(settings.langue, [["fr", "Français"], ["en", "English"]]),
     propositions: check("propositions"), verification: check("verification"),
     rouvrir: check("rouvrir"), variables: check("variables"), historique: check("historique"),
     dossier: el("input", {value: settings.dossier, placeholder: "Documents/MiniLab", spellcheck: false}),
@@ -887,7 +895,7 @@ function openSettings(startTab = 0) {
     location.reload();
   });
   const pages = [
-    ["🎨 Apparence", [row("Thème", f.theme), row("Taille du texte", f.police), row("Format des nombres", f.format),
+    ["🎨 Apparence", [row("Langue", f.langue), row("Thème", f.theme), row("Taille du texte", f.police), row("Format des nombres", f.format),
       row("Propositions de fonctions", f.propositions), row("Signaler les erreurs pendant la frappe", f.verification)]],
     ["💾 Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
@@ -1139,27 +1147,54 @@ const actions = {
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 
 /* ---------------------------------------------------------------- notifications (locales, jamais envoyées) */
-const notices = [];
-let unread = 0, busySince = 0;
+let notices = [], unread = 0, busySince = 0;
 function drawBell() { $("bellCount").hidden = !unread; $("bellCount").textContent = unread; }
-function notify(icon, text) {
-  notices.unshift({icon, text, time: new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})});
-  notices.length = Math.min(notices.length, 30);
-  unread++; drawBell();
-  const toast = el("div", {textContent: `${icon}  ${text}`, onclick: () => toast.remove()});
-  $("toasts").append(toast);
+function toast(icon, text, action) {
+  const box = el("div", {textContent: `${icon}  ${I18N.t(text)}`, onclick: () => { box.remove(); if (action) action(); }});
+  box.className = "nofr";
+  $("toasts").append(box);
   while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
-  setTimeout(() => toast.remove(), 4000);
+  setTimeout(() => box.remove(), 4000);
+}
+// go : ce que fait un clic. Il est décrit (et non une fonction) pour survivre à un redémarrage.
+function notify(icon, text, action, go = null) {
+  const notice = {icon, text, time: new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}), go};
+  if (action) Object.defineProperty(notice, "action", {value: action});
+  notices.unshift(notice);
+  notices.length = Math.min(notices.length, 30);
+  unread++; drawBell(); saveSession();
+  toast(icon, text, action || (go && (() => follow(go))));
+}
+async function follow(go) {
+  if ($("dlg").open) $("dlg").finish(null);
+  if (go.kind === "news") return whatsNew(changes);
+  if (go.kind === "update") { const r = await checkUpdate(false); return r.available ? offerUpdate(r) : message("⬇", "Mises à jour", "✔ MiniLab est à jour."); }
+  if (go.kind === "line") {
+    try { if (!docs.some(d => d.name === go.file)) await openPath(join(folder, go.file)); } catch (e) { return; }
+    const i = docs.findIndex(d => d.name === go.file);
+    if (i >= 0) { show(i); goLine(go.line, go.col); }
+  }
 }
 $("bBell").onclick = () => {
   unread = 0; drawBell();
-  modal("Notifications", notices.length ? el("ul", {className: "notices"}, ...notices.map(n => el("li", {textContent: `${n.time}  ${n.icon}  ${n.text}`})))
-    : el("p", {textContent: "Aucune notification pour le moment."}), [["Fermer", null]], "🔔");
+  const list = notices.length ? el("ul", {className: "notices"}, ...notices.map(n => {
+    const act = n.action || (n.go && (() => follow(n.go)));
+    const row = el("li", {textContent: `${n.time}  ${n.icon}  ${I18N.t(n.text)}`, className: act ? "nofr link" : "nofr"});
+    if (act) row.onclick = () => { $("dlg").finish(null); act(); };
+    return row;
+  })) : el("p", {textContent: "Aucune notification pour le moment."});
+  modal("Notifications", list, [...(notices.length ? [["Tout effacer", () => { notices = []; saveSession(); }]] : []), ["Fermer", null]], "🔔");
 };
 // un calcul de plus de 5 secondes signale sa fin
 function trackBusy(b) {
   if (b) busySince = busySince || Date.now();
-  else { if (busySince && Date.now() - busySince > 5000) notify("✔", "Calcul terminé."); busySince = 0; }
+  else {
+    if (busySince && Date.now() - busySince > 5000) {
+      notify("✔", "Calcul terminé.");
+      if (!document.hasFocus()) { document.title = "✔ " + I18N.t("Calcul terminé.") + " — MiniLab"; addEventListener("focus", () => document.title = "MiniLab", {once: true}); }
+    }
+    busySince = 0;
+  }
 }
 
 /* ---------------------------------------------------------------- démarrage */
@@ -1193,7 +1228,7 @@ addEventListener("keydown", e => {
   if ($("dlg").open) return;
   if (e.key === "F5") runFile();
   else if (e.key === "F9") runSelection();
-  else if (e.key === "F1") help();
+  else if (e.key === "F1") (window.helpAt || help)();
   else if (e.key === "F3") findNext();
   else if (ctrl && k === "s") save(e.shiftKey);
   else if (ctrl && k === "o") open();
@@ -1249,9 +1284,14 @@ src.addEventListener("input", drawPosition);
     cmd.focus(); listen();
     drawPosition();
     api("ready").catch(() => {});
-    if (r.failed) print(`La mise à jour ${r.failed} n'a pas démarré correctement : MiniLab est resté sur la version ${r.version}.\n`, "err", false);
+    if (r.failed) {
+      print(`La mise à jour ${r.failed} n'a pas démarré correctement : MiniLab est resté sur la version ${r.version}.\n`, "err", false);
+      notify("⚠", `La mise à jour ${r.failed} n'a pas démarré correctement : MiniLab est resté sur la version ${r.version}.`);
+    }
+    if (r.news) notify("✨", `MiniLab ${r.version} est installée : voir les nouveautés.`, null, {kind: "news"});
     await hideSplash();
     if (r.news) await whatsNew(r.news);
+    if (window.startPlus) await window.startPlus();
     autoCheck();
   } catch (e) { $("splash").remove(); document.body.textContent = e.message; }
 })();

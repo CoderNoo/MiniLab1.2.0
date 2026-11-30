@@ -20,7 +20,8 @@ def folder():
 
 DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": True,
             "historique": True, "maj_url": UPDATE_URL, "maj_auto": True, "dossier": "",
-            "verification": True, "rouvrir": True, "variables": True, "schema": 2}
+            "verification": True, "rouvrir": True, "variables": True, "schema": 2,
+            "langue": "fr", "accueil": True, "visite": False, "ignore_maj": ""}
 
 
 def load(name, default):

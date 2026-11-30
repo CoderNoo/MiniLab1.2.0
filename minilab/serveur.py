@@ -489,6 +489,8 @@ def make_server(files=(), port=0):
         port, token = int(again.split(":")[0]), again.split(":")[1]
     static = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
               "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"),
+              "/anglais.js": ("anglais.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"),
+              "/docs.js": ("docs.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
               "/favicon.ico": ("icone.ico", "image/x-icon")}
 
     class Handler(BaseHTTPRequestHandler):

@@ -1,0 +1,52 @@
+"""Signale les textes affichés qui n'ont pas encore de traduction anglaise (ui/anglais.js)."""
+import ast
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from minilab.fonctions import HELP
+
+with open(os.path.join(ROOT, "ui", "anglais.js"), encoding="utf-8") as f:
+    code = f.read()
+TABLE = json.loads(code[code.index("{", code.index("window.ENGLISH")):code.rindex(";")])
+FRENCH = re.compile(r"[éèêàçùîô«’]|\b(le|la|les|une|des|du|pas|est|Aucune?|Erreur|Fichier)\b")
+
+
+def python_messages():
+    for path in glob.glob(os.path.join(ROOT, "minilab", "*.py")):
+        if path.endswith(("seance.py", "conseils.py")):     # rapport d'erreur et motifs de recherche
+            continue
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        skip = set()
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and ast.get_docstring(n) is not None:
+                skip.add(id(n.body[0].value))
+            if isinstance(n, ast.JoinedStr):
+                skip.update(map(id, n.values))
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "builtin":
+                skip.update(map(id, n.args))
+        for n in ast.walk(tree):
+            if isinstance(n, ast.JoinedStr):
+                yield "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in n.values)
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in skip:
+                yield n.value
+
+
+missing = {s.strip() for s in python_messages()
+           if " " in s.strip() and "|" not in s and "\\" not in s and FRENCH.search(s) and s.strip() not in TABLE and re.search(r"[A-Za-zÀ-ÿ]{2}", s)}
+missing |= {doc for _, doc in HELP.values()
+            if FRENCH.search(doc) and doc not in TABLE}
+with open(os.path.join(ROOT, "ui", "index.html"), encoding="utf-8") as f:
+    html = f.read()
+for text in re.findall(r'(?:title|placeholder)="([^"]+)"|>([^<>\n]+)<', html):
+    value = (text[0] or text[1]).strip()
+    if FRENCH.search(value) and value not in TABLE:
+        missing.add(value)
+for text in sorted(missing):
+    print("sans traduction :", text)
+print(f"{len(TABLE)} traductions, {len(missing)} texte(s) manquant(s)")
