@@ -1,15 +1,14 @@
 {
-  "version": "1.2.4",
-  "notes": "Notifications ; icône plus nette ; Retour automatique à la version précédente si une mise à jour ne démarre pas correctement.",
+  "version": "1.2.5",
+  "notes": "Bienvenue et prise en main ; Français et anglais ; Documentation intégrée ; Chargements avec « Passer » ; Notifications utiles",
   "changes": [
-    "Historique désactivé ou effacé : la console enregistrée est vidée aussi.",
-    "Avertissement quand un fichier .m remplace une fonction intégrée.",
-    "Une archive dont la version diffère de celle annoncée est refusée.",
-    "Notifications dans MiniLab (cloche) : enregistrement, long calcul terminé, mise à jour disponible.",
-    "Icône plus nette, dans plus de tailles pour Windows.",
-    "Si une mise à jour ne démarre pas correctement, MiniLab revient seul à la version précédente après trois essais.",
-    "Une version abandonnée est signalée et n'est plus proposée automatiquement."
+    "Page de bienvenue et prise en main au premier lancement.",
+    "Français ou anglais sur toute l'application (Paramètres ou page de bienvenue).",
+    "Documentation intégrée avec recherche, bouton « Essayer » et F1 sur le nom d'une fonction.",
+    "Fenêtres de chargement pour les actions longues, avec « Passer » et « Arrêter ».",
+    "Une mise à jour proposée peut être passée.",
+    "Notifications cliquables et conservées : erreurs, calculs, mises à jour, fichiers modifiés ailleurs."
   ],
-  "url": "mises-a-jour/MiniLab_maj_1.2.4.zip",
-  "sha256": "821f8f3777f1a9843d9410487a8fff42b5393023b319132041990e39738c7754"
+  "url": "mises-a-jour/MiniLab_maj_1.2.5.zip",
+  "sha256": "4a005425033756c57737a2e7fc5e5ffb4de05d7d67ce674f398d9f8968829823"
 }

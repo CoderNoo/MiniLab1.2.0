@@ -101,3 +101,7 @@ NOUVEAUTÉS 1.2.4
  Une mise à jour qui ne démarre pas correctement est abandonnée après trois essais :
  fermez MiniLab et rouvrez-le, la version précédente revient.
  Notifications locales (cloche) ; icône plus nette.
+
+NOUVEAUTÉS 1.2.5
+ Page de bienvenue et prise en main ; français ou anglais ; documentation intégrée (F1 sur une
+ fonction) ; fenêtres de chargement avec « Passer » ; notifications cliquables et conservées.
