@@ -9,7 +9,7 @@ import numpy as np
 
 from .analyse import MError, KEYWORDS
 from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
-                      integer, text_of, truth, display, summary, fmt_scalar)
+                      integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer)
 
 BUILTINS = {}
 HELP = {}
@@ -70,6 +70,20 @@ def solve(a, b):
 
 
 def binary(op, x, y):
+    if is_int(x) or is_int(y):
+        return integer_binary(op, x, y)
+    return float_binary(op, x, y)
+
+
+def integer_binary(op, x, y):
+    if is_int(x) and is_int(y) and x.dtype != y.dtype:
+        raise MError(f"Opération impossible entre {x.dtype.name} et {y.dtype.name}.")
+    dtype = x.dtype if is_int(x) else y.dtype
+    result = float_binary(op, numeric(x).astype(float), numeric(y).astype(float))
+    return result if result.dtype == bool else cast_int(result, dtype)
+
+
+def float_binary(op, x, y):
     a, b = numeric(x), numeric(y)
     with np.errstate(all="ignore"):
         if op == "*" and a.size != 1 and b.size != 1:
@@ -95,7 +109,7 @@ def binary(op, x, y):
 def unary(op, v):
     a = numeric(v)
     if op == "-":
-        return -a
+        return cast_int(-a.astype(float), a.dtype) if is_int(a) else -a
     if op == "+":
         return a
     if op == "~":
@@ -126,6 +140,9 @@ def join(items, axis):
         arrays = [numeric(v) if not isinstance(v, np.ndarray) else v for v in items]
         if is_char:
             arrays = [a.astype(float) for a in arrays]
+        whole = next((a.dtype for a in arrays if is_int(a)), None)
+        if whole is not None:
+            arrays = [cast_int(a, whole) for a in arrays]
     kept = [a for a in arrays if a.size] or arrays[:1]
     other = 1 - axis
     if len({a.shape[other] for a in kept}) > 1:
@@ -135,7 +152,9 @@ def join(items, axis):
     out = np.concatenate(kept, axis=axis)
     if is_cell:
         return Cell(out)
-    return Char(out) if is_char else out
+    if is_char:
+        return Char(out)
+    return out.view(Integer) if whole is not None else out
 
 
 def concat(rows):
@@ -151,7 +170,8 @@ def elementwise(name, func, doc, complex_if=None):
         if complex_if is not None and not np.iscomplexobj(a) and np.any(complex_if(a)):
             a = a.astype(complex)
         with np.errstate(all="ignore"):
-            return num(func(a))
+            out = num(func(a))
+        return cast_int(out, a.dtype) if is_int(a) and out.dtype != bool and name != "double" else out
     builtin(name, f"{name}(x)", doc)(f)
 
 
@@ -256,13 +276,18 @@ def reduction(name, func, doc, empty=np.nan):
     @builtin(name, f"{name}(x, dim)", doc)
     def f(it, args, nargout):
         a = numeric(args[0])
+        whole = a.dtype if is_int(a) else None
+        if whole is not None:
+            a = np.asarray(a, dtype=float)
         if a.shape == (0, 0):
             return num(empty)
         d = dim_of(a, args, 1)
         if a.shape[d] == 0:
             return num(np.full((1, a.shape[1]) if d == 0 else (a.shape[0], 1), empty))
         with np.errstate(all="ignore"):
-            return num(func(a, axis=d, keepdims=True))
+            out = num(func(a, axis=d, keepdims=True))
+        # comme MATLAB : la somme d'entiers est un double, la médiane et le mode gardent le type
+        return cast_int(out, whole) if whole is not None and name in ("median", "mode") else out
 
 
 reduction("sum", np.sum, "Somme", 0.0)
@@ -781,7 +806,16 @@ builtin("cell", "cell(n, m)", "Tableau de cellules vide")(lambda it, a, n: Cell.
 def _struct(it, a, n):
     if len(a) % 2:
         raise MError("struct attend des paires nom/valeur.")
-    return Struct({text_of(a[i]): a[i + 1] for i in range(0, len(a), 2)})
+    pairs = [(text_of(a[i]), a[i + 1]) for i in range(0, len(a), 2)]
+    # struct('nom', {v1, v2}) fabrique un tableau de structures
+    sizes = {v.a.shape for _, v in pairs if type(v) is Cell and v.a.size != 1}
+    if len(sizes) > 1:
+        raise MError("struct : les tableaux de cellules doivent avoir la même taille.")
+    shape = sizes.pop() if sizes else (1, 1)
+    out = np.empty(shape, dtype=object)
+    for index in np.ndindex(shape):
+        out[index] = Struct({k: (v.a[index] if v.a.size != 1 else v.a.flat[0]) if type(v) is Cell else v for k, v in pairs})
+    return out[0, 0] if out.size == 1 else StructArray(out)
 
 
 @builtin("fieldnames", "fieldnames(s)", "Noms des champs")
@@ -929,20 +963,6 @@ def _cd(it, a, n):
 @builtin("dir", "dir", "Contenu du dossier")
 def _ls(it, a, n):
     it.write("  ".join(sorted(os.listdir(it.cwd))) + "\n")
-
-
-@builtin("help", "help nom", "Aide sur une fonction")
-def _help(it, a, n):
-    if not a:
-        it.write("Tapez « help nom ». Fonctions disponibles :\n" + "  ".join(sorted(HELP, key=str.lower)) + "\n")
-        return
-    name = text_of(a[0])
-    if name in HELP:
-        it.write(f"  {HELP[name][0]}\n      {HELP[name][1]}\n")
-    elif name in KEYWORDS:
-        it.write(f"  « {name} » est un mot-clé du langage.\n")
-    else:
-        raise it.unknown(name)
 
 
 builtin("tic", "tic", "Démarre le chronomètre")(lambda it, a, n: setattr(it, "tic_time", time.perf_counter()))
@@ -1164,7 +1184,8 @@ def _load(it, args, nargout):
             it.store(name, Char.of("".join(v.flat)))
         elif v.ndim == 2 and v.dtype.kind in "fiubc":
             limit(*v.shape)
-            it.store(name, num(v != 0 if v.dtype == bool else v.astype(complex if v.dtype.kind == "c" else float)))
+            it.store(name, cast_int(v, v.dtype) if v.dtype.kind in "iu" and v.dtype.itemsize < 8 else
+                         num(v != 0 if v.dtype == bool else v.astype(complex if v.dtype.kind == "c" else float)))
         else:
             it.write(f"Attention : « {name} » ignorée (type non pris en charge).\n")
 

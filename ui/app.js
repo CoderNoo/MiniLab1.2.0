@@ -77,6 +77,7 @@ function newDoc(path = null, content = "") {
   show(docs.length - 1);
 }
 function show(i) {
+  revealEditor();
   if (docs[cur] && cur !== i) Object.assign(docs[cur], {cursor: src.selectionStart, scroll: src.scrollTop});
   cur = i;
   src.value = doc().content;
@@ -273,7 +274,7 @@ function showSignature(t) {
     }
   }
   if (!settings.propositions || !Object.hasOwn(functions, name) || variables.some(v => v.name === name)) { tip.hidden = true; return; }
-  tip.textContent = functions[name].usage + " — " + functions[name].doc;
+  tip.textContent = functions[name].usage + " — " + ((I18N.lang === "en" && functions[name].en) || functions[name].doc);
   tip.hidden = false;
   const [x, y] = caretXY(t);
   tip.style.left = Math.max(0, Math.min(x, innerWidth - tip.offsetWidth - 8)) + "px";
@@ -410,6 +411,7 @@ function handle(ev) {
   if (ev.type === "takeover") { if (ev.client !== windowId) superseded(); }
   else if (ev.type === "out") print(ev.text);
   else if (ev.type === "clc") clearConsole();
+  else if (ev.type === "doc") window.openDocs(ev.name);
   else if (ev.type === "edit") ev.path ? editPath(ev.path) : newDoc();
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
   else if (ev.type === "error") {
@@ -593,7 +595,11 @@ $("figures").querySelector(".bar").onpointerdown = e => {
   addEventListener("pointerup", () => removeEventListener("pointermove", move), {once: true});
 };
 $("split").onpointerdown = () => {
-  const move = ev => { const r = $("center").getBoundingClientRect(); setSplit(Math.min(.9, Math.max(.15, (ev.clientY - r.top) / r.height))); saveSession(); };
+  const move = ev => {
+    const r = $("center").getBoundingClientRect();
+    const at = $("center").classList.contains("side") ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height;
+    setSplit(Math.min(.9, Math.max(.15, at))); saveSession();
+  };
   addEventListener("pointermove", move);
   addEventListener("pointerup", () => removeEventListener("pointermove", move), {once: true});
 };
@@ -602,7 +608,7 @@ $("split").onpointerdown = () => {
 let restoring = true, sessionTimer = 0, lastSession = "", lost = false, splitRatio = 0;
 function sessionData() {                       // ce qu'il faut pour retrouver son travail
   if (docs[cur]) Object.assign(docs[cur], {cursor: src.selectionStart, scroll: src.scrollTop});
-  return {active: cur, untitled, recent, notices, console: consoleLog, split: splitRatio, layout,
+  return {active: cur, untitled, recent, notices, console: consoleLog, split: splitRatio, layout, myLayouts,
     tabs: docs.map(d => ({path: d.path, name: d.name, cursor: d.cursor || 0, scroll: d.scroll || 0,
       ...(d.content !== d.saved || !d.path ? {content: d.content, saved: d.saved} : {})}))};
 }
@@ -628,10 +634,11 @@ async function restoreSession(r) {
     s = {recent: r.tabs.recent, console: [], tabs: [...drafts, ...open.filter(p => !drafts.some(d => d.path === p)).map(path => ({path}))]};
   }
   recent = Array.isArray(s.recent) ? s.recent : [];
-  if (Array.isArray(s.notices)) { notices = s.notices.filter(n => n && typeof n.text === "string"); }
+  if (Array.isArray(s.notices)) { notices = s.notices.filter(n => n && typeof n.text === "string"); unread = notices.filter(n => n.unread).length; drawBell(); }
   untitled = s.untitled || 1;
   docs = [];
   for (const [key, value] of Object.entries(s.layout || {})) if (typeof value === typeof DEFAULT_LAYOUT[key]) layout[key] = value;
+  if (Array.isArray(s.myLayouts)) myLayouts = s.myLayouts.filter(m => m && typeof m.name === "string" && m.layout).slice(-8);
   applyLayout();
   let active = 0, recovered = false;
   for (const [i, t] of (Array.isArray(s.tabs) ? s.tabs : []).entries()) {
@@ -658,7 +665,10 @@ async function restoreSession(r) {
   if (!docs.length) newDoc(); else show(Math.min(active, docs.length - 1));
   if (recovered) print("Travail non enregistré récupéré dans les onglets marqués •.\n", "", false);
 }
-function setSplit(p) { splitRatio = p; $("editor").style.flex = p; $("console").style.flex = 1 - p; }
+function setSplit(p) {
+  splitRatio = p; $("editor").style.flex = p; $("console").style.flex = 1 - p;
+  $("center").style.setProperty("--ed", p + "fr"); $("center").style.setProperty("--co", 1 - p + "fr");
+}
 
 function remember(path) { recent = [path, ...recent.filter(p => p !== path)].slice(0, 12); saveTabs(); }
 function showRecent() {
@@ -737,14 +747,22 @@ const sheet = (icon, title, subtitle, body, buttons) => modal(title, body, butto
 const bullets = items => el("ul", {className: "bullets"}, ...items.map(t => el("li", {textContent: t})));
 const message = (icon, title, text) => sheet(icon, title, "", el("p", {textContent: text}), [["Fermer", null]]);
 let offered = "";
-async function checkUpdate(silent) {
+let touched = false;                     // l'utilisateur a-t-il commencé à travailler ?
+addEventListener("input", () => { touched = true; }, true);
+const working = () => busy || touched || $("dlg").open || !!document.querySelector("#tour:not([hidden]),#docs,#loading:not([hidden])");
+async function checkUpdate(silent, atOpen) {
   try {
     const r = await api("update_check");
     $("bUpdate").hidden = !r.available;
     if (r.available) {
       $("bUpdate").onclick = () => offerUpdate(r);
       $("bUpdate").textContent = "⬇ Mise à jour " + r.version;
-      if (silent && !r.failed && offered !== r.version && settings.ignore_maj !== r.version && !$("dlg").open && !busy) { offered = r.version; notify("⬇", `La mise à jour ${r.version} est disponible.`, () => offerUpdate(r)); offerUpdate(r); }
+      if (silent && !r.failed && offered !== r.version && settings.ignore_maj !== r.version) {
+        offered = r.version;
+        notify("⬇", `La mise à jour ${r.version} est disponible.`, null, {kind: "update"});
+        // la fenêtre ne s'ouvre qu'au lancement, si rien n'est en cours ; sinon la notification suffit
+        if (atOpen && !working()) offerUpdate(r);
+      }
     }
     return r;
   } catch (e) { if (!silent) throw e; }       // hors ligne : aucun message
@@ -1068,50 +1086,81 @@ function plotVariable(kind) {
 }
 
 /* ---------------------------------------------------------------- aide des fonctions */
-const EXAMPLES = {
-  plot: "x = linspace(0, 2*pi, 100);\nplot(x, sin(x)); grid on", linspace: "x = linspace(0, 1, 5)", zeros: "A = zeros(2, 3)", ones: "A = ones(3)",
-  magic: "M = magic(4)\nsum(M)", sum: "sum([1 2; 3 4])\nsum([1 2; 3 4], 2)", mean: "mean([12 15 9])", max: "[m, i] = max([3 9 2])",
-  fprintf: "fprintf('Total : %d\\n', 42)", disp: "disp('Bonjour')", input: "n = input('Entrez un nombre : ')", size: "[l, c] = size(ones(2, 5))",
-  find: "v = [4 -1 7 -3];\nfind(v < 0)", sort: "sort([3 1 2], 'descend')", cellfun: "c = {'un', 'deux'};\ncellfun(@length, c)",
-  roots: "roots([1 -3 2])", polyfit: "p = polyfit([1 2 3], [2 4 6], 1)", inv: "A = [4 1; 2 3];\ninv(A)", integral: "integral(@(x) x.^2, 0, 1)",
-  fzero: "fzero(@(x) x.^2 - 2, 1)", bar: "bar([5 3 8])", hist: "hist(randn(1, 200), 20)", num2str: "disp(['Valeur : ' num2str(3.5)])",
-  sprintf: "s = sprintf('%.2f', pi)", mod: "mod(7, 3)", length: "length([1 2 3])", rand: "rand(2, 3)", save: "a = 1; save essai a", load: "load essai"};
-function functionHelp() {
-  const search = el("input", {placeholder: "Rechercher une fonction (nom ou description)", spellcheck: false});
-  const list = el("ul"), detail = el("div", {className: "detail"});
-  let chosen = "";
-  const select = name => {
-    chosen = name;
-    detail.replaceChildren(el("h4", {textContent: name}), el("code", {textContent: functions[name].usage}), el("p", {textContent: functions[name].doc}),
-      EXAMPLES[name] ? el("pre", {textContent: EXAMPLES[name]}) : el("p", {className: "muted", textContent: "Pas d'exemple pour cette fonction."}),
-      EXAMPLES[name] ? el("button", {textContent: "Insérer l'exemple dans l'éditeur", onclick: () => { $("dlg").finish(null); src.focus(); insert(EXAMPLES[name] + "\n"); hideComplete(); }}) : "");
-    for (const li of list.children) li.classList.toggle("on", li.textContent === name);
-  };
-  const fill = () => {
-    const q = search.value.trim().toLowerCase();
-    const names = Object.keys(functions).filter(n => !q || n.toLowerCase().includes(q) || functions[n].doc.toLowerCase().includes(q))
-      .sort((a, b) => (b.toLowerCase() === q) - (a.toLowerCase() === q) || Object.hasOwn(EXAMPLES, b) - Object.hasOwn(EXAMPLES, a) || a.localeCompare(b));
-    list.replaceChildren(...names.map(n => el("li", {textContent: n, onclick: () => select(n)})));
-    if (names.length) select(names[0]); else detail.replaceChildren(el("p", {textContent: "Aucune fonction trouvée."}));
-  };
-  search.oninput = fill;
-  modal("Aide des fonctions", el("div", {}, search, el("div", {className: "browser"}, list, detail)), [["Fermer", null]], "ƒ", Object.keys(functions).length + " fonctions disponibles");
-  $("dlg").classList.add("wide");
-  fill(); search.focus();
-}
+let categories = [], operators = {};          // classement des fiches d'aide
 
 /* ---------------------------------------------------------------- disposition */
-const DEFAULT_LAYOUT = {left: 200, right: 330, hideLeft: false, hideRight: false, hideConsole: false};
-let layout = {...DEFAULT_LAYOUT};
+const DEFAULT_LAYOUT = {left: 200, right: 330, hideLeft: false, hideRight: false, hideConsole: false, hideEditor: false, side: false};
+const PRESETS = [                                   // nom, panneaux, part de l'éditeur
+  ["Par défaut", {}, .6],
+  ["Deux colonnes", {side: true}, .5],
+  ["Éditeur et console", {hideLeft: true, hideRight: true}, .6],
+  ["Éditeur seul", {hideLeft: true, hideRight: true, hideConsole: true}, .6],
+  ["Fenêtre de commande seule", {hideLeft: true, hideRight: true, hideEditor: true}, .6],
+  ["Console et variables", {hideEditor: true}, .6]];
+let layout = {...DEFAULT_LAYOUT}, myLayouts = [], beforeZoom = null;
 function applyLayout() {
+  if (layout.hideEditor && layout.hideConsole) layout.hideConsole = false;
   $("left").hidden = $("splitLeft").hidden = layout.hideLeft;
   $("right").hidden = $("splitRight").hidden = layout.hideRight;
-  $("console").hidden = $("split").hidden = layout.hideConsole;
+  $("console").hidden = layout.hideConsole;
+  $("split").hidden = layout.hideConsole || layout.hideEditor;
+  $("center").classList.toggle("noeditor", layout.hideEditor);
+  $("center").classList.toggle("noconsole", layout.hideConsole);
+  $("center").classList.toggle("side", layout.side && !layout.hideEditor && !layout.hideConsole);
   document.documentElement.style.setProperty("--left", (layout.hideLeft ? 0 : layout.left) + "px");
   document.documentElement.style.setProperty("--right", (layout.hideRight ? 0 : layout.right) + "px");
-  for (const [id, key] of [["vLeft", "hideLeft"], ["vRight", "hideRight"], ["vConsole", "hideConsole"]]) $(id).classList.toggle("on", !layout[key]);
+  for (const [id, key] of [["vLeft", "hideLeft"], ["vRight", "hideRight"], ["vConsole", "hideConsole"], ["vEditor", "hideEditor"]]) $(id).classList.toggle("on", !layout[key]);
 }
-function toggle(key) { layout[key] = !layout[key]; applyLayout(); saveSession(); }
+function toggle(key) {
+  layout[key] = !layout[key];
+  if (key === "hideConsole" && layout.hideConsole) layout.hideEditor = false;
+  if (key === "hideEditor" && layout.hideEditor) layout.hideConsole = false;
+  applyLayout(); saveSession();
+}
+function useLayout(panels, split) {
+  layout = {...DEFAULT_LAYOUT, left: layout.left, right: layout.right, ...panels};
+  beforeZoom = null;
+  applyLayout(); setSplit(split); saveSession();
+}
+// un fichier ouvert doit être visible, même si l'éditeur était masqué
+function revealEditor() { if (!restoring && layout.hideEditor) { layout.hideEditor = false; applyLayout(); saveSession(); } }
+// double-clic sur un titre : agrandir ce panneau, puis revenir
+function zoom(panels) {
+  if (beforeZoom) { const [old, split] = beforeZoom; useLayout(old, split); return; }
+  const old = [{...layout}, splitRatio || .6];
+  useLayout({hideLeft: true, hideRight: true, ...panels}, old[1]);
+  beforeZoom = old;
+}
+function thumbnail(panels) {
+  const l = {...DEFAULT_LAYOUT, ...panels};
+  const center = el("span", {className: "c" + (l.side ? " side" : "")}, ...(l.hideEditor ? [] : [el("i", {className: "ed"})]), ...(l.hideConsole ? [] : [el("i", {className: "co"})]));
+  return el("span", {className: "thumb"}, ...(l.hideLeft ? [] : [el("i", {className: "side-panel"})]), center, ...(l.hideRight ? [] : [el("i", {className: "side-panel wide-panel"})]));
+}
+function chooseLayout() {
+  const card = (name, panels, split, remove) => {
+    const b = el("button", {className: "layout-card", onclick: () => { $("dlg").finish(null); useLayout(panels, split); }}, thumbnail(panels), el("span", {textContent: name, className: remove ? "nofr" : ""}));
+    return remove ? el("div", {className: "mine"}, b, el("button", {textContent: "✕", title: "Supprimer", className: "del", onclick: remove})) : b;
+  };
+  const mine = el("div", {className: "layouts"});
+  const drawMine = () => mine.replaceChildren(...(myLayouts.length ? myLayouts.map((m, i) => card(m.name, m.layout, m.split, () => { myLayouts.splice(i, 1); saveSession(); drawMine(); }))
+    : [el("p", {className: "muted", textContent: "Aucune disposition enregistrée."})]));
+  const name = el("input", {placeholder: "Nom de la disposition", maxLength: 30});
+  const keep = () => {
+    const title = name.value.trim(); if (!title) return name.focus();
+    myLayouts = [...myLayouts.filter(m => m.name !== title), {name: title, layout: {...layout}, split: splitRatio || .6}].slice(-8);
+    name.value = ""; saveSession(); drawMine();
+  };
+  name.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); keep(); } };
+  drawMine();
+  modal("Dispositions des fenêtres", el("div", {}, el("div", {className: "layouts"}, ...PRESETS.map(p => card(...p))),
+    el("h4", {textContent: "Mes dispositions"}), mine,
+    el("div", {className: "save-layout"}, name, el("button", {textContent: "Enregistrer la disposition actuelle", onclick: keep})),
+    el("p", {className: "muted", textContent: "Astuce : double-cliquez sur « Fenêtre de commande » ou sur la barre des onglets pour agrandir, puis encore pour revenir."})),
+    [["Fermer", null]], "▦");
+  $("dlg").classList.add("wide");
+}
+$("console").querySelector("h2").ondblclick = () => zoom({hideEditor: true});
+$("tabs").addEventListener("dblclick", e => { if (e.target === $("tabs")) zoom({hideConsole: true}); });
 for (const side of ["Left", "Right"]) $("split" + side).onpointerdown = e => {
   e.preventDefault();
   const move = ev => {
@@ -1139,30 +1188,33 @@ const actions = {
   gPlot: () => plotVariable("plot"), gBar: () => plotVariable("bar"), gHist: () => plotVariable("hist"), gScatter: () => plotVariable("scatter"),
   gShow: () => figures.size ? showFigure(figures.has(figCurrent) ? figCurrent : [...figures.keys()][0]) : message("🖼", "Aucune figure", "Tracez d'abord un graphique."),
   gClose: () => run("close all", {}), vLeft: () => toggle("hideLeft"), vRight: () => toggle("hideRight"), vConsole: () => toggle("hideConsole"),
-  vReset: () => { layout = {...DEFAULT_LAYOUT}; applyLayout(); setSplit(.6); saveSession(); },
+  vReset: () => useLayout({left: 200, right: 330}, .6), vLayout: chooseLayout, vEditor: () => toggle("hideEditor"),
   vTheme: () => quickSetting({theme: settings.theme === "sombre" ? "clair" : "sombre"}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
-  bFunctions: functionHelp, bNews: () => whatsNew(changes), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
+  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
   bCheck: () => openSettings(2)};
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 
 /* ---------------------------------------------------------------- notifications (locales, jamais envoyées) */
 let notices = [], unread = 0, busySince = 0;
-function drawBell() { $("bellCount").hidden = !unread; $("bellCount").textContent = unread; }
+function drawBell() { $("bellCount").hidden = !unread; $("bellCount").textContent = unread; $("bBell").classList.toggle("news", unread > 0); }
+addEventListener("langue", () => $("toasts").replaceChildren());   // pas de message dans l'ancienne langue
 function toast(icon, text, action) {
-  const box = el("div", {textContent: `${icon}  ${I18N.t(text)}`, onclick: () => { box.remove(); if (action) action(); }});
+  const box = el("div", {onclick: () => { box.remove(); if (action) action(); }},
+    el("i", {textContent: icon}), el("span", {textContent: I18N.t(text)}));
   box.className = "nofr";
   $("toasts").append(box);
   while ($("toasts").children.length > 3) $("toasts").firstChild.remove();
-  setTimeout(() => box.remove(), 4000);
+  setTimeout(() => box.remove(), 6000);
 }
 // go : ce que fait un clic. Il est décrit (et non une fonction) pour survivre à un redémarrage.
 function notify(icon, text, action, go = null) {
-  const notice = {icon, text, time: new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}), go};
+  const notice = {icon, text, at: Date.now(), time: new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}), go, unread: true};
   if (action) Object.defineProperty(notice, "action", {value: action});
+  if (go && go.kind === "update") notices = notices.filter(n => !(n.go && n.go.kind === "update"));
   notices.unshift(notice);
   notices.length = Math.min(notices.length, 30);
-  unread++; drawBell(); saveSession();
+  unread = notices.filter(n => n.unread).length; drawBell(); drawNotices(); saveSession();
   toast(icon, text, action || (go && (() => follow(go))));
 }
 async function follow(go) {
@@ -1172,19 +1224,40 @@ async function follow(go) {
   if (go.kind === "line") {
     try { if (!docs.some(d => d.name === go.file)) await openPath(join(folder, go.file)); } catch (e) { return; }
     const i = docs.findIndex(d => d.name === go.file);
-    if (i >= 0) { show(i); goLine(go.line, go.col); }
+    if (i >= 0) { revealEditor(); show(i); goLine(go.line, go.col); }
   }
 }
-$("bBell").onclick = () => {
-  unread = 0; drawBell();
-  const list = notices.length ? el("ul", {className: "notices"}, ...notices.map(n => {
+const NOTICE_ACTIONS = {news: "Voir les nouveautés", update: "Voir la mise à jour", line: "Aller à la ligne"};
+const NOTICE_KINDS = {"⚠": "warn", "✖": "warn", "✔": "ok", "⬇": "update", "✨": "update"};
+function drawNotices() {
+  const panel = $("notifPanel");
+  if (panel.hidden) return;
+  const close = () => { panel.hidden = true; };
+  const today = new Date().toDateString();
+  const row = n => {
     const act = n.action || (n.go && (() => follow(n.go)));
-    const row = el("li", {textContent: `${n.time}  ${n.icon}  ${I18N.t(n.text)}`, className: act ? "nofr link" : "nofr"});
-    if (act) row.onclick = () => { $("dlg").finish(null); act(); };
-    return row;
-  })) : el("p", {textContent: "Aucune notification pour le moment."});
-  modal("Notifications", list, [...(notices.length ? [["Tout effacer", () => { notices = []; saveSession(); }]] : []), ["Fermer", null]], "🔔");
+    const day = n.at && new Date(n.at).toDateString() !== today ? new Date(n.at).toLocaleDateString(I18N.lang === "en" ? "en-GB" : "fr-FR", {day: "numeric", month: "short"}) + " · " : "";
+    const label = n.go ? NOTICE_ACTIONS[n.go.kind] : n.action ? "Ouvrir" : "";
+    return el("li", {className: (NOTICE_KINDS[n.icon] || "info") + (n.fresh ? " fresh" : "")},
+      el("i", {textContent: n.icon}),
+      el("div", {}, el("p", {textContent: I18N.t(n.text), className: "nofr"}), el("small", {textContent: day + n.time, className: "nofr"}),
+        label && act ? el("button", {className: "act", textContent: label, onclick: () => { close(); act(); }}) : ""),
+      el("button", {className: "del", textContent: "✕", title: "Supprimer", onclick: e => { e.stopPropagation(); notices = notices.filter(x => x !== n); saveSession(); drawNotices(); }}));
+  };
+  panel.replaceChildren(el("div", {className: "head"}, el("strong", {textContent: "Notifications"}),
+    notices.length ? el("button", {textContent: "Tout effacer", onclick: e => { e.stopPropagation(); notices = []; saveSession(); drawNotices(); }}) : ""),
+    notices.length ? el("ul", {}, ...notices.map(row)) : el("p", {className: "empty", textContent: "Aucune notification pour le moment."}));
+}
+$("bBell").onclick = e => {
+  e.stopPropagation();
+  const panel = $("notifPanel");
+  panel.hidden = !panel.hidden;
+  if (panel.hidden) return;
+  for (const n of notices) { Object.defineProperty(n, "fresh", {value: !!n.unread, writable: true, configurable: true}); n.unread = false; }
+  unread = 0; drawBell(); drawNotices(); saveSession();
 };
+document.addEventListener("pointerdown", e => { if (!$("notifPanel").hidden && !e.target.closest("#notifPanel,#bBell")) $("notifPanel").hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("notifPanel").hidden) { e.preventDefault(); e.stopImmediatePropagation(); $("notifPanel").hidden = true; } }, true);
 // un calcul de plus de 5 secondes signale sa fin
 function trackBusy(b) {
   if (b) busySince = busySince || Date.now();
@@ -1249,9 +1322,9 @@ addEventListener("pagehide", () => {
   if (!restoring && body.length < 60000) fetch("/api/session", {method: "POST", keepalive: true, headers, body}).catch(() => {});
   fetch("/api/bye", {method: "POST", keepalive: true, headers, body: "{}"}).catch(() => {});
 });
-const autoCheck = () => { if (settings.maj_url && settings.maj_auto && navigator.onLine && !quitting) checkUpdate(true); };
-addEventListener("online", autoCheck);
-setInterval(autoCheck, 6 * 3600 * 1000);
+const autoCheck = atOpen => { if (settings.maj_url && settings.maj_auto && navigator.onLine && !quitting) checkUpdate(true, atOpen === true); };
+addEventListener("online", () => autoCheck());
+setInterval(() => autoCheck(), 6 * 3600 * 1000);
 
 // l'écran de chargement reste au moins un court instant, pour éviter un simple clignotement
 async function hideSplash() {
@@ -1275,7 +1348,7 @@ src.addEventListener("input", drawPosition);
     $("splashStep").textContent = "Restauration de votre travail…";
     ({functions, keywords, history, variables, folder, settings, version, places, changes} = r);
     isWindows = r.windows; dataFolder = r.data;
-    since = r.next; histPos = history.length;
+    since = r.next; histPos = history.length; categories = r.categories; operators = r.operators;
     applySettings(); drawHistory(); drawVars(); files();
     await restoreSession(r);
     print(`Bienvenue dans MiniLab ${version}. Tapez une commande, « help », ou F1 pour les raccourcis.\n`, "", false);
@@ -1292,6 +1365,6 @@ src.addEventListener("input", drawPosition);
     await hideSplash();
     if (r.news) await whatsNew(r.news);
     if (window.startPlus) await window.startPlus();
-    autoCheck();
+    autoCheck(true);
   } catch (e) { $("splash").remove(); document.body.textContent = e.message; }
 })();

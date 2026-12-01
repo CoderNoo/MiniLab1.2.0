@@ -59,7 +59,7 @@ CASES = [
  ("format long\nx=pi", "x = 3.141592653589793\n"),
  ("A=eye(3)", "A =\n"),
  ("whos", "Nom"),
- ("help sin", "  sin(x)"),
+ ("help sin", "  sin — "),
  ("c=cell(2); c{2,1}=7; d=c(2,1); c(3,3)=d; fprintf('%d',c{3,3},c{2,1})", "77"),
  ("c={}; c{3}='ab'; fprintf('%s%d',c{3},numel(c))", "ab3"),
 ]

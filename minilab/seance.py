@@ -9,7 +9,7 @@ import numpy as np
 
 from . import donnees
 from .maj import CODE
-from .valeurs import Char
+from .valeurs import Char, is_int, cast_int
 
 ERRORS = []
 MAX_ELEMENTS = 100_000
@@ -18,6 +18,9 @@ MAX_ELEMENTS = 100_000
 def note(text):
     ERRORS.append(time.strftime("%H:%M:%S ") + text.strip())
     del ERRORS[:-10]
+
+
+INTEGERS = ("int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64")
 
 
 def save_variables(it):
@@ -30,7 +33,7 @@ def save_variables(it):
             continue
         total += a.size
         kind = "char" if isinstance(v, Char) else "bool" if a.dtype == bool else \
-            "complex" if np.iscomplexobj(a) else "double"
+            "complex" if np.iscomplexobj(a) else a.dtype.name if is_int(a) else "double"
         flat = a.flatten()
         values = [flat.real.tolist(), flat.imag.tolist()] if kind == "complex" else flat.tolist()
         data[name] = [kind, list(a.shape), values]
@@ -47,6 +50,8 @@ def load_variables(it):
             else:
                 a = np.array(values, dtype=bool if kind == "bool" else float)
             a = a.reshape(shape)
+            if kind in INTEGERS:
+                a = cast_int(a, np.dtype(kind))
             it.base.vars[name] = Char(a) if kind == "char" else a
         except (ValueError, TypeError):
             note(f"variable non restaurée : type inattendu")

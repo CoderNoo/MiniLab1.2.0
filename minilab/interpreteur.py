@@ -4,9 +4,9 @@ import os
 import numpy as np
 
 from .analyse import MError, parse
-from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, truth, display,
-                      text_of, class_of)
-from . import fonctions
+from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
+                      text_of, class_of, StructArray, is_int, cast_int)
+from . import aide, fonctions, fonctions_plus  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -53,6 +53,8 @@ class Interpreter:
         self.builtins = fonctions.BUILTINS
         self.on_clc = lambda: None
         self.on_edit = lambda path: None
+        self.on_doc = None             # ouvre la documentation de l'interface
+        self.lang = "fr"
         self.tic_time = None
 
     @property
@@ -266,6 +268,10 @@ class Interpreter:
             new.f[arg] = self.assign_into(new.f.get(arg), rest, value) if rest else value
             return new
         args = self.index_args(current, arg)
+        if kind == "()" and (isinstance(value, Struct) or (rest and rest[0][0] == ".")) and \
+                (current is None or isinstance(current, (Struct, StructArray))
+                 or (isinstance(current, np.ndarray) and current.size == 0)):
+            return self.assign_struct(current, args, rest, value)
         if rest:
             if kind == "{}":
                 inner = None
@@ -287,7 +293,35 @@ class Interpreter:
             return Cell(self.set_array(current.a, args, box, lambda s: Cell.empty(*s).a))
         return self.set_elements(current, args, value)
 
+    def assign_struct(self, current, args, rest, value):
+        if isinstance(current, StructArray):
+            array = current.a
+        else:
+            array = np.empty((1, 1 if isinstance(current, Struct) else 0), dtype=object)
+            if isinstance(current, Struct):
+                array[0, 0] = current
+        if rest:
+            try:
+                found = self.index(StructArray(array), args)
+            except (MError, IndexError):
+                found = None
+            value = self.assign_into(found if isinstance(found, Struct) else None, rest, value)
+        box = np.empty((1, 1), dtype=object)
+        box[0, 0] = value
+        out = self.set_array(array, args, box, lambda s: np.empty(s, dtype=object)).copy()
+        # tous les éléments ont les mêmes champs
+        names = []
+        for item in out.flat:
+            names += [k for k in (item.f if item is not None else ()) if k not in names]
+        for index in np.ndindex(out.shape):
+            item = out[index]
+            out[index] = Struct({k: item.f.get(k, np.zeros((0, 0))) if item is not None else np.zeros((0, 0))
+                                 for k in names})
+        return out[0, 0] if out.size == 1 else StructArray(out)
+
     def set_elements(self, current, args, value):
+        if isinstance(current, StructArray) and isinstance(value, np.ndarray) and value.shape == (0, 0):
+            return StructArray(self.delete(current.a, args))
         deleting = isinstance(value, np.ndarray) and value.shape == (0, 0)
         if current is None:
             current = {Char: Char.of(""), Cell: Cell.empty()}.get(type(value), np.zeros((0, 0)))
@@ -304,6 +338,11 @@ class Interpreter:
             out = self.delete(base, args)
             return Char(out) if isinstance(current, Char) else out
         chars = isinstance(value, Char) and (isinstance(current, Char) or base.size == 0)
+        if is_int(base) or (base.size == 0 and is_int(new)):        # le type entier est conservé
+            kind = base.dtype if is_int(base) else new.dtype
+            out = self.set_array(np.asarray(base, dtype=kind), args, cast_int(new, kind),
+                                 lambda s: np.zeros(s, dtype=kind))
+            return out.view(Integer)
         if isinstance(value, np.ndarray) and value.dtype == bool and (base.dtype == bool or base.size == 0):
             dtype, new = bool, value
         elif np.iscomplexobj(new) or np.iscomplexobj(base):
@@ -405,6 +444,9 @@ class Interpreter:
             if all(not isinstance(a, tuple) and numeric(a).size == 1 and numeric(a).flat[0] == 1 for a in args):
                 return value
             raise MError("Cette valeur ne peut pas être indexée ainsi.")
+        if isinstance(value, StructArray):
+            picked = self.index(Cell(value.a), args).a
+            return picked[0, 0] if picked.size == 1 else StructArray(picked)
         a = value if isinstance(value, np.ndarray) else value.a
         r, c = a.shape
         if len(args) == 0:
@@ -510,7 +552,9 @@ class Interpreter:
         if k == "anon":
             captured = {}
             self.capture(e[2], set(e[1]), captured)
-            return Func(params=e[1], body=e[2], captured=captured)
+            func = Func(params=e[1], body=e[2], captured=captured)
+            func.text = e[3]
+            return func
         if k == "funchandle":
             return Func(name=e[1])
         raise MError("« : » n'est permis qu'à l'intérieur d'un indice.")
@@ -526,7 +570,7 @@ class Interpreter:
 
     def eval_list(self, e):
         """Comme eval, mais développe c{:} en plusieurs valeurs."""
-        if e[0] == "chain" and e[2][-1][0] == "{}":
+        if e[0] == "chain" and e[2][-1][0] in ("{}", "."):
             return self.eval_chain(e, 1)
         return [self.eval(e)]
 
@@ -569,6 +613,15 @@ class Interpreter:
         while i < len(chain):
             kind, arg = chain[i]
             last = i == len(chain) - 1
+            if kind == "." and isinstance(value, StructArray):
+                found = []
+                for item in value.a.flatten(order="F"):
+                    if arg not in item.f:
+                        raise MError(f"Champ « {arg} » inexistant.")
+                    found.append(item.f[arg])
+                if last:
+                    return found
+                raise MError("Choisissez un élément du tableau de structures, par exemple s(1).champ.")
             if kind == ".":
                 if not isinstance(value, Struct):
                     raise MError("L'accès par « . » nécessite une structure.")
@@ -737,6 +790,14 @@ class Interpreter:
             return [self.eval(e)]
         finally:
             self.scopes.pop()
+
+
+def describe_function(func):
+    if not isinstance(func, Func):
+        raise MError("func2str attend une fonction (@...).")
+    if func.name:
+        return func.name
+    return f"@({','.join(func.params)}) {getattr(func, 'text', '…')}"
 
 
 def suggestions(word, names, n=3):

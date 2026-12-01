@@ -15,6 +15,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
+from .fiches import CATEGORIES, FUNCTIONS, LANGUAGE_HELP
 from . import garde, icone_windows
 from . import donnees, maj, seance
 from .conseils import advice, check
@@ -48,10 +49,12 @@ class Session:
         self.it.cwd = folder
         self.it.on_clc = lambda: self.emit("clc")
         self.it.on_edit = lambda path: self.emit("edit", path=path)
+        self.it.on_doc = lambda name: self.emit("doc", name=name)
         self.variables = []
         self.dropped = 0
         self.settings = donnees.settings()
         self.it.long = self.settings["format"] == "long"
+        self.it.lang = self.settings["langue"]
         history = donnees.load("historique.json", None)
         if history is None:                       # reprise de l'historique de la version 1.0
             try:
@@ -248,6 +251,10 @@ class Session:
             return {"ok": True}
         if name == "init":
             functions = {k: {"usage": u, "doc": doc} for k, (u, doc) in HELP.items()}
+            for k, f in FUNCTIONS.items():
+                if k in functions:
+                    functions[k] = {"usage": "   |   ".join(f["syntax"]), "doc": f["fr"], "en": f["en"],
+                                    "syntax": f["syntax"], "example": f["example"], "cat": f["cat"], "see": f["see"]}
             return {"functions": functions, "keywords": sorted(KEYWORDS), "history": self.history,
                     "variables": self.variables, "folder": it.cwd, "next": self.total(),
                     "busy": self.busy, "settings": self.settings, "version": maj.current(), "failed": garde.failed_newer(),
@@ -255,7 +262,8 @@ class Session:
                     "tabs": donnees.load("onglets.json", {}), "windows": os.name == "nt",
                     "files": list(self.files_to_open), "places": places(),
                     "session": donnees.load("seance.json", None), "news": seance.news(maj.current()),
-                    "changes": seance.changes()}
+                    "changes": seance.changes(), "categories": CATEGORIES,
+                    "operators": LANGUAGE_HELP}
         if name == "events":
             return self.since(int(d.get("since", 0)))
         if name == "run":
@@ -342,6 +350,7 @@ class Session:
         if name == "settings":
             self.settings = donnees.settings(d["settings"])
             it.long = self.settings["format"] == "long"
+            it.lang = self.settings["langue"]
             if not self.settings["historique"]:
                 donnees.remove("historique.json")
                 donnees.forget_history()

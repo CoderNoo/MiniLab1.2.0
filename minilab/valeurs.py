@@ -37,6 +37,28 @@ class Struct:
         self.f = dict(fields or {})
 
 
+class StructArray(Cell):
+    """Tableau de structures : s(2).nom. Chaque case de « a » est une Struct."""
+
+
+class Integer(np.ndarray):
+    """Marque les types entiers voulus par l'utilisateur (int8, uint8…). Un tableau d'entiers
+    produit en interne par numpy reste un « double », comme dans MATLAB."""
+
+
+def is_int(v):
+    return isinstance(v, Integer) and v.dtype.kind in "iu"
+
+
+def cast_int(x, dtype):
+    """Conversion entière de MATLAB : arrondi (0,5 s'éloigne de zéro) puis saturation ; NaN vaut 0."""
+    info = np.iinfo(dtype)
+    x = np.real(np.asarray(x)).astype(float)
+    x = np.where(np.isnan(x), 0.0, x)
+    x = np.sign(x) * np.floor(np.abs(x) + 0.5)
+    return np.clip(x, info.min, info.max).astype(dtype).view(Integer)
+
+
 class Func:
     """Référence de fonction (@sin) ou fonction anonyme (@(x) x.^2)."""
 
@@ -45,9 +67,9 @@ class Func:
 
 
 def num(x):
-    a = np.asarray(x)
-    if a.dtype != bool and not np.iscomplexobj(a):
-        a = a.astype(float)
+    a = np.asanyarray(x)
+    if not (is_int(a) or a.dtype.kind in "bc"):
+        a = np.asarray(a).astype(float)
     if a.ndim < 2:
         a = a.reshape((1, -1)) if a.ndim == 1 else a.reshape((1, 1))
     return a
@@ -73,8 +95,8 @@ def size_of(v):
 
 def class_of(v):
     if isinstance(v, np.ndarray):
-        return "logical" if v.dtype == bool else "double"
-    return {Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle"}[type(v)]
+        return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
+    return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -150,7 +172,7 @@ def summary(v, long=False):
     if isinstance(v, np.ndarray) and v.size == 0:
         return "[]"
     if isinstance(v, Func):
-        return "@" + v.name if v.name else f"@({','.join(v.params)}) …"
+        return "@" + v.name if v.name else f"@({','.join(v.params)}) {getattr(v, 'text', '…')}"
     return f"{r}x{c} {class_of(v)}"
 
 
@@ -165,6 +187,10 @@ def display(v, name=None, long=False):
         if v.a.shape[0] <= 1:
             return f"{head} {v.text()}" if name else v.text()
         body = "\n".join(v.lines())
+    elif isinstance(v, StructArray):
+        r, c = v.a.shape
+        fields = v.a.flat[0].f if v.a.size else {}
+        body = f"  {r}x{c} struct array with fields:\n" + "\n".join(f"    {k}" for k in fields)
     elif isinstance(v, Cell):
         r, c = v.a.shape
         body = "\n".join(f"  {{{i + 1},{j + 1}}}  {summary(v.a[i, j], long)}"

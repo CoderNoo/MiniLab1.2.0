@@ -1,12 +1,12 @@
 {
- "version": "1.2.5",
- "notes": "Bienvenue et prise en main ; Français et anglais ; Documentation intégrée ; Chargements avec « Passer » ; Notifications utiles",
+ "version": "1.2.6",
+ "notes": "Aide et doc comme dans Matlab ; Beaucoup plus de fonctions ; Dispositions des fenêtres ; Nouvelles notifications ; Mises à jour sans interruption",
  "changes": [
-  "Page de bienvenue et prise en main au premier lancement.",
-  "Français ou anglais sur toute l'application (Paramètres ou page de bienvenue).",
-  "Documentation intégrée avec recherche, bouton « Essayer » et F1 sur le nom d'une fonction.",
-  "Fenêtres de chargement pour les actions longues, avec « Passer » et « Arrêter ».",
-  "Une mise à jour proposée peut être passée.",
-  "Notifications cliquables et conservées : erreurs, calculs, mises à jour, fichiers modifiés ailleurs."
+  "help, doc et lookfor : une fiche pour chaque fonction (à quoi elle sert, syntaxe, exemple), aussi dans la documentation.",
+  "Beaucoup plus de fonctions Matlab : entiers (int8 à uint64), tableaux de structures, texte et expressions régulières, algèbre, équations différentielles, fichiers CSV.",
+  "Nouveaux graphiques : surfaces et 3D, contours, camembert, barres d'erreur et autres.",
+  "Dispositions des fenêtres : six modèles, les vôtres, et agrandissement par double-clic.",
+  "Panneau de notifications repensé, plus clair.",
+  "Les mises à jour ne vous interrompent plus : une notification pendant le travail, la fenêtre seulement au lancement."
  ]
 }

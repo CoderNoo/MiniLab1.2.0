@@ -14,7 +14,7 @@ class MError(Exception):
 KEYWORDS = {"if", "elseif", "else", "end", "for", "while", "switch", "case", "otherwise",
             "break", "continue", "return", "function", "try", "catch", "global"}
 COMMANDS = {"clc", "clear", "close", "format", "hold", "grid", "who", "whos", "figure",
-            "axis", "cd", "help", "pwd", "ls", "dir", "edit", "run", "save", "load"}
+            "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load"}
 OPS = ["==", "~=", "<=", ">=", "&&", "||", ".*", "./", ".\\", ".^", ".'",
        "+", "-", "*", "/", "\\", "^", "<", ">", "&", "|", "~", "=", "(", ")",
        "[", "]", "{", "}", ",", ";", ":", ".", "@", "'", "!"]
@@ -105,6 +105,8 @@ def _tokenize(src):
             field = bool(tokens) and tokens[-1].value == "." and tokens[-1].kind == "op"
             start_stmt = at_statement_start()
             i = m.end()
+            if word == "parfor" and not field:
+                word = "for"
             if word in KEYWORDS and not field:
                 add("kw", word)
                 continue
@@ -112,7 +114,9 @@ def _tokenize(src):
             # syntaxe « commande » : hold on, format long, close all, clear x y
             if start_stmt and word in COMMANDS:
                 rest = re.compile(r"[ \t]+([A-Za-z\.\~/\\0-9_][^;,\n%]*)").match(src, i)
-                if rest and not re.match(r"[ \t]*[=(]", src[i:]):
+                if word in ("help", "doc"):                     # « help + », « help == »
+                    rest = re.compile(r"[ \t]+(?![=(])([^ \t;,\n]+)").match(src, i) or rest
+                if rest and (word in ("help", "doc") or not re.match(r"[ \t]*[=(]", src[i:])):
                     for arg in rest.group(1).split():
                         add("cmdarg", arg)
                     i = rest.end()
@@ -175,6 +179,22 @@ def _tokenize(src):
 
 BINARY = [("||",), ("&&",), ("|",), ("&",), ("==", "~=", "<", "<=", ">", ">="), None,
           ("+", "-"), ("*", "/", "\\", ".*", "./", ".\\")]
+
+
+def source_text(tokens):
+    """Texte d'un morceau de code, reconstruit à partir de ses lexèmes."""
+    out = []
+    for k, t in enumerate(tokens):
+        if t.space and k:
+            out.append(" ")
+        if t.kind == "str":
+            out.append("'" + str(t.value).replace("'", "''") + "'")
+        elif t.kind == "num":
+            value = t.value
+            out.append(f"{value.imag:g}i" if isinstance(value, complex) else f"{value:.15g}")
+        else:
+            out.append(str(t.value))
+    return "".join(out)
 
 
 class Parser:
@@ -464,9 +484,10 @@ class Parser:
                     params.append(self.name())
             self.take()
             saved, self.ctx = self.ctx, []
+            start = self.i
             body = self.expr()
             self.ctx = saved
-            return ("anon", params, body)
+            return ("anon", params, body, source_text(self.t[start:self.i]))
         return self.binary(0)
 
     def in_matrix_split(self):

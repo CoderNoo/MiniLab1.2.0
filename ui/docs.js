@@ -52,10 +52,20 @@
     ["Comprendre les erreurs", "Understanding errors", [
       ["Un message d'erreur indique la ligne et propose un conseil. Cliquez sur « Aller à la ligne ».", "An error message gives the line and a tip. Click “Go to line”."],
       ["Causes fréquentes : un indice 0 (le premier est 1), des tailles incompatibles (essayez size), un end oublié, ou * au lieu de .*.", "Common causes: an index of 0 (the first is 1), incompatible sizes (try size), a missing end, or * instead of .*."]]],
+    ["Trouver de l'aide", "Finding help", [
+      ["help affiche les catégories. help suivi d'un nom explique une fonction, un opérateur, un mot-clé ou votre propre fichier .m (grâce aux commentaires placés en tête).", "help lists the topics. help followed by a name explains a function, an operator, a keyword or your own .m file (from the comments at its top)."],
+      {c: "help linspace"},
+      ["doc suivi d'un nom ouvre sa page ici. lookfor cherche une fonction à partir d'un mot.", "doc followed by a name opens its page here. lookfor searches for a function from a word."],
+      {c: "lookfor racine"}]],
+    ["Disposer les fenêtres", "Arranging the windows", [
+      ["Onglet Affichage, bouton Dispositions : choisissez une disposition (deux colonnes, fenêtre de commande seule…) ou enregistrez la vôtre.", "View tab, Layouts button: pick a layout (two columns, command window only…) or save your own."],
+      ["Faites glisser les séparations pour régler les tailles. Double-cliquez sur « Fenêtre de commande » ou sur la barre des onglets pour agrandir, puis encore pour revenir.", "Drag the separators to resize. Double-click “Command Window” or the tab bar to enlarge, and again to go back."]]],
     ["Différences avec Matlab", "Differences from Matlab", [
       ["MiniLab reprend les bases du langage pour les cours préliminaires. Ce n'est pas Matlab : pas de boîtes à outils ni de Simulink.", "MiniLab covers the basics of the language for introductory courses. It is not Matlab: no toolboxes and no Simulink."],
-      ["Matrices à une ou deux dimensions seulement. Graphiques en 2D. Pas de classes (classdef), de tableaux table ni d'entiers typés comme int32.", "One or two dimensional matrices only. 2-D plots. No classes (classdef), no table type and no typed integers such as int32."],
-      ["La liste complète des fonctions disponibles est dans la colonne de gauche.", "The full list of available functions is in the left column."]]],
+      ["Matrices à une ou deux dimensions seulement. Pas de classes (classdef), de types table ou containers.Map, ni de datestr.", "One or two dimensional matrices only. No classes (classdef), no table or containers.Map types and no datestr."],
+      ["Les entiers typés (int8 à uint64), les tableaux de structures et les graphiques 3D courants sont pris en charge. single est calculé en double.", "Typed integers (int8 to uint64), struct arrays and the common 3-D plots are supported. single is computed as double."],
+      ["Les messages d'erreur sont ceux de MiniLab, rédigés pour être clairs ; ils ne reprennent pas mot pour mot ceux de Matlab.", "Error messages are MiniLab's own, written to be clear; they are not word for word those of Matlab."],
+      ["La liste complète des fonctions, classée par thème, est dans la colonne de gauche.", "The full list of functions, grouped by topic, is in the left column."]]],
     ["Mises à jour et vie privée", "Updates and privacy", [
       ["MiniLab fonctionne hors ligne. Il ne contacte Internet que pour chercher et télécharger ses mises à jour sur son dépôt officiel.", "MiniLab works offline. It only uses the Internet to look for and download its updates from its official repository."],
       ["Vos fichiers, réglages, historique et notifications restent sur votre ordinateur.", "Your files, settings, history and notifications stay on your computer."]]]];
@@ -69,24 +79,39 @@
     return el("div", {}, el("pre", {textContent: code}), el("div", {className: "try"},
       file ? "" : button(L("▶ Essayer", "▶ Try it"), tryIt), button(L("Insérer dans l'éditeur", "Insert into the editor"), insertIt)));
   }
-  const text = name => I18N.t(functions[name].doc);
+  const lang = () => I18N.lang === "en" ? "en" : "fr";
+  const entryOf = name => Object.hasOwn(functions, name) ? functions[name] : Object.hasOwn(operators, name) ? operators[name] : null;
+  const text = name => { const f = entryOf(name); return lang() === "en" ? f.en || I18N.t(f.doc) : f.fr || f.doc; };
   function draw() {
     const nav = box.querySelector("nav"), page = box.querySelector("article");
     const q = query.trim().toLowerCase();
-    const has = s => s.toLowerCase().includes(q);
+    const has = s => String(s || "").toLowerCase().includes(q);
+    const matches = n => { const f = entryOf(n); return !q || has(n) || has(f.fr || f.doc) || has(f.en); };
     const chapters = CHAPTERS.map((c, i) => i).filter(i => !q || has(L(CHAPTERS[i][0], CHAPTERS[i][1])) ||
       CHAPTERS[i][2].some(b => has(b.c || L(b[0], b[1]))));
-    const names = Object.keys(functions).filter(n => !q || has(n) || has(text(n)))
-      .sort((a, b) => (b.toLowerCase() === q) - (a.toLowerCase() === q) || a.localeCompare(b));
     const entry = (label, on, go) => el("button", {textContent: label, className: on ? "on" : "", onclick: () => { current = go; draw(); }});
     const scroll = nav.scrollTop;
+    const group = (title, names) => {
+      const found = names.filter(matches).sort((a, b) => (b.toLowerCase() === q) - (a.toLowerCase() === q) || a.localeCompare(b));
+      if (!found.length) return [];
+      const folded = el("details", {open: !!q || found.includes(current.name)}, el("summary", {textContent: `${title} (${found.length})`}),
+        ...found.map(n => entry(n, current.name === n, {name: n})));
+      return [folded];
+    };
     nav.replaceChildren(el("h4", {textContent: "Guide"}), ...chapters.map(i => entry(L(CHAPTERS[i][0], CHAPTERS[i][1]), current.chapter === i, {chapter: i})),
-      el("h4", {textContent: L("Fonctions", "Functions")}), ...names.map(n => entry(n, current.name === n, {name: n})));
+      el("h4", {textContent: L("Fonctions par thème", "Functions by topic")}),
+      ...categories.flatMap(([key, fr, en]) => group(L(fr, en), Object.keys(functions).filter(n => functions[n].cat === key))),
+      ...group(L("Opérateurs et mots-clés", "Operators and keywords"), Object.keys(operators)));
     nav.scrollTop = scroll;
     if (current.name) {
-      const n = current.name, example = Object.hasOwn(EXAMPLES, n) ? EXAMPLES[n] : null;
-      page.replaceChildren(el("h2", {textContent: n}), el("p", {textContent: text(n)}), el("p", {textContent: L("Utilisation :", "Usage:")}),
-        el("pre", {textContent: functions[n].usage}), example ? codeBlock(example) : "");
+      const n = current.name, f = entryOf(n), category = categories.find(c => c[0] === f.cat);
+      const heading = title => el("h3", {textContent: title});
+      page.replaceChildren(el("h2", {textContent: n}),
+        category ? el("small", {textContent: L(category[1], category[2])}) : "",
+        heading(L("À quoi ça sert", "What it is for")), el("p", {textContent: text(n)}),
+        heading(L("Comment l'utiliser", "How to use it")), el("pre", {textContent: (f.syntax || [f.usage]).join("\n")}),
+        ...(f.example ? [heading(L("Exemple", "Example")), codeBlock(f.example)] : []),
+        ...(f.see && f.see.length ? [heading(L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other})))] : []));
     } else {
       const [fr, en, blocks] = CHAPTERS[current.chapter];
       page.replaceChildren(el("h2", {textContent: L(fr, en)}), ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])})));
@@ -98,12 +123,12 @@
     close();
     if ($("dlg").open) $("dlg").finish(null);
     query = "";
-    current = name && Object.hasOwn(functions, name) ? {name} : {chapter: 0};
+    current = name && entryOf(name) ? {name} : {chapter: 0};
     const search = el("input", {placeholder: L("Rechercher dans la documentation…", "Search the documentation…"), spellcheck: false});
     search.oninput = () => {
       query = search.value;
       const exact = query.trim();
-      if (Object.hasOwn(functions, exact)) current = {name: exact};
+      if (entryOf(exact)) current = {name: exact};
       draw();
     };
     box = el("div", {id: "docs", className: "nofr"},

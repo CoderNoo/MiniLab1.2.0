@@ -213,9 +213,6 @@ ul.steps li.ok{opacity:1}ul.steps li.ok::before{content:"✔ ";color:#2e7d32}
 #bBell{background:transparent;border:0;color:#fff;margin-bottom:5px;position:relative}
 #bellCount{position:absolute;top:-2px;right:-2px;background:#c62828;color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
 #bellCount[hidden]{display:none}
-#toasts{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;flex-direction:column;gap:6px;max-width:320px}
-#toasts div{background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px #0004;cursor:pointer;font-size:13px}
-ul.notices{list-style:none;padding:0}
 /* bienvenue, prise en main, chargement, documentation */
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #welcome{position:fixed;inset:0;z-index:20;background:#0f1b2ecc;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -236,7 +233,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #loading div{display:flex;flex-direction:column;min-width:150px}
 .spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-ul.notices li.link{cursor:pointer;text-decoration:underline}
 #docs{position:fixed;inset:0;z-index:15;background:var(--card);color:var(--ink);display:flex;flex-direction:column}
 #docs .bar{display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--head);color:#fff}#docs .bar input{flex:1;max-width:420px;font:inherit;padding:5px 8px;border-radius:6px;border:0}
 #docs .bar strong{margin-right:auto}
@@ -249,3 +245,41 @@ ul.notices li.link{cursor:pointer;text-decoration:underline}
 #docs pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;font:13px Consolas,Menlo,monospace}
 #docs .try{display:flex;gap:6px;margin:-4px 0 14px}
 @media(max-width:650px){#docs nav{width:140px}#docs article{padding:12px}}
+/* notifications */
+#toasts{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;flex-direction:column;gap:8px;width:340px;max-width:calc(100% - 28px)}
+#toasts div{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:11px 14px;box-shadow:0 10px 28px #0004;cursor:pointer;font-size:13px}
+#toasts i{font-style:normal;font-size:18px}
+#bBell.news{background:#ffffff2e;border-radius:8px}
+#bellCount{min-width:16px;text-align:center;line-height:16px;font-weight:700}
+#notifPanel{position:fixed;right:12px;top:42px;z-index:24;width:380px;max-width:calc(100% - 24px);max-height:70vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px #0006;overflow:hidden}
+#notifPanel[hidden]{display:none}
+#notifPanel .head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--head);color:#fff;font-size:14px}
+#notifPanel .head button{background:#ffffff26;border:0;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
+#notifPanel ul{list-style:none;margin:0;padding:0;overflow:auto}
+#notifPanel li{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-bottom:1px solid var(--line)}
+#notifPanel li.fresh{background:var(--soft)}
+#notifPanel li>i{font-style:normal;width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1f6fd026;font-size:15px}
+#notifPanel li.warn>i{background:#e6510033}#notifPanel li.ok>i{background:#2e7d3233}#notifPanel li.update>i{background:#7b3fe433}
+#notifPanel li>div{flex:1;min-width:0}#notifPanel li p{margin:0 0 3px;font-size:13px;line-height:1.4}#notifPanel li small{opacity:.65;font-size:11px}
+#notifPanel .act{display:block;margin-top:7px;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:4px 11px;cursor:pointer;font-size:12px}
+#notifPanel .del{background:none;border:0;color:var(--ink);opacity:.45;cursor:pointer;padding:0 2px}#notifPanel .del:hover{opacity:1}
+#notifPanel .empty{padding:26px 14px;text-align:center;opacity:.65;margin:0}
+/* dispositions */
+#center.noeditor>:not(#console){display:none!important}
+#center.noeditor #console,#center.noconsole #editor{flex:1!important}
+#center.side{display:grid;grid-template-columns:minmax(0,var(--ed,1fr)) 5px minmax(0,var(--co,1fr));grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#center.side>#tabs{grid-area:1/1}#center.side>#find{grid-area:2/1}#center.side>#editor{grid-area:3/1;min-height:0}#center.side>#pos{grid-area:4/1}#center.side>#problems{grid-area:5/1}
+#center.side>#split{grid-area:1/2/6/3;height:auto;cursor:col-resize}#center.side>#console{grid-area:1/3/6/4;min-height:0}
+.layouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.layout-card{display:flex;flex-direction:column;gap:7px;align-items:center;width:100%;padding:10px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:12px}
+.layout-card:hover{border-color:var(--accent)}
+.thumb{display:flex;gap:2px;width:112px;height:66px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:5px}
+.thumb i{display:block;border-radius:2px}.thumb .side-panel{width:16px;background:#9aa6ba88}.thumb .wide-panel{width:24px}
+.thumb .c{flex:1;display:flex;flex-direction:column;gap:2px}.thumb .c.side{flex-direction:row}
+.thumb .ed{flex:3;background:var(--accent)}.thumb .c.side .ed{flex:1}.thumb .co{flex:2;background:#33405a}.thumb .c.side .co{flex:1}
+.mine{position:relative}.mine .del{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--ink);cursor:pointer;opacity:.6}
+.save-layout{display:flex;gap:8px;margin-top:12px}.save-layout input{flex:1;padding:5px 8px}
+#docs nav summary{cursor:pointer;padding:5px 8px;font-weight:600;font-size:13px}#docs nav details button{padding-left:22px}
+#docs article h3{margin:18px 0 6px;font-size:14px;color:var(--accent)}#docs article h2+small{opacity:.65}
+#docs .see{display:flex;flex-wrap:wrap;gap:6px}#docs .see button{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.sombre #notifPanel .act,.sombre #notifPanel .head button{background:var(--accent);color:#fff}

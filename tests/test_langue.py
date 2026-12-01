@@ -8,7 +8,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from minilab.interpreteur import Interpreter     # charge toutes les fonctions
 from minilab.fonctions import HELP
+from minilab.fiches import FUNCTIONS
 
 with open(os.path.join(ROOT, "ui", "anglais.js"), encoding="utf-8") as f:
     code = f.read()
@@ -18,7 +20,7 @@ FRENCH = re.compile(r"[éèêàçùîô«’]|\b(le|la|les|une|des|du|pas|est|Au
 
 def python_messages():
     for path in glob.glob(os.path.join(ROOT, "minilab", "*.py")):
-        if path.endswith(("seance.py", "conseils.py")):     # rapport d'erreur et motifs de recherche
+        if path.endswith(("seance.py", "conseils.py", "fiches.py", "aide.py")):     # rapport, motifs, textes déjà bilingues
             continue
         with open(path, encoding="utf-8") as f:
             tree = ast.parse(f.read())
@@ -39,8 +41,8 @@ def python_messages():
 
 missing = {s.strip() for s in python_messages()
            if " " in s.strip() and "|" not in s and "\\" not in s and FRENCH.search(s) and s.strip() not in TABLE and re.search(r"[A-Za-zÀ-ÿ]{2}", s)}
-missing |= {doc for _, doc in HELP.values()
-            if FRENCH.search(doc) and doc not in TABLE}
+# chaque fonction a sa fiche en français et en anglais
+missing |= {"fiche absente : " + name for name in HELP if name not in FUNCTIONS}
 with open(os.path.join(ROOT, "ui", "index.html"), encoding="utf-8") as f:
     html = f.read()
 for text in re.findall(r'(?:title|placeholder)="([^"]+)"|>([^<>\n]+)<', html):
