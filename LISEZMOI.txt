@@ -105,3 +105,8 @@ NOUVEAUTÉS 1.2.4
 NOUVEAUTÉS 1.2.5
  Page de bienvenue et prise en main ; français ou anglais ; documentation intégrée (F1 sur une
  fonction) ; fenêtres de chargement avec « Passer » ; notifications cliquables et conservées.
+
+NOUVEAUTÉS 1.2.6
+ Commandes help, doc et lookfor avec une fiche par fonction ; beaucoup plus de fonctions (entiers,
+ tableaux de structures, graphiques 3D) ; dispositions des fenêtres ; notifications repensées ;
+ plus de fenêtre de mise à jour pendant le travail.

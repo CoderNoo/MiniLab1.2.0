@@ -23,7 +23,7 @@ puis `installation\Installer.bat` (Windows) ou `python3 minilab.py` (avec numpy,
 ## Mises à jour
 
 Dans MiniLab : **Paramètres > Mises à jour > Vérifier maintenant**.
-Dernière version : **1.2.5**. Les installateurs ci-dessus (1.2.4) la reçoivent par cette mise à jour.
+Dernière version : **1.2.6**. Les installateurs ci-dessus (1.2.4) la reçoivent par cette mise à jour.
 Version 1.2.0 seulement : si l'adresse est demandée, indiquer
 `https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/main/manifest.json`.
 
