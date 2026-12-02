@@ -20,7 +20,8 @@ li:hover{background:#e3effd}
 #gutter{margin:0;padding:6px 6px 30px;text-align:right;color:#8a93a3;background:#f3f4f7;overflow:hidden;min-width:42px;user-select:none}
 #gutter .bad{background:#e53935;color:#fff;display:inline-block;width:100%}
 #code{position:relative;flex:1;min-width:0}
-#hl,#src{position:absolute;inset:0;margin:0;padding:6px 8px;border:0;white-space:pre;overflow:auto;letter-spacing:0}
+#hl,#src{position:absolute;inset:0;margin:0;padding:6px 8px;border:0;white-space:pre;overflow:auto;letter-spacing:0;word-spacing:0;font-weight:400;font-style:normal;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;font-kerning:none;text-rendering:optimizeSpeed;-webkit-font-smoothing:auto;scrollbar-gutter:stable}
+#hl *{font-weight:400!important;font-style:normal!important}
 #hl{overflow:hidden;pointer-events:none}
 #src{background:transparent;color:transparent;caret-color:#000;resize:none;outline:0}
 #src::selection{background:#3584e455}
@@ -283,3 +284,34 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #docs article h3{margin:18px 0 6px;font-size:14px;color:var(--accent)}#docs article h2+small{opacity:.65}
 #docs .see{display:flex;flex-wrap:wrap;gap:6px}#docs .see button{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
 .sombre #notifPanel .act,.sombre #notifPanel .head button{background:var(--accent);color:#fff}
+
+/* documentation 1.2.7 : lecture en cartes */
+#docs{background:var(--soft)}
+#docs .bar{padding:10px 18px;box-shadow:0 2px 10px #0003}
+#docs .bar input{background:#ffffffee;color:#1c2330}
+#docs nav{background:var(--card);width:260px;padding:10px 8px}
+#docs nav h4{text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin:16px 8px 6px;color:var(--accent);opacity:1}
+#docs nav button:hover:not(.on){background:var(--soft)}
+#docs nav details[open]>summary{color:var(--accent)}
+#docs article{max-width:none;padding:22px 34px 60px}
+#docs article>*{max-width:860px}
+#docs .hero{padding:4px 0 14px;border-bottom:2px solid var(--accent);margin-bottom:16px}
+#docs .hero h2{margin:0;font:700 28px Consolas,"Cascadia Mono",Menlo,monospace;color:var(--accent);background:none;padding:0;display:inline-block}
+#docs .hero .badge{margin-left:12px;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--accent);color:#fff;vertical-align:middle}
+#docs .hero p{margin:8px 0 0;font-size:15px}
+#docs .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 16px 12px;margin:0 0 14px;box-shadow:0 1px 3px #0001}
+#docs .card h3{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+#docs .card h3 .ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:#fff;font-size:12px}
+#docs .card p{margin:0 0 6px}
+#docs .card.io{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+#docs .card.warn{border-left:5px solid #e0a100;background:color-mix(in srgb,#e0a100 9%,var(--card))}
+#docs .card.warn .ic{background:#e0a100}
+#docs .card.tip{border-left:5px solid #2e9e5b;background:color-mix(in srgb,#2e9e5b 8%,var(--card))}
+#docs .card.tip .ic{background:#2e9e5b}
+#docs pre.syntax{border-left:4px solid var(--accent);margin:6px 0}
+#docs pre.result{margin:0 0 6px;background:#10151d;color:#d8f5e0;border-color:#10151d}
+#docs .tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin:6px 0 2px}
+#docs .try{margin:0 0 14px}
+#docs .lesson{max-width:820px}
+#docs .lesson p{font-size:15px}
+@media(max-width:850px){#docs .card.io{grid-template-columns:1fr}#docs article{padding:14px}}

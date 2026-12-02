@@ -61,11 +61,66 @@
       ["Onglet Affichage, bouton Dispositions : choisissez une disposition (deux colonnes, fenêtre de commande seule…) ou enregistrez la vôtre.", "View tab, Layouts button: pick a layout (two columns, command window only…) or save your own."],
       ["Faites glisser les séparations pour régler les tailles. Double-cliquez sur « Fenêtre de commande » ou sur la barre des onglets pour agrandir, puis encore pour revenir.", "Drag the separators to resize. Double-click “Command Window” or the tab bar to enlarge, and again to go back."]]],
     ["Différences avec Matlab", "Differences from Matlab", [
-      ["MiniLab reprend les bases du langage pour les cours préliminaires. Ce n'est pas Matlab : pas de boîtes à outils ni de Simulink.", "MiniLab covers the basics of the language for introductory courses. It is not Matlab: no toolboxes and no Simulink."],
-      ["Matrices à une ou deux dimensions seulement. Pas de classes (classdef), de types table ou containers.Map, ni de datestr.", "One or two dimensional matrices only. No classes (classdef), no table or containers.Map types and no datestr."],
-      ["Les entiers typés (int8 à uint64), les tableaux de structures et les graphiques 3D courants sont pris en charge. single est calculé en double.", "Typed integers (int8 to uint64), struct arrays and the common 3-D plots are supported. single is computed as double."],
-      ["Les messages d'erreur sont ceux de MiniLab, rédigés pour être clairs ; ils ne reprennent pas mot pour mot ceux de Matlab.", "Error messages are MiniLab's own, written to be clear; they are not word for word those of Matlab."],
+      ["MiniLab exécute les programmes écrits avec la syntaxe de Matlab : scripts, fonctions (varargin, varargout, nargin, nargout, persistent, sous-fonctions), fonctions anonymes, cellules, structures (s.(nom)), containers.Map, try/catch et MException, eval, fichiers (fopen, fgetl, fscanf…), graphiques avec identifiants (set, get, gcf, gca), entiers typés, formats d'affichage (short, long, short e, long g, bank, rat, hex…).", "MiniLab runs programs written in Matlab syntax: scripts, functions (varargin, varargout, nargin, nargout, persistent, subfunctions), anonymous functions, cells, structures (s.(name)), containers.Map, try/catch and MException, eval, files (fopen, fgetl, fscanf…), plots with handles (set, get, gcf, gca), typed integers, display formats (short, long, short e, long g, bank, rat, hex…)."],
+      ["Ce qui n'existe pas (encore) : les tableaux à plus de deux dimensions, table, datetime, categorical, classdef (programmation objet), le calcul symbolique (syms), le calcul parallèle (parpool), Simulink et les boîtes à outils.", "What does not exist (yet): arrays with more than two dimensions, table, datetime, categorical, classdef (object-oriented programming), symbolic math (syms), parallel computing (parpool), Simulink and toolboxes."],
+      ["Par sécurité, system, dos, unix, getenv et les accès réseau ne sont volontairement pas disponibles. Écraser ou supprimer un fichier demande votre confirmation.", "For safety, system, dos, unix, getenv and network access are deliberately not available. Overwriting or deleting a file asks for your confirmation."],
+      ["Les messages d'erreur sont ceux de MiniLab, rédigés pour être clairs ; ils ne reprennent pas mot pour mot ceux de Matlab. Un programme qui réussit dans Matlab donne ici le même résultat ; seul l'affichage peut être un peu plus soigné.", "Error messages are MiniLab's own, written to be clear; they are not word for word those of Matlab. A program that succeeds in Matlab gives the same result here; only the display may be a little tidier."],
+      ["single est calculé en double. Les fonctions des boîtes à outils (traitement du signal, statistiques avancées…) ne sont reprises que pour les plus courantes (fft, interp1, spline, corrcoef…).", "single is computed in double. Toolbox functions (signal processing, advanced statistics…) are only provided for the most common ones (fft, interp1, spline, corrcoef…)."],
       ["La liste complète des fonctions, classée par thème, est dans la colonne de gauche.", "The full list of functions, grouped by topic, is in the left column."]]],
+    ["Leçon 1 : variables et calculs", "Lesson 1: variables and calculations", [
+      ["Une variable est un nom qui garde une valeur. Le signe = range la valeur de droite dans le nom de gauche. Sans point-virgule, MiniLab affiche le résultat ; la variable ans garde le dernier résultat sans nom.", "A variable is a name that keeps a value. The = sign stores the value on the right in the name on the left. Without a semicolon MiniLab shows the result; the variable ans keeps the last unnamed result."],
+      {c: "prix = 12.5;\nquantite = 4;\ntotal = prix * quantite\n3 + 4\nans * 2"},
+      ["Priorités : ^ d'abord, puis * et /, puis + et -. Les parenthèses forcent l'ordre. Constantes utiles : pi, i (nombre complexe), Inf, NaN, eps.", "Priorities: ^ first, then * and /, then + and -. Parentheses force the order. Useful constants: pi, i (complex number), Inf, NaN, eps."],
+      {c: "2 + 3 * 4^2\n(2 + 3) * 4^2\nsqrt(-4)"},
+      ["format change l'affichage sans changer les calculs : format long (15 chiffres), format short e (puissances de 10), format bank (2 décimales), format rat (fractions), format short (retour au début). who et whos listent vos variables, clear les efface.", "format changes the display, not the computations: format long (15 digits), format short e (powers of 10), format bank (2 decimals), format rat (fractions), format short (back to the start). who and whos list your variables, clear erases them."],
+      {c: "x = 1/3\nformat long\nx\nformat rat\nx\nformat short"}]],
+    ["Leçon 2 : vecteurs et matrices", "Lesson 2: vectors and matrices", [
+      ["Un vecteur ligne s'écrit [1 2 3], un vecteur colonne [1; 2; 3]. Une matrice se décrit ligne par ligne, séparées par des points-virgules. L'apostrophe transpose.", "A row vector is written [1 2 3], a column vector [1; 2; 3]. A matrix is described row by row, separated by semicolons. The apostrophe transposes."],
+      {c: "v = [1 2 3]\nw = v'\nA = [1 2 3; 4 5 6]\nsize(A)"},
+      ["Indexation : A(ligne, colonne). Les indices commencent à 1. : désigne tout, end le dernier. On peut modifier un élément, ajouter une ligne ou supprimer avec [].", "Indexing: A(row, column). Indices start at 1. : means all, end the last one. You can change an element, add a row or delete with []."],
+      {c: "A = magic(4);\nA(2, 3)\nA(:, 1)'\nA(end, end)\nA(2, :) = []\nA(1, 1:2) = [0 0]"},
+      ["Les fonctions de création : zeros, ones, eye, rand, linspace, repmat. Les opérations élément par élément utilisent un point : .*  ./  .^", "Creation functions: zeros, ones, eye, rand, linspace, repmat. Element-wise operations use a dot: .*  ./  .^"],
+      {c: "t = linspace(0, 1, 5);\ny = t.^2 + 1\nM = repmat([1 2], 2, 2)"}]],
+    ["Leçon 3 : conditions et logique", "Lesson 3: conditions and logic", [
+      ["Une comparaison donne 1 (vrai) ou 0 (faux), élément par élément pour un vecteur. Un vecteur sert alors de filtre : x(x > 2) garde les éléments qui vérifient la condition.", "A comparison gives 1 (true) or 0 (false), element by element for a vector. A vector then works as a filter: x(x > 2) keeps the elements that satisfy the condition."],
+      {c: "x = [5 1 8 3 9];\nx > 4\nx(x > 4)\nnnz(x > 4)\nx(x > 4) = 0"},
+      ["if / elseif / else / end choisit un bloc. switch compare une valeur à plusieurs cas. Utilisez && et || pour combiner des conditions simples.", "if / elseif / else / end picks a block. switch compares a value to several cases. Use && and || to combine simple conditions."],
+      {c: "n = 7;\nif mod(n, 2) == 0 && n > 5\n  disp('pair et grand')\nelseif mod(n, 2) == 1\n  disp('impair')\nend\njour = 'lundi';\nswitch jour\n  case {'samedi', 'dimanche'}\n    disp('week-end')\n  otherwise\n    disp('semaine')\nend"}]],
+    ["Leçon 4 : boucles", "Lesson 4: loops", [
+      ["for répète pour chaque colonne d'une suite ; while répète tant qu'une condition est vraie ; break sort de la boucle, continue passe au tour suivant. Quand c'est possible, une opération sur tout le vecteur (sum, cumsum, .*) est plus courte et plus rapide.", "for repeats for each column of a sequence; while repeats as long as a condition is true; break leaves the loop, continue skips to the next pass. When possible, an operation on the whole vector (sum, cumsum, .*) is shorter and faster."],
+      {c: "f = zeros(1, 10);\nf(1) = 1; f(2) = 1;\nfor k = 3:10\n  f(k) = f(k-1) + f(k-2);\nend\nf"},
+      {c: "n = 27; pas = 0;\nwhile n ~= 1\n  if mod(n, 2) == 0, n = n/2; else, n = 3*n + 1; end\n  pas = pas + 1;\nend\npas"},
+      ["Préparez le résultat avec zeros avant la boucle (pré-allocation) : c'est plus rapide et plus lisible.", "Prepare the result with zeros before the loop (pre-allocation): it is faster and more readable."]]],
+    ["Leçon 5 : fonctions", "Lesson 5: functions", [
+      ["Une fonction est un fichier nom.m qui commence par function. Elle peut renvoyer plusieurs valeurs, recevoir un nombre variable d'arguments (varargin), en renvoyer un nombre variable (varargout), connaître le nombre d'arguments reçus (nargin) ou demandés (nargout) et se souvenir d'une valeur entre deux appels (persistent). Des sous-fonctions peuvent suivre dans le même fichier.", "A function is a file name.m that starts with function. It can return several values, receive a variable number of arguments (varargin), return a variable number (varargout), know how many arguments were received (nargin) or requested (nargout) and remember a value between two calls (persistent). Subfunctions can follow in the same file."],
+      {c: "function [m, s] = stats(varargin)\n  if nargin == 0, error('stats:vide', 'Donnez au moins une valeur.'); end\n  v = [varargin{:}];\n  m = mean(v);\n  if nargout > 1, s = std(v); end\nend", file: true},
+      {c: "function n = compteur()\n  persistent c\n  if isempty(c), c = 0; end\n  c = c + 1; n = c;\nend", file: true},
+      ["Les fonctions anonymes @(x) ... se passent à d'autres fonctions : cellfun, arrayfun, fzero, integral, ode45.", "Anonymous functions @(x) ... are passed to other functions: cellfun, arrayfun, fzero, integral, ode45."],
+      {c: "f = @(x, a) a * x.^2;\ng = @(x) f(x, 3);\ng(2)\ncellfun(@(s) numel(s), {'a', 'bcd', 'ef'})\nintegral(g, 0, 1)"}]],
+    ["Leçon 6 : texte, cellules et structures", "Lesson 6: text, cells and structures", [
+      ["Un texte est un vecteur de caractères : on peut l'indexer, le coller avec [ ], le comparer avec strcmp, le découper avec strsplit et le convertir avec num2str / str2double. sprintf construit un texte formaté.", "A text is a vector of characters: you can index it, glue it with [ ], compare it with strcmp, split it with strsplit and convert it with num2str / str2double. sprintf builds a formatted text."],
+      {c: "s = 'Bonjour le monde';\nupper(s(1:7))\nmots = strsplit(s, ' ')\nnumel(mots)\nsprintf('%s a %d lettres', mots{1}, numel(mots{1}))"},
+      ["Une cellule {…} range des éléments de types différents ; une structure range des champs nommés ; containers.Map associe une valeur à une clé (texte ou nombre).", "A cell {…} holds elements of different types; a structure holds named fields; containers.Map associates a value to a key (text or number)."],
+      {c: "c = {1, 'deux', [3 3 3]};\nclass(c{2})\netu = struct('nom', 'Ana', 'notes', [12 15]);\nmean(etu.notes)\nm = containers.Map();\nm('pomme') = 3;\nm('poire') = 5;\nkeys(m)\nm('pomme') + m('poire')"}]],
+    ["Leçon 7 : graphiques", "Lesson 7: plots", [
+      ["plot trace une courbe et renvoie un identifiant : avec set(h, 'LineWidth', 2, 'Color', 'r') ou get(h, 'Color') on règle le tracé ; gca et gcf donnent le repère et la figure courants. subplot découpe la figure ; hold on superpose.", "plot draws a curve and returns a handle: with set(h, 'LineWidth', 2, 'Color', 'r') or get(h, 'Color') you adjust the plot; gca and gcf give the current axes and figure. subplot splits the figure; hold on overlays."],
+      {c: "x = linspace(0, 2*pi, 100);\nsubplot(1, 2, 1)\nh = plot(x, sin(x), 'b');\nset(h, 'LineWidth', 2)\ntitle('sinus'); grid on\nsubplot(1, 2, 2)\nplot(x, cos(x), 'r--')\nxlim([0 2*pi]); title('cosinus')"},
+      {c: "[X, Y] = meshgrid(-2:0.25:2);\nZ = X.^2 - Y.^2;\nsurf(X, Y, Z)\ncolormap(jet)\nshading interp\ncolorbar"}]],
+    ["Leçon 8 : lire et écrire des fichiers", "Lesson 8: reading and writing files", [
+      ["Écrire : fopen(nom, 'w'), fprintf(fid, …), fclose(fid). Lire ligne par ligne : fgetl dans une boucle while ~feof(fid), ou tout d'un coup avec fileread. Pour des nombres : fscanf, readmatrix, writematrix. Écraser ou supprimer demande votre confirmation.", "Write: fopen(name, 'w'), fprintf(fid, …), fclose(fid). Read line by line: fgetl in a while ~feof(fid) loop, or all at once with fileread. For numbers: fscanf, readmatrix, writematrix. Overwriting or deleting asks for your confirmation."],
+      {c: "fid = fopen('notes_lecon.txt', 'w');\nfor k = 1:3\n  fprintf(fid, 'ligne %d : %d\\n', k, k^2);\nend\nfclose(fid);\nfid = fopen('notes_lecon.txt', 'r');\nwhile ~feof(fid)\n  disp(fgetl(fid))\nend\nfclose(fid);"},
+      ["save('fichier.mat', 'x', 'y') garde des variables et load('fichier.mat') les restaure.", "save('file.mat', 'x', 'y') keeps variables and load('file.mat') restores them."]]],
+    ["Leçon 9 : erreurs et programmes robustes", "Lesson 9: errors and robust programs", [
+      ["error lance une erreur (avec un identifiant 'module:cas' et un message formaté) ; try / catch la rattrape et donne un objet avec message et identifiant ; rethrow la relance ; assert vérifie une condition ; MException construit une erreur à lancer avec throw.", "error raises an error (with an identifier 'module:case' and a formatted message); try / catch catches it and gives an object with message and identifier; rethrow raises it again; assert checks a condition; MException builds an error to raise with throw."],
+      {c: "function r = racine(x)\n  if x < 0\n    error('maths:negatif', 'x = %g est négatif.', x);\n  end\n  r = sqrt(x);\nend", file: true},
+      {c: "try\n  v = [1 2 3];\n  v(7)\ncatch err\n  disp(err.message)\nend"},
+      ["Dans la console, une ligne rouge indique la ligne fautive ; cliquez dessus pour y aller.", "In the console a red line shows the faulty line; click it to jump there."]]],
+    ["Leçon 10 : des programmes de toute sorte", "Lesson 10: programs of every kind", [
+      ["Quelques modèles courts, écrits comme dans Matlab : un tri à la main, un nombre premier, un dictionnaire de fréquences, une intégration numérique et une équation différentielle.", "A few short patterns, written as in Matlab: a hand-written sort, a prime test, a frequency dictionary, a numerical integration and a differential equation."],
+      {c: "v = [5 2 9 1 7];\nn = numel(v);\nfor i = 1:n-1\n  for j = 1:n-i\n    if v(j) > v(j+1), t = v(j); v(j) = v(j+1); v(j+1) = t; end\n  end\nend\nv"},
+      {c: "isprime(97)\nprimes(30)\nfactor(360)"},
+      {c: "texte = 'abracadabra';\nm = containers.Map('KeyType', 'char', 'ValueType', 'double');\nfor c = texte\n  if isKey(m, c), m(c) = m(c) + 1; else, m(c) = 1; end\nend\nfor k = keys(m)\n  fprintf('%s : %d\\n', k{1}, m(k{1}));\nend"},
+      {c: "f = @(t, y) -2*y;\n[t, y] = ode45(f, [0 2], 1);\nplot(t, y, 'o-'); hold on\nplot(t, exp(-2*t), 'r')\nlegend('ode45', 'exacte')"}]],
     ["Mises à jour et vie privée", "Updates and privacy", [
       ["MiniLab fonctionne hors ligne. Il ne contacte Internet que pour chercher et télécharger ses mises à jour sur son dépôt officiel.", "MiniLab works offline. It only uses the Internet to look for and download its updates from its official repository."],
       ["Vos fichiers, réglages, historique et notifications restent sur votre ordinateur.", "Your files, settings, history and notifications stay on your computer."]]]];
@@ -105,16 +160,37 @@
     nav.scrollTop = scroll;
     if (current.name) {
       const n = current.name, f = entryOf(n), category = categories.find(c => c[0] === f.cat);
-      const heading = title => el("h3", {textContent: title});
-      page.replaceChildren(el("h2", {textContent: n}),
-        category ? el("small", {textContent: L(category[1], category[2])}) : "",
-        heading(L("À quoi ça sert", "What it is for")), el("p", {textContent: text(n)}),
-        heading(L("Comment l'utiliser", "How to use it")), el("pre", {textContent: (f.syntax || [f.usage]).join("\n")}),
-        ...(f.example ? [heading(L("Exemple", "Example")), codeBlock(f.example)] : []),
-        ...(f.see && f.see.length ? [heading(L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other})))] : []));
+      const data = window.DOC_DATA || {results: {}, notes: {}};
+      const heading = (icon, title) => el("h3", {}, el("span", {className: "ic", textContent: icon}), title);
+      const card = (cls, ...kids) => el("section", {className: "card " + cls}, ...kids);
+      const pair = p => Array.isArray(p) ? L(p[0], p[1]) : "";
+      const example = code => {
+        const out = data.results[code];
+        const block = codeBlock(code);
+        if (out === undefined || out === "") return block;
+        const shown = out === "(graphique)" ? L("Trace un graphique dans la fenêtre Graphiques.", "Draws a plot in the Plots window.") : out;
+        block.insertBefore(el("pre", {className: "result", textContent: shown}), block.querySelector(".try"));
+        block.insertBefore(el("div", {className: "tag", textContent: L("Résultat", "Result")}), block.querySelector(".result"));
+        return block;
+      };
+      const syntaxes = (f.syntax || [f.usage]);
+      const list = f.examples && f.examples.length ? f.examples : (f.example ? [f.example] : []);
+      const note = category && data.notes[f.cat] ? pair(data.notes[f.cat]) : "";
+      page.replaceChildren(
+        el("div", {className: "hero"}, el("h2", {textContent: n}),
+          category ? el("span", {className: "badge", textContent: L(category[1], category[2])}) : "",
+          el("p", {textContent: text(n)})),
+        card("", heading("✎", L("Comment l'utiliser", "How to use it")),
+          ...syntaxes.map(sx => el("pre", {className: "syntax", textContent: sx}))),
+        ...(f.inputs ? [card("io", el("div", {}, heading("⇥", L("Ce qu'on lui donne", "What you give it")), el("p", {textContent: pair(f.inputs)})),
+          el("div", {}, heading("⇤", L("Ce qu'elle renvoie", "What it returns")), el("p", {textContent: pair(f.outputs)})))] : []),
+        ...(list.length ? [card("", heading("▶", list.length > 1 ? L("Exemples", "Examples") : L("Exemple", "Example")), ...list.map(example))] : []),
+        ...(f.pitfalls ? [card("warn", heading("⚠", L("Pièges et erreurs fréquentes", "Pitfalls and common mistakes")), el("p", {textContent: pair(f.pitfalls)}))] : []),
+        ...(note ? [card("tip", heading("💡", L("À savoir sur ce thème", "Good to know about this topic")), el("p", {textContent: note}))] : []),
+        ...(f.see && f.see.length ? [card("", heading("↔", L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other}))))] : []));
     } else {
       const [fr, en, blocks] = CHAPTERS[current.chapter];
-      page.replaceChildren(el("h2", {textContent: L(fr, en)}), ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])})));
+      page.replaceChildren(el("h2", {textContent: L(fr, en)}), el("div", {className: "lesson"}, ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])}))));
     }
     page.scrollTop = 0;
   }

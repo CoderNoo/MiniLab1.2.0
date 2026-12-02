@@ -201,7 +201,8 @@ function candidates(word) {
   for (const [k, f] of Object.entries(functions)) names.set(k, f.doc);
   for (const v of variables) names.set(v.name, "variable " + v.size + " " + v.class);
   const w = word.toLowerCase();
-  const prefix = [...names.keys()].filter(n => n.toLowerCase().startsWith(w) && n !== word).sort((a, b) => a.length - b.length || a.localeCompare(b));
+  const prefix = [...names.keys()].filter(n => n.toLowerCase().startsWith(w)).sort((a, b) => (b === word) - (a === word) || a.length - b.length || a.localeCompare(b));
+  if (prefix.length === 1 && prefix[0] === word) return {list: [], fuzzy: false, exact: true};
   if (prefix.length || names.has(word)) return {list: prefix.slice(0, 8).map(n => [n, names.get(n)]), fuzzy: false};
   if (word.length < 3) return {list: [], fuzzy: false};
   const near = [...names.keys()].map(n => [n, distance(w, n.toLowerCase())])
@@ -416,7 +417,6 @@ function handle(ev) {
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
   else if (ev.type === "error") {
     showError(ev);
-    if (ev.file && ev.line) notify("✖", `Erreur dans ${ev.file}, ligne ${ev.line}`, null, {kind: "line", file: ev.file, line: ev.line, col: ev.col});
   }
   else if (ev.type === "figure") { figures.set(ev.number, ev.png); showFigure(ev.number); }
   else if (ev.type === "figures") { for (const n of [...figures.keys()]) if (!ev.open.includes(n)) figures.delete(n); if (!figures.has(figCurrent)) figures.size ? showFigure([...figures.keys()][0]) : $("figures").hidden = true; }
@@ -1262,9 +1262,9 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("notifPanel").hi
 function trackBusy(b) {
   if (b) busySince = busySince || Date.now();
   else {
-    if (busySince && Date.now() - busySince > 5000) {
+    if (busySince && Date.now() - busySince > 30000 && !document.hasFocus()) {
       notify("✔", "Calcul terminé.");
-      if (!document.hasFocus()) { document.title = "✔ " + I18N.t("Calcul terminé.") + " — MiniLab"; addEventListener("focus", () => document.title = "MiniLab", {once: true}); }
+      { document.title = "✔ " + I18N.t("Calcul terminé.") + " — MiniLab"; addEventListener("focus", () => document.title = "MiniLab", {once: true}); }
     }
     busySince = 0;
   }
@@ -1348,7 +1348,7 @@ src.addEventListener("input", drawPosition);
     $("splashStep").textContent = "Restauration de votre travail…";
     ({functions, keywords, history, variables, folder, settings, version, places, changes} = r);
     isWindows = r.windows; dataFolder = r.data;
-    since = r.next; histPos = history.length; categories = r.categories; operators = r.operators;
+    since = r.next; histPos = history.length; categories = r.categories; operators = r.operators; window.DOC_DATA = {results: r.results || {}, notes: r.notes || {}};
     applySettings(); drawHistory(); drawVars(); files();
     await restoreSession(r);
     print(`Bienvenue dans MiniLab ${version}. Tapez une commande, « help », ou F1 pour les raccourcis.\n`, "", false);

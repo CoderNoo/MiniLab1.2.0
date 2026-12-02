@@ -110,3 +110,9 @@ NOUVEAUTÉS 1.2.6
  Commandes help, doc et lookfor avec une fiche par fonction ; beaucoup plus de fonctions (entiers,
  tableaux de structures, graphiques 3D) ; dispositions des fenêtres ; notifications repensées ;
  plus de fenêtre de mise à jour pendant le travail.
+
+NOUVEAUTÉS 1.2.7
+ Programmes écrits pour Matlab mieux pris en charge (varargout, persistent, eval, containers.Map,
+ fichiers, poignées de graphiques, rng, unique complet, FFT, interpolation…) ; formats d'affichage
+ complets (short, long, e, g, bank, rat, hex) ; documentation refaite (530 fiches, exemples avec
+ résultats, 10 leçons) ; autocomplétion complète ; curseur de l'éditeur et notifications corrigés.

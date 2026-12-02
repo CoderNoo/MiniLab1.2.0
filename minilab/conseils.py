@@ -120,7 +120,7 @@ def unknown_names(it, body, functions, path):
                 statements(st[2])
                 defined.add(st[3])
                 statements(st[4])
-            elif kind == "global":
+            elif kind in ("global", "persistent"):
                 defined.update(st[2])
 
     statements(body)

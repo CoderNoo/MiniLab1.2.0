@@ -1,4 +1,6 @@
 """Types de valeurs et affichage.  Un nombre est toujours un tableau numpy à 2 dimensions."""
+import re
+
 import numpy as np
 from .analyse import MError
 
@@ -66,6 +68,28 @@ class Func:
         self.name, self.params, self.body, self.captured = name, params, body, captured or {}
 
 
+class MapObj:
+    """containers.Map : dictionnaire partagé (comme dans MATLAB, deux variables désignent la même Map)."""
+
+    def __init__(self, key_type="char", value_type="any"):
+        self.d, self.key_type, self.value_type = {}, key_type, value_type
+
+    def key(self, k):
+        if isinstance(k, Char):
+            if self.key_type != "char":
+                raise MError("Cette Map attend des clés numériques, pas du texte.")
+            return k.text()
+        if self.key_type == "char":
+            raise MError("Cette Map attend des clés de type texte ('...').")
+        return float(numeric(k).flat[0])
+
+    def sorted_keys(self):
+        return sorted(self.d)
+
+    def box(self, k):
+        return Char.of(k) if isinstance(k, str) else np.array([[k]], dtype=float)
+
+
 def num(x):
     a = np.asanyarray(x)
     if not (is_int(a) or a.dtype.kind in "bc"):
@@ -81,7 +105,7 @@ def numeric(v):
         return v.astype(float) if v.dtype == bool else v
     if isinstance(v, Char):
         return v.a
-    kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction"}
+    kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction", MapObj: "une Map"}
     raise MError(f"Opération impossible sur {kind.get(type(v), 'cette valeur')}.")
 
 
@@ -96,7 +120,8 @@ def size_of(v):
 def class_of(v):
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
-    return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle"}[type(v)]
+    return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
+            MapObj: "containers.Map"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -126,31 +151,90 @@ def truth(v):
 
 
 # ---------------------------------------------------------------- affichage
-def fmt_scalar(x, long=False):
+FORMATS = ("short", "long", "short e", "long e", "short g", "long g", "bank", "rat", "hex", "+")
+
+
+def kind_of(fmt):
+    """Accepte l'ancien réglage (True/False) comme le nom d'un format."""
+    return "long" if fmt is True else "short" if not fmt else fmt
+
+
+def _digits(fmt):
+    return 15 if kind_of(fmt).startswith("long") else 4
+
+
+def _exp(x, fmt):
+    return f"{x:.{_digits(fmt)}e}"
+
+
+def fmt_scalar(x, long=False, scale=1.0, plain=False):
+    fmt = kind_of(long)
     if np.iscomplexobj(x) and x.imag != 0:
         sign = "+" if x.imag >= 0 else "-"
-        return f"{fmt_scalar(x.real, long)} {sign} {fmt_scalar(abs(x.imag), long)}i"
+        return f"{fmt_scalar(x.real, fmt)} {sign} {fmt_scalar(abs(x.imag), fmt)}i"
     x = float(np.real(x))
     if np.isnan(x):
         return "NaN"
     if np.isinf(x):
         return "Inf" if x > 0 else "-Inf"
-    if x == int(x) and abs(x) < 1e10:
+    if fmt == "hex":
+        import struct
+        return struct.pack(">d", x).hex()
+    if fmt == "+":
+        return "+" if x > 0 else "-" if x < 0 else " "
+    if fmt == "bank":
+        return f"{x:.2f}"
+    if fmt == "rat":
+        from fractions import Fraction
+        f = Fraction(x).limit_denominator(10000)
+        return str(f.numerator) if f.denominator == 1 else f"{f.numerator}/{f.denominator}"
+    if fmt in ("short g", "long g"):
+        return f"{x:.{5 if fmt == 'short g' else 15}g}"
+    if fmt in ("short e", "long e"):
+        return _exp(x, fmt)
+    if scale != 1.0:
+        x = x / scale
+    elif x == int(x) and abs(x) < 1e10 and not plain:
         return str(int(x))
-    if x != 0 and (abs(x) >= 1e5 or abs(x) < 1e-3):
-        return f"{x:.15e}" if long else f"{x:.4e}"
-    return f"{x:.15f}" if long else f"{x:.4f}"
+    if x == 0:
+        return "0"
+    long_ = fmt == "long"
+    magnitude = abs(x)
+    if scale == 1.0 and (magnitude >= (1e5 if long_ else 1e3) or magnitude <= 1e-3):
+        return _exp(x, fmt)
+    if long_:
+        decimals = 15 if magnitude < 10 else max(0, 14 - int(np.floor(np.log10(magnitude))))
+        return f"{x:.{decimals}f}"
+    return f"{x:.4f}"
 
 
-def fmt_array(a, long=False):
+def fmt_array(a, long=False, compact=False):
+    fmt = kind_of(long)
     if a.size == 0:
         return "     []"
     shown = a[:200, :60]
-    cells = [[fmt_scalar(x, long) if a.dtype != bool else str(int(x)) for x in row] for row in shown]
+    scale, prefix, whole = 1.0, "", True
+    if a.dtype != bool and fmt in ("short", "long") and not is_int(a):
+        finite = np.abs(shown[np.isfinite(shown)]) if not np.iscomplexobj(shown) else np.array([])
+        whole = bool(finite.size == 0 or np.all(finite == np.floor(finite)))
+        if finite.size and not whole:
+            top, low = finite.max(), finite[finite > 0].min() if np.any(finite > 0) else 0
+            if top >= 1e3 and fmt == "short" and (low == 0 or top / low < 1e5):
+                scale = 10.0 ** int(np.floor(np.log10(top)))
+                prefix = f"  1.0e{int(np.log10(scale)):+03d} *\n"
+            elif low and top / low >= 1e5 or top >= 1e5:
+                fmt = "short e" if fmt == "short" else "long e"
+    if is_int(a):
+        cells = [[str(int(x)) for x in row] for row in shown]
+    else:
+        cells = [[fmt_scalar(x, fmt, scale, not whole) if a.dtype != bool else str(int(x)) for x in row] for row in shown]
     widths = [max(len(r[j]) for r in cells) for j in range(len(cells[0]))]
-    w = max(widths) + 3
+    whole_numbers = a.dtype == bool or is_int(a) or whole and all(re.fullmatch(r"-?\d+", c) for r in cells for c in r)
+    w = max(6, max(widths) + 3) if whole_numbers else max(widths) + (4 if fmt == "short" else 3)
+    if fmt in ("hex", "+", "bank", "rat", "short g", "long g"):
+        w = max(widths) + 3
     per = max(1, 80 // w)
-    out = []
+    out = [prefix.rstrip("\n")] if prefix else []
     for start in range(0, shown.shape[1], per):
         if shown.shape[1] > per:
             out.append(f"  Colonnes {start + 1} à {min(start + per, shown.shape[1])}")
@@ -171,12 +255,14 @@ def summary(v, long=False):
         return items if v.size == 1 else f"[{items}]"
     if isinstance(v, np.ndarray) and v.size == 0:
         return "[]"
+    if isinstance(v, MapObj):
+        return f"Map ({len(v.d)} clés)"
     if isinstance(v, Func):
         return "@" + v.name if v.name else f"@({','.join(v.params)}) {getattr(v, 'text', '…')}"
     return f"{r}x{c} {class_of(v)}"
 
 
-def display(v, name=None, long=False):
+def display(v, name=None, long=False, compact=False):
     head = f"{name} =" if name else ""
     if isinstance(v, np.ndarray):
         if v.size == 1:
@@ -195,8 +281,10 @@ def display(v, name=None, long=False):
         r, c = v.a.shape
         body = "\n".join(f"  {{{i + 1},{j + 1}}}  {summary(v.a[i, j], long)}"
                          for i in range(r) for j in range(c)) or "     {}"
+    elif isinstance(v, MapObj):
+        body = f"  containers.Map with properties:\n\n      Count: {len(v.d)}\n    KeyType: {v.key_type}\n  ValueType: {v.value_type}\n"
     elif isinstance(v, Struct):
         body = "\n".join(f"    {k}: {summary(x, long)}" for k, x in v.f.items())
     else:
         body = "    " + summary(v)
-    return f"{head}\n{body}\n" if name else body
+    return (f"{head}\n{body}" if compact else f"{head}\n{body}\n") if name else body

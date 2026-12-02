@@ -12,9 +12,9 @@ class MError(Exception):
 
 
 KEYWORDS = {"if", "elseif", "else", "end", "for", "while", "switch", "case", "otherwise",
-            "break", "continue", "return", "function", "try", "catch", "global"}
+            "break", "continue", "return", "function", "try", "catch", "global", "persistent"}
 COMMANDS = {"clc", "clear", "close", "format", "hold", "grid", "who", "whos", "figure",
-            "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load"}
+            "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load", "type", "delete", "which", "echo", "diary", "what", "addpath", "rmpath", "yyaxis", "shading", "colormap", "drawnow", "beep", "exit", "quit"}
 OPS = ["==", "~=", "<=", ">=", "&&", "||", ".*", "./", ".\\", ".^", ".'",
        "+", "-", "*", "/", "\\", "^", "<", ">", "&", "|", "~", "=", "(", ")",
        "[", "]", "{", "}", ",", ";", ":", ".", "@", "'", "!"]
@@ -90,6 +90,11 @@ def _tokenize(src):
                 add("nl", "\n")
             i, line = i + 1, line + 1
             continue
+        m = re.compile(r"0[xX][0-9a-fA-F]+|0[bB][01]+").match(src, i)
+        if m:
+            add("num", float(int(m.group(0), 0)))
+            i = m.end()
+            continue
         m = NUMBER.match(src, i)
         if m and (c.isdigit() or c == "."):
             text = m.group(0)
@@ -114,9 +119,9 @@ def _tokenize(src):
             # syntaxe « commande » : hold on, format long, close all, clear x y
             if start_stmt and word in COMMANDS:
                 rest = re.compile(r"[ \t]+([A-Za-z\.\~/\\0-9_][^;,\n%]*)").match(src, i)
-                if word in ("help", "doc"):                     # « help + », « help == »
+                if word in ("help", "doc", "format"):           # « help + », « format + »
                     rest = re.compile(r"[ \t]+(?![=(])([^ \t;,\n]+)").match(src, i) or rest
-                if rest and (word in ("help", "doc") or not re.match(r"[ \t]*[=(]", src[i:])):
+                if rest and (word in ("help", "doc", "format") or not re.match(r"[ \t]*[=(]", src[i:])):
                     for arg in rest.group(1).split():
                         add("cmdarg", arg)
                     i = rest.end()
@@ -403,12 +408,12 @@ class Parser:
                     handler = self.block("end")
                     self.take()
                 return ("try", line, body, ident, handler)
-            if k == "global":
+            if k in ("global", "persistent"):
                 names = []
                 while self.cur.kind == "name":
                     names.append(self.take().value)
                 self.end_of_statement()
-                return ("global", line, names)
+                return (k, line, names)
             if k in ("break", "continue", "return"):
                 self.end_of_statement()
                 return (k, line)
@@ -563,7 +568,15 @@ class Parser:
                 chain.append(("{}", self.arguments("}")))
             elif self.is_op(".") and not (matrix and self.cur.space):
                 self.take()
-                chain.append((".", self.name()))
+                if self.is_op("("):                      # s.(nom) : champ dynamique
+                    self.take()
+                    inner = self.expr()
+                    if not self.is_op(")"):
+                        self.error("Erreur de syntaxe : « ) » attendue après le nom du champ.")
+                    self.take()
+                    chain.append((".", ("dyn", inner)))
+                else:
+                    chain.append((".", self.name()))
             elif self.is_op("'", ".'") and not (matrix and self.cur.space):
                 op = self.take().value
                 inner = ("chain", base, chain) if chain else base

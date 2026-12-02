@@ -1059,4 +1059,4 @@ def _uminus(it, a, n):
 @builtin("display", "display(x)")
 def _display(it, a, n):
     name = next((k for k, v in it.scope.vars.items() if v is a[0]), "ans")
-    it.write(display(a[0], name, it.long) + "\n")
+    it.write(display(a[0], name, it.long, it.compact) + "\n")

@@ -48,7 +48,7 @@ CASES = [
  ("x = (1+2", "ERR « ( » n'a pas"),
  ("x=linspace(0,1,5); y=x.^2; plot(x,y,'r--o'); hold on; grid on; xlabel('x'); legend('a'); close all; fprintf('ok')", "ok"),
  ("p=[1 -3 2]; r=sort(roots(p)); fprintf('%g ',r)", "1 2 "),
- ("x=10; x(2,2)=1; disp(size(x))", "   2   2\n"),
+ ("x=10; x(2,2)=1; disp(size(x))", "     2     2\n"),
  ("c=cell(1,2); c{2}=5; s.v(3)=1; fprintf('%d',c{2}, numel(s.v))", "53"),
  ("fprintf('%.4f', integral(@(x) x.^2, 0, 1))", "0.3333"),
  ("[r,c]=size(ones(2,3)); fprintf('%d%d',r,c)", "23"),

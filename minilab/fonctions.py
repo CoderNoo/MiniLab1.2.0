@@ -9,7 +9,7 @@ import numpy as np
 
 from .analyse import MError, KEYWORDS
 from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
-                      integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer)
+                      integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer, FORMATS)
 
 BUILTINS = {}
 HELP = {}
@@ -564,7 +564,23 @@ def square(v):
     return a
 
 
-builtin("det", "det(A)", "Déterminant")(lambda it, a, n: num(np.linalg.det(square(a[0]))))
+def _det(it, a, n):
+    """Déterminant par décomposition LU avec pivot partiel, comme MATLAB (det([2 1;1 3]) vaut exactement 5)."""
+    m = np.array(square(a[0]), dtype=complex if np.iscomplexobj(a[0]) else float)
+    size, sign, d = m.shape[0], 1.0, 1.0
+    for k in range(size):
+        p = k + int(np.argmax(np.abs(m[k:, k])))
+        if m[p, k] == 0:
+            return num(0.0)
+        if p != k:
+            m[[k, p]] = m[[p, k]]
+            sign = -sign
+        m[k + 1:, k + 1:] -= np.outer(m[k + 1:, k] / m[k, k], m[k, k + 1:])
+        d = d * m[k, k]
+    return num(sign * d)
+
+
+builtin("det", "det(A)", "Déterminant")(_det)
 builtin("rank", "rank(A)", "Rang")(lambda it, a, n: num(np.linalg.matrix_rank(numeric(a[0]))))
 builtin("trace", "trace(A)", "Trace")(lambda it, a, n: num(np.trace(square(a[0]))))
 builtin("norm", "norm(x, p)", "Norme")(lambda it, a, n: num(np.linalg.norm(
@@ -698,7 +714,7 @@ def _disp(it, a, n):
     if len(a) != 1:
         raise MError("disp attend un seul argument.")
     if 0 not in size_of(a[0]):
-        it.write(display(a[0], None, it.long) + "\n")
+        it.write(display(a[0], None, it.long, it.compact) + "\n")
 
 
 @builtin("fprintf", "fprintf('format\\n', …)", "Affichage formaté")
@@ -917,9 +933,24 @@ def _clear(it, a, n):
         it.scope.vars.pop(k, None)
 
 
-@builtin("format", "format long | short", "Précision d'affichage")
+@builtin("format", "format long | short | long e | short g | bank | rat | hex | + | compact | loose")
 def _format(it, a, n):
-    it.long = bool(a) and text_of(a[0]).lower() == "long"
+    words = [text_of(w).lower() for w in a]
+    if not words:
+        it.long, it.compact = "short", False
+        return
+    for word in words:
+        if word in ("compact", "loose"):
+            it.compact = word == "compact"
+    kinds = [w for w in words if w not in ("compact", "loose")]
+    if not kinds:
+        return
+    table = {"short": "short", "long": "long", "shorte": "short e", "longe": "long e", "shortg": "short g",
+             "longg": "long g", "bank": "bank", "rat": "rat", "hex": "hex", "+": "+"}
+    name = table.get("".join(kinds), " ".join(kinds))
+    if name not in FORMATS:
+        raise MError(f"Format « {name} » inconnu. Choix : short, long, short e, long e, short g, long g, bank, rat, hex, +, compact, loose.")
+    it.long = name
 
 
 @builtin("who", "who", "Liste des variables")
@@ -1196,6 +1227,15 @@ class Figures:
 
     def __init__(self):
         self.figs, self.current, self.dirty, self.holding = {}, None, set(), set()
+        self.handles = {}                      # identifiants numériques des objets graphiques (plot, gca…)
+
+    def handle(self, obj):
+        for key, value in self.handles.items():
+            if value is obj:
+                return key
+        key = 100001.0 + len(self.handles)
+        self.handles[key] = obj
+        return key
 
     def plt(self):
         try:
@@ -1226,6 +1266,7 @@ class Figures:
     def close(self, n=None):
         if n == "all":
             self.figs.clear()
+            self.handles.clear()
             self.holding.clear()
             self.current = None
         else:
@@ -1268,6 +1309,7 @@ def parse_style(s):
 def plotter(name, method, doc, logs=()):
     def f(it, args, nargout):
         ax = it.figures.axes(fresh=True)
+        before = len(ax.lines)
         series, props, i = [], {}, 0
         while i < len(args):
             v = args[i]
@@ -1312,6 +1354,8 @@ def plotter(name, method, doc, logs=()):
                 getattr(ax, method)(x, y, **options)
         for axis in logs:
             getattr(ax, f"set_{axis}scale")("log")
+        if nargout and method == "plot":
+            return [num(np.array([[it.figures.handle(line) for line in ax.lines[before:]]]))]
     builtin(name, f"{name}(x, y, 'style')", doc)(f)
 
 
@@ -1332,10 +1376,18 @@ def _hist(it, a, n):
                                      edgecolor="white")
 
 
-@builtin("figure", "figure(n)", "Nouvelle figure")
+@builtin("figure", "figure // figure(n) // figure('Name', 'titre')")
 def _figure(it, a, n):
-    it.figures.figure(int(float(text_of(a[0]))) if a and isinstance(a[0], Char)
-                      else integer(a[0]) if a else None)
+    number = None
+    if a and not isinstance(a[0], Char):
+        number, a = integer(a[0]), a[1:]
+    elif a and re.fullmatch(r"\d+", a[0].text().strip()):
+        number, a = int(a[0].text()), a[1:]
+    fig = it.figures.figure(number)
+    for k in range(0, len(a) - 1, 2):
+        if text_of(a[k]).lower() == "name":
+            fig.set_label(text_of(a[k + 1]))
+    return [num(float(it.figures.current))] if n else None
 
 
 @builtin("close", "close all", "Ferme les figures")

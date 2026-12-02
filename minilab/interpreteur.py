@@ -4,9 +4,9 @@ import os
 import numpy as np
 
 from .analyse import MError, parse
-from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
+from .valeurs import (Char, Cell, Struct, Func, MapObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
-from . import aide, fonctions, fonctions_plus  # noqa: F401  (le second ajoute des fonctions)
+from . import aide, fonctions, fonctions_plus, fonctions_extra  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -35,6 +35,7 @@ def check_size(*dims):
 class Scope:
     def __init__(self, nargin=0, nargout=0):
         self.vars, self.globals = {}, set()
+        self.aliases, self.fname = {}, ""      # persistent : nom → clé ; nom de la fonction
         self.nargin, self.nargout = nargin, nargout
 
 
@@ -47,7 +48,8 @@ class Interpreter:
         self.global_vars = {}
         self.local_functions = {}      # fonctions du fichier en cours
         self.cwd = os.getcwd()
-        self.long = False
+        self.long = "short"           # format d'affichage (format long, short e, bank…)
+        self.compact = False
         self.stop = False
         self.figures = fonctions.Figures()
         self.builtins = fonctions.BUILTINS
@@ -65,6 +67,8 @@ class Interpreter:
     def run(self, source, filename=None):
         """Exécute du code.  Les erreurs sortent sous forme de MError."""
         self.stop = False
+        if filename:
+            self.filename = filename
         try:
             body, functions = parse(source)
             if filename:
@@ -130,7 +134,7 @@ class Interpreter:
         if not is_var:
             self.scope.vars["ans"] = values[0]
         if show:
-            self.write(display(values[0], name if is_var else "ans", self.long) + "\n")
+            self.write(display(values[0], name if is_var else "ans", self.long, self.compact) + "\n")
 
     def st_assign(self, target, expr, show):
         value = self.eval(expr)
@@ -155,7 +159,7 @@ class Interpreter:
                     self.show_var(t[0])
 
     def show_var(self, name):
-        self.write(display(self.lookup(name), name, self.long) + "\n")
+        self.write(display(self.lookup(name), name, self.long, self.compact) + "\n")
 
     def st_if(self, branches, other):
         for cond, body in branches:
@@ -215,8 +219,7 @@ class Interpreter:
         except MError as e:
             del self.scopes[depth:]
             if ident:
-                self.assign((ident, []), Struct({"message": Char.of(e.message),
-                                                  "identifier": Char.of(e.identifier)}))
+                self.assign((ident, []), error_struct(e))
             self.exec_block(handler)
 
     def st_break(self):
@@ -233,20 +236,28 @@ class Interpreter:
             self.scope.globals.add(n)
             self.global_vars.setdefault(n, np.zeros((0, 0)))
 
+    def st_persistent(self, names):
+        owner = getattr(self.scope, "fname", "")
+        for n in names:
+            key = f"{owner}::{n}"
+            self.scope.globals.add(n)
+            self.scope.aliases[n] = key
+            self.global_vars.setdefault(key, np.zeros((0, 0)))
+
     def st_command(self, name, args, show):
         values = self.call_name(name, [Char.of(a) for a in args], 0)
         if values and show:
-            self.write(display(values[0], "ans", self.long) + "\n")
+            self.write(display(values[0], "ans", self.long, self.compact) + "\n")
 
     # ------------------------------------------------------------ variables
     def lookup(self, name):
         if name in self.scope.globals:
-            return self.global_vars.get(name)
+            return self.global_vars.get(self.scope.aliases.get(name, name))
         return self.scope.vars.get(name)
 
     def store(self, name, value):
         if name in self.scope.globals:
-            self.global_vars[name] = value
+            self.global_vars[self.scope.aliases.get(name, name)] = value
         else:
             self.scope.vars[name] = value
 
@@ -257,8 +268,19 @@ class Interpreter:
         else:
             self.store(name, self.assign_into(self.lookup(name), chain, value))
 
+    def field_name(self, arg):
+        return text_of(self.eval(arg[1]), "Le nom du champ") if isinstance(arg, tuple) else arg
+
     def assign_into(self, current, chain, value):
         (kind, arg), rest = chain[0], chain[1:]
+        if kind == ".":
+            arg = self.field_name(arg)
+        if isinstance(current, MapObj) and kind == "()":
+            if len(arg) != 1:
+                raise MError("Une Map s'indexe avec une seule clé : m(clé) = valeur.")
+            key = current.key(self.eval(arg[0]))
+            current.d[key] = self.assign_into(current.d.get(key), rest, value) if rest else value
+            return current
         if kind == ".":
             if current is None or (isinstance(current, np.ndarray) and current.size == 0):
                 current = Struct()
@@ -533,10 +555,7 @@ class Interpreter:
                 items = []
                 for x in row:
                     for v in self.eval_list(x):
-                        if isinstance(v, Cell):
-                            items.extend(v.a.flat)
-                        else:
-                            items.append(v)
+                        items.append(v)               # {1, {2}} : la cellule imbriquée reste une cellule
                 rows.append(items)
             if not rows:
                 return Cell.empty()
@@ -596,7 +615,16 @@ class Interpreter:
     def eval_chain(self, e, nargout):
         base, chain = e[1], e[2]
         i = 0
-        if base[0] == "id" and self.lookup(base[1]) is None:
+        if base == ("id", "containers") and self.lookup("containers") is None and chain[0] == (".", "Map"):
+            args = []
+            if len(chain) > 1 and chain[1][0] == "()":
+                args = [v for x in chain[1][1] for v in self.eval_list(x)]
+                i = 1
+            i += 1
+            value = self.call_name("containers.Map", args, 1)[0]
+            if i == len(chain):
+                return [value]
+        elif base[0] == "id" and self.lookup(base[1]) is None:
             args = []
             if chain[0][0] == "()":
                 for x in chain[0][1]:
@@ -613,6 +641,32 @@ class Interpreter:
         while i < len(chain):
             kind, arg = chain[i]
             last = i == len(chain) - 1
+            if kind == ".":
+                arg = self.field_name(arg)
+            if isinstance(value, MapObj):
+                if kind == "()":
+                    key = value.key(self.eval(arg[0])) if len(arg) == 1 else None
+                    if key is None or key not in value.d:
+                        raise MError(f"La clé « {text_of(self.eval(arg[0])) if arg and isinstance(self.eval(arg[0]), Char) else 'demandée'} » n'existe pas dans la Map.")
+                    value = value.d[key]
+                    i += 1
+                    continue
+                if kind == "." :
+                    props = {"Count": lambda: num(float(len(value.d))), "KeyType": lambda: Char.of(value.key_type),
+                             "ValueType": lambda: Char.of(value.value_type)}
+                    if arg in props:
+                        value = props[arg]()
+                    elif arg in ("keys", "values", "isKey", "remove", "length"):
+                        call_args = [value]
+                        if i + 1 < len(chain) and chain[i + 1][0] == "()":
+                            call_args += [v for x in chain[i + 1][1] for v in self.eval_list(x)]
+                            i += 1
+                        result = self.call_name("length" if arg == "length" else arg, call_args, 1)
+                        value = self.first(result, arg) if result else value
+                    else:
+                        raise MError(f"La Map n'a pas de propriété « {arg} » (Count, KeyType, ValueType, keys, values, isKey, remove).")
+                    i += 1
+                    continue
             if kind == "." and isinstance(value, StructArray):
                 found = []
                 for item in value.a.flatten(order="F"):
@@ -652,9 +706,10 @@ class Interpreter:
     def find_function(self, name):
         if name in self.local_functions:
             return self.local_functions[name]
-        path = os.path.join(self.cwd, name + ".m")
-        if os.path.isfile(path):
-            return path
+        for folder in [self.cwd] + getattr(self, "extra_paths", []):
+            path = os.path.join(folder, name + ".m")
+            if os.path.isfile(path):
+                return path
         return None
 
     def call_name(self, name, args, nargout):
@@ -680,7 +735,7 @@ class Interpreter:
                 raise MError(f"Erreur dans « {name} » : {e}")
             if result is None:
                 return []
-            return list(result) if isinstance(result, tuple) else [result]
+            return list(result) if isinstance(result, (tuple, list)) else [result]
         raise self.unknown(name)
 
     def unknown(self, name):
@@ -736,6 +791,7 @@ class Interpreter:
         if len(self.scopes) > 500:
             raise MError("Récursion trop profonde (limite : 500 appels).")
         scope = Scope(len(args), nargout)
+        scope.fname = f["name"]
         for k, p in enumerate(f["params"]):
             if p == "varargin" and k == len(f["params"]) - 1:
                 rest = args[k:]
@@ -752,13 +808,27 @@ class Interpreter:
             except Return:
                 pass
             out = []
-            for k, name in enumerate(f["outs"][:max(nargout, 1)]):
+            names = list(f["outs"])
+            if names and names[-1] == "varargout":
+                extra = self.lookup("varargout")
+                if extra is not None and not isinstance(extra, Cell):
+                    raise MError("« varargout » doit être un tableau de cellules (varargout{1} = ...).")
+                available = list(extra.a.flatten(order="F")) if extra is not None else []
+                wanted = max(nargout, 1) - (len(names) - 1)
+                if wanted > len(available) and nargout > len(names) - 1:
+                    raise MError(f"« varargout » de « {f['name']} » ne contient que {len(available)} valeur(s) "
+                                 f"pour {max(nargout, 1) - (len(names) - 1)} demandée(s).")
+                names = names[:-1]
+            else:
+                available = []
+            for k, name in enumerate(names[:max(nargout, 1)]):
                 v = self.lookup(name)
                 if v is None:
                     if k < max(nargout, 1) and (nargout > 0 or k > 0):
                         raise MError(f"La sortie « {name} » de « {f['name']} » n'a pas été définie.")
                     break
                 out.append(v)
+            out += available[:max(0, max(nargout, 1) - len(out))]
             return out
         except MError as e:
             e.pending = f["name"]
@@ -773,11 +843,20 @@ class Interpreter:
             return self.call_name(name, args, nargout)
         if func.name:
             return self.call_name(func.name, args, nargout)
-        if len(args) > len(func.params):
+        params = list(func.params)
+        packed = None
+        if params and params[-1] == "varargin":
+            packed = Cell.empty(1, max(0, len(args) - len(params) + 1))
+            for j, v in enumerate(args[len(params) - 1:]):
+                packed.a[0, j] = v
+            params = params[:-1]
+        elif len(args) > len(params):
             raise MError("Trop d'arguments pour la fonction anonyme.")
         scope = Scope(len(args), nargout)
         scope.vars.update(func.captured)
-        scope.vars.update(zip(func.params, args))
+        scope.vars.update(zip(params, args))
+        if packed is not None:
+            scope.vars["varargin"] = packed
         if len(self.scopes) > 500:
             raise MError("Récursion trop profonde.")
         self.scopes.append(scope)
@@ -790,6 +869,13 @@ class Interpreter:
             return [self.eval(e)]
         finally:
             self.scopes.pop()
+
+
+def error_struct(e):
+    """L'objet d'erreur reçu par « catch err » (comme MException dans MATLAB)."""
+    where = Struct({"file": Char.of(e.file or ""), "name": Char.of(e.pending or ""),
+                    "line": num(float(e.line or 0))})
+    return Struct({"message": Char.of(e.message), "identifier": Char.of(e.identifier), "stack": where})
 
 
 def describe_function(func):
