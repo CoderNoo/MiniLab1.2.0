@@ -77,7 +77,8 @@ def main():
                "--specpath", BUILD,
                "--add-data", APP + os.pathsep + "app",
                "--exclude-module", "minilab",       # indispensable pour que les mises à jour s'appliquent
-               "--exclude-module", "tkinter"]
+               "--exclude-module", "tkinter",
+               "--noupx"]                       # la compression UPX déclenche de fausses alertes d'antivirus
     if windows:
         command += ["--icon", os.path.join(APP, "ui", "icone.ico"), "--version-file", version_file(version)]
     for module in imports_used():

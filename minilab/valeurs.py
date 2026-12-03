@@ -22,16 +22,18 @@ class Char:
         return ["".join(chr(int(c)) for c in row) for row in self.a]
 
 
+VIDE = np.zeros((0, 0))
+
+
 class Cell:
     def __init__(self, a):
         self.a = a
 
     @classmethod
     def empty(cls, r=0, c=0):
-        a = np.empty((r, c), dtype=object)
-        for i in np.ndindex(a.shape):
-            a[i] = np.zeros((0, 0))
-        return cls(a)
+        flat = np.empty(r * c, dtype=object)
+        flat[:] = [VIDE] * (r * c)      # un tableau 0x0 n'a aucun élément : le partager ne risque rien
+        return cls(flat.reshape((r, c)))
 
 
 class Struct:
@@ -262,6 +264,30 @@ def summary(v, long=False):
     return f"{r}x{c} {class_of(v)}"
 
 
+def cell_inner(x, long=False):
+    """Contenu d'une case, comme MATLAB : {[3]}  {'abc'}  {1×3 double}  {2×2 cell}."""
+    r, c = size_of(x)[:2]
+    if isinstance(x, Char):
+        return "'" + x.text() + "'" if r <= 1 else f"{r}×{c} char"
+    if isinstance(x, np.ndarray):
+        if x.size == 0:
+            return "[]" if x.shape == (0, 0) else f"{r}×{c} {class_of(x)}"
+        if x.size == 1:
+            return "[" + (str(int(x.flat[0])) if x.dtype == bool else fmt_scalar(x.flat[0], long)) + "]"
+        return f"{r}×{c} {class_of(x)}"
+    if isinstance(x, Func):
+        return summary(x)
+    if isinstance(x, MapObj):
+        return "1×1 containers.Map"
+    return f"{r}×{c} {class_of(x)}"
+
+
+def cell_rows(v, long=False):
+    inner = [[cell_inner(v.a[i, j], long) for j in range(v.a.shape[1])] for i in range(v.a.shape[0])]
+    widths = [max(len(row[j]) for row in inner) for j in range(v.a.shape[1])]
+    return "\n".join("    " + "    ".join("{" + row[j].ljust(widths[j]) + "}" for j in range(len(row))) for row in inner)
+
+
 def display(v, name=None, long=False, compact=False):
     head = f"{name} =" if name else ""
     if isinstance(v, np.ndarray):
@@ -279,8 +305,7 @@ def display(v, name=None, long=False, compact=False):
         body = f"  {r}x{c} struct array with fields:\n" + "\n".join(f"    {k}" for k in fields)
     elif isinstance(v, Cell):
         r, c = v.a.shape
-        body = "\n".join(f"  {{{i + 1},{j + 1}}}  {summary(v.a[i, j], long)}"
-                         for i in range(r) for j in range(c)) or "     {}"
+        body = (cell_rows(v, long) if not name else f"  {r}×{c} cell array\n\n" + cell_rows(v, long)) if v.a.size else f"  {r}×{c} cell array" if r or c else "     {}"
     elif isinstance(v, MapObj):
         body = f"  containers.Map with properties:\n\n      Count: {len(v.d)}\n    KeyType: {v.key_type}\n  ValueType: {v.value_type}\n"
     elif isinstance(v, Struct):

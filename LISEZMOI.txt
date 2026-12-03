@@ -116,3 +116,8 @@ NOUVEAUTÉS 1.2.7
  fichiers, poignées de graphiques, rng, unique complet, FFT, interpolation…) ; formats d'affichage
  complets (short, long, e, g, bank, rat, hex) ; documentation refaite (530 fiches, exemples avec
  résultats, 10 leçons) ; autocomplétion complète ; curseur de l'éditeur et notifications corrigés.
+
+NOUVEAUTÉS 1.2.8
+ Mises à jour signées (clé de signature et clé de secours), installateurs sans compression avec
+ empreinte publiée, boucles plus rapides, messages d'erreur plus clairs, cellules affichées comme dans
+Matlab, nouvelles fonctions (rng, unique complet…). Voir docs/SECURITE.md.

@@ -1,12 +1,11 @@
 {
- "version": "1.2.7",
- "notes": "Compatibilité Matlab élargie ; Documentation refaite avec leçons ; Formats d'affichage complets ; Curseur et notifications corrigés",
+ "version": "1.2.8",
+ "notes": "Mises à jour signées ; Installateurs plus fiables ; Boucles plus rapides",
  "changes": [
-  "Programmes écrits pour Matlab : varargin/varargout, persistent, eval, s.(nom), containers.Map, MException, fichiers (fopen, fgetl, fscanf…), poignées de graphiques (set, get, gcf, gca), rng, unique complet, dates, FFT, interpolation et bien d'autres fonctions.",
-  "Formats d'affichage complets : short, long, short e, long e, short g, long g, bank, rat, hex, + ; grands et petits nombres avec facteur d'échelle.",
-  "Documentation refaite : 530 fiches avec entrées, sorties, plusieurs exemples et leur résultat, pièges fréquents ; 10 leçons pas à pas ; nouveau style.",
-  "Autocomplétion : le mot tapé (comme min ou max) est proposé avec sa syntaxe ; toutes les fonctions sont proposées et listées dans la documentation.",
-  "Curseur de l'éditeur mieux aligné avec le texte (plus de décalage).",
-  "Moins de notifications : plus d'alerte pour une simple erreur ; « Calcul terminé » seulement après 30 s si la fenêtre n'est pas au premier plan."
+  "Mises à jour signées : MiniLab vérifie la signature de l'auteur avant d'installer et refuse tout fichier modifié ; clé de secours pour remplacer la clé en cas de perte.",
+  "Installateurs plus fiables : sans compression UPX, avec empreinte SHA-256 publiée et liens permanents dans « Releases ».",
+  "Calculs plus rapides dans les boucles (nombres, affectations, cellules) ; messages d'erreur clairs à la place des messages techniques.",
+  "Affichage des cellules comme dans Matlab ; 63 programmes de test Matlab vérifiés à chaque version.",
+  "Nouveaux : rng, unique complet (plusieurs sorties, 'stable', 'rows'), fonctions de palette (jet, hot, gray…), det exact comme Matlab, spline et interp2 sans dépendance externe."
  ]
 }

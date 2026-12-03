@@ -69,7 +69,26 @@ def solve(a, b):
     return np.linalg.lstsq(a, b, rcond=None)[0]
 
 
+_SCALAR_OPS = {
+    "+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, ".*": lambda a, b: a * b,
+    "/": lambda a, b: a / b, "./": lambda a, b: a / b,
+    "<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+    "==": lambda a, b: a == b, "~=": lambda a, b: a != b,
+    "^": lambda a, b: a ** b if (a >= 0 or b == int(b)) else None,
+    ".^": lambda a, b: a ** b if (a >= 0 or b == int(b)) else None,
+}
+
+
 def binary(op, x, y):
+    # chemin rapide : deux nombres réels ordinaires (le cas le plus fréquent dans une boucle)
+    if (type(x) is np.ndarray and type(y) is np.ndarray and x.shape == (1, 1) and y.shape == (1, 1)
+            and x.dtype == np.float64 and y.dtype == np.float64 and op in _SCALAR_OPS):
+        try:
+            r = _SCALAR_OPS[op](float(x[0, 0]), float(y[0, 0]))
+        except (ZeroDivisionError, OverflowError, ValueError):
+            r = None
+        if r is not None:
+            return np.array([[r]])
     if is_int(x) or is_int(y):
         return integer_binary(op, x, y)
     return float_binary(op, x, y)
