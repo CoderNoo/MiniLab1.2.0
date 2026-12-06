@@ -4,3 +4,4 @@ paquets/
 dist/
 build/
 *.spec
+site-pret/

@@ -1,0 +1,38 @@
+:root{--accent:#1f6fd0;--navy:#14263f;--head:linear-gradient(135deg,#1f3a5f,#2f5f98);--card:#fff;--soft:#eef2f8;--line:#d4dae5;--ink:#1c2330;--muted:#5b6678;--r-lg:16px;--r-md:12px;--shadow:0 12px 36px #14263f22}
+@media(prefers-color-scheme:dark){:root{--card:#1c2029;--soft:#232936;--line:#39404d;--ink:#e3e7ee;--muted:#9aa5b8}body{background:#12151b}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f6f8fc}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.2}h2{font-size:28px;margin:56px 0 12px}h3{font-size:18px;margin:0 0 6px}
+a{color:var(--accent)}.muted{color:var(--muted)}.small{font-size:13px}.sr{position:absolute;left:-9999px}
+.top{position:sticky;top:0;z-index:5;background:var(--head);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:19px}
+.top nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.top nav a{color:#e6f0ff;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:15px}
+.top nav a:hover{background:#ffffff22}.top nav a.lang{border:1px solid #ffffff66;margin-left:6px}
+.hero{background:var(--navy) url(img/entete.png) center/cover no-repeat;color:#fff;padding:72px 0 64px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:14px 0 14px;max-width:760px}
+.lead{font-size:19px;max-width:720px;color:#d6e8ff}
+.pill{display:inline-block;background:#ffffff26;border:1px solid #ffffff55;border-radius:14px;padding:3px 12px;font-size:13px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:#fff;border-color:#ffffff88}
+.card .btn.ghost{color:var(--accent);border-color:var(--accent)}
+.shot{margin-top:-34px;position:relative}.shot img{width:100%;height:auto;border-radius:var(--r-lg);box-shadow:var(--shadow);border:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow)}
+.card .os{font-size:34px}.card p{margin:4px 0 14px;color:var(--muted)}.card .btn{margin-right:8px;margin-top:4px}
+.card small{display:block;margin-top:10px;word-break:break-all;color:var(--muted);font-size:12px}
+.note{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-md);padding:14px 18px;margin-top:18px}.note p{margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px}.feat p{margin:0;color:var(--muted);font-size:15px}
+.feat .ic{width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:18px 0}.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--muted)}
+.checks{list-style:none;padding:0}.checks li{padding:10px 14px 10px 40px;position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);margin:8px 0}
+.checks li::before{content:"✓";position:absolute;left:14px;color:#12806a;font-weight:700}
+footer{margin-top:64px;background:var(--navy);color:#b9c8de;padding:28px 0;font-size:14px}
+@media(max-width:600px){h2{font-size:24px}.hero{padding:48px 0 52px}.top nav a:not(.lang){display:none}}
