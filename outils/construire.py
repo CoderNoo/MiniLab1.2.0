@@ -20,7 +20,7 @@ def prepare_sources():
     shutil.rmtree(APP, ignore_errors=True)
     for name in ("minilab", "ui", "exemples"):
         shutil.copytree(os.path.join(ROOT, name), os.path.join(APP, name),
-                        ignore=shutil.ignore_patterns("__pycache__"))
+                        ignore=shutil.ignore_patterns("__pycache__", "*.svg", "*.pyc"))
     shutil.copy2(os.path.join(ROOT, "version.json"), APP)
     manifest = os.path.join(ROOT, "manifest.json")
     if os.path.isfile(manifest):                       # la mise à jour publiée la plus récente
