@@ -15,8 +15,8 @@ import re
 from . import donnees
 
 # Clés publiques (64 caractères hexadécimaux chacune).  Vides = signature non exigée (versions de développement).
-CLE_SIGNATURE = ""
-CLE_SECOURS = ""
+CLE_SIGNATURE = "4d00a355a0c11433ad9fa2b79e1de471b0ed27828db963fce2af2da5388f8e2d"
+CLE_SECOURS = "95972e943de06f5b19542c9ca189c613513bbb613a8e148c9703e889b77f0881"
 
 P = 2 ** 255 - 19
 L = 2 ** 252 + 27742317777372353535851937790883648493
