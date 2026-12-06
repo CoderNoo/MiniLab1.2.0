@@ -1,0 +1,40 @@
+name: Site vitrine
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "outils/site_adresse.py", "outils/generer_site.py", "version.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fabriquer le site avec sa vraie adresse
+        run: |
+          python outils/generer_site.py
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          python outils/site_adresse.py "https://${OWNER}.github.io/${REPO}"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-pret
+      - id: deploiement
+        uses: actions/deploy-pages@v4
