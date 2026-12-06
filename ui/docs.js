@@ -123,7 +123,9 @@
       {c: "f = @(t, y) -2*y;\n[t, y] = ode45(f, [0 2], 1);\nplot(t, y, 'o-'); hold on\nplot(t, exp(-2*t), 'r')\nlegend('ode45', 'exacte')"}]],
     ["Mises à jour et vie privée", "Updates and privacy", [
       ["MiniLab fonctionne hors ligne. Il ne contacte Internet que pour chercher et télécharger ses mises à jour sur son dépôt officiel.", "MiniLab works offline. It only uses the Internet to look for and download its updates from its official repository."],
-      ["Vos fichiers, réglages, historique et notifications restent sur votre ordinateur.", "Your files, settings, history and notifications stay on your computer."]]]];
+      ["Vos fichiers, réglages, historique et notifications restent sur votre ordinateur.", "Your files, settings, history and notifications stay on your computer."],
+      ["Depuis la version 1.2.8, chaque mise à jour en ligne est signée par l'auteur : MiniLab vérifie la signature avant d'installer et refuse tout fichier non signé ou modifié. Une mise à jour défaillante est annulée toute seule : MiniLab revient à la version qui fonctionnait.", "Since version 1.2.8, every online update is signed by the author: MiniLab checks the signature before installing and refuses any unsigned or modified file. A faulty update is cancelled automatically: MiniLab goes back to the version that worked."],
+      ["Aucune donnée personnelle n'est envoyée. Un rapport d'erreur n'est partagé que si vous le copiez vous-même, après anonymisation.", "No personal data is sent. An error report is only shared if you copy it yourself, after anonymisation."]]]];
 
   let box = null, current = {chapter: 0}, query = "";
   const L = (fr, en) => I18N.lang === "en" ? en : fr;
@@ -173,6 +175,7 @@
         block.insertBefore(el("div", {className: "tag", textContent: L("Résultat", "Result")}), block.querySelector(".result"));
         return block;
       };
+      const g = f.guide || null;
       const syntaxes = (f.syntax || [f.usage]);
       const list = f.examples && f.examples.length ? f.examples : (f.example ? [f.example] : []);
       const note = category && data.notes[f.cat] ? pair(data.notes[f.cat]) : "";
@@ -180,12 +183,17 @@
         el("div", {className: "hero"}, el("h2", {textContent: n}),
           category ? el("span", {className: "badge", textContent: L(category[1], category[2])}) : "",
           el("p", {textContent: text(n)})),
-        card("", heading("✎", L("Comment l'utiliser", "How to use it")),
-          ...syntaxes.map(sx => el("pre", {className: "syntax", textContent: sx}))),
+        ...(g ? [card("tip", heading("🎯", L("À quoi ça sert", "What it is for")), el("p", {textContent: L(g.but[0], g.but[1])}))] : []),
+        card("", heading("✎", g ? L("Toutes les façons de l'appeler", "Every way to call it") : L("Comment l'utiliser", "How to use it")),
+          ...(g ? g.formes.flatMap(([sx, fr, en]) => [el("pre", {className: "syntax", textContent: sx}), el("p", {className: "why", textContent: L(fr, en)})]) :
+            syntaxes.map(sx => el("pre", {className: "syntax", textContent: sx})))),
         ...(f.inputs ? [card("io", el("div", {}, heading("⇥", L("Ce qu'on lui donne", "What you give it")), el("p", {textContent: pair(f.inputs)})),
           el("div", {}, heading("⇤", L("Ce qu'elle renvoie", "What it returns")), el("p", {textContent: pair(f.outputs)})))] : []),
-        ...(list.length ? [card("", heading("▶", list.length > 1 ? L("Exemples", "Examples") : L("Exemple", "Example")), ...list.map(example))] : []),
-        ...(f.pitfalls ? [card("warn", heading("⚠", L("Pièges et erreurs fréquentes", "Pitfalls and common mistakes")), el("p", {textContent: pair(f.pitfalls)}))] : []),
+        ...(g ? [card("", heading("▶", L("Pas à pas, avec des exemples commentés", "Step by step, with commented examples")),
+          ...g.pas.map(([code, fr, en], k) => el("div", {className: "step"}, el("div", {className: "num", textContent: k + 1}), el("div", {}, example(code), el("p", {className: "why", textContent: L(fr, en)})))))] : []),
+        ...(!g && list.length ? [card("", heading("▶", list.length > 1 ? L("Exemples", "Examples") : L("Exemple", "Example")), ...list.map(example))] : []),
+        ...(g ? [card("warn", heading("⚠", L("Erreurs fréquentes et comment les corriger", "Common mistakes and how to fix them")),
+          ...g.erreurs.map(([sf, se, rf, re]) => el("div", {className: "mistake"}, el("strong", {textContent: L(sf, se)}), el("p", {textContent: L(rf, re)}))))] : f.pitfalls ? [card("warn", heading("⚠", L("Pièges et erreurs fréquentes", "Pitfalls and common mistakes")), el("p", {textContent: pair(f.pitfalls)}))] : []),
         ...(note ? [card("tip", heading("💡", L("À savoir sur ce thème", "Good to know about this topic")), el("p", {textContent: note}))] : []),
         ...(f.see && f.see.length ? [card("", heading("↔", L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other}))))] : []));
     } else {

@@ -69,7 +69,26 @@ def solve(a, b):
     return np.linalg.lstsq(a, b, rcond=None)[0]
 
 
+_SCALAR_OPS = {
+    "+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, ".*": lambda a, b: a * b,
+    "/": lambda a, b: a / b, "./": lambda a, b: a / b,
+    "<": lambda a, b: a < b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, ">=": lambda a, b: a >= b,
+    "==": lambda a, b: a == b, "~=": lambda a, b: a != b,
+    "^": lambda a, b: a ** b if (a >= 0 or b == int(b)) else None,
+    ".^": lambda a, b: a ** b if (a >= 0 or b == int(b)) else None,
+}
+
+
 def binary(op, x, y):
+    # chemin rapide : deux nombres réels ordinaires (le cas le plus fréquent dans une boucle)
+    if (type(x) is np.ndarray and type(y) is np.ndarray and x.shape == (1, 1) and y.shape == (1, 1)
+            and x.dtype == np.float64 and y.dtype == np.float64 and op in _SCALAR_OPS):
+        try:
+            r = _SCALAR_OPS[op](float(x[0, 0]), float(y[0, 0]))
+        except (ZeroDivisionError, OverflowError, ValueError):
+            r = None
+        if r is not None:
+            return np.array([[r]])
     if is_int(x) or is_int(y):
         return integer_binary(op, x, y)
     return float_binary(op, x, y)
@@ -345,12 +364,36 @@ extremum("min", np.fmin, np.argmin, "Minimum")
 
 @builtin("sort", "sort(x, 'descend')", "Tri")
 def _sort(it, args, nargout):
-    desc = bool(args[1:]) and isinstance(args[-1], Char) and args[-1].text().lower() == "descend"
+    desc = False
+    for v in args[1:]:
+        if isinstance(v, Char):
+            word = v.text().lower()
+            if word not in ("ascend", "descend"):
+                raise MError("sort : le mot doit être 'ascend' ou 'descend'.")
+            desc = word == "descend"
     rest = [v for v in args[1:] if not isinstance(v, Char)]
+    if isinstance(args[0], Cell):                      # liste de textes : tri alphabétique
+        flat = args[0].a.flatten(order="F")
+        if not all(isinstance(c, Char) for c in flat):
+            raise MError("sort : une cellule ne se trie que si elle ne contient que des textes.")
+        order = sorted(range(len(flat)), key=lambda k: flat[k].text())
+        if desc:
+            order = order[::-1]
+        out = np.empty(len(flat), dtype=object)
+        for k, j in enumerate(order):
+            out[k] = flat[j]
+        shape = args[0].a.shape
+        return Cell(out.reshape(shape, order="F")), num(np.array(order) + 1).reshape(shape, order="F")
     a = numeric(args[0])
     d = integer(rest[0]) - 1 if rest else (1 if a.shape[0] == 1 else 0)
-    key = -a if desc else a
-    i = np.argsort(key, axis=d, kind="stable")
+    if d not in (0, 1):
+        raise MError("sort : la dimension doit être 1 ou 2.")
+    if desc:                                           # NaN en premier, égalités dans l'ordre d'origine
+        flipped = np.flip(a, axis=d)
+        i = np.flip(np.argsort(np.where(np.isnan(flipped), np.inf, flipped) if flipped.dtype.kind == "f" else flipped, axis=d, kind="stable"), axis=d)
+        i = a.shape[d] - 1 - i
+    else:
+        i = np.argsort(a, axis=d, kind="stable")
     out = np.take_along_axis(a, i, d)
     return (Char(out) if isinstance(args[0], Char) else out), num(i + 1)
 

@@ -39,6 +39,30 @@ class Scope:
         self.nargin, self.nargout = nargin, nargout
 
 
+def friendly_error(name, exc, args=()):
+    """Message clair pour une erreur interne de Python (le détail technique reste dans le rapport d'erreur)."""
+    from . import seance
+    seance.note(f"{name or 'opération'} : {type(exc).__name__} : {exc}")
+    text = str(exc).lower()
+    who = f"« {name} »" if name else "Cette opération"
+    if "nan to integer" in text or "infinity to integer" in text:
+        return f"{who} n'accepte pas NaN ni Inf pour cet argument."
+    if "broadcast" in text or "must match exactly" in text or "shape mismatch" in text:
+        return f"{who} : tailles incompatibles entre les arguments."
+    if "zero-size" in text or "empty" in text or "must not be none" in text or "not enough values" in text:
+        return f"{who} ne peut pas s'appliquer à un tableau vide ou incomplet."
+    if "ufunc" in text or "must be real number" in text or "complex" in text:
+        return f"{who} n'accepte pas les nombres complexes."
+    kinds = ", ".join(dict.fromkeys(class_of(a) for a in args if hasattr(a, "__class__") and type(a) in
+                                    (np.ndarray, Char, Cell, Struct, Func, StructArray, MapObj, Integer)))
+    if isinstance(exc, (AttributeError, TypeError)) and kinds:
+        return f"{who} n'accepte pas ces types d'arguments ({kinds}). Tapez help {name} pour voir l'usage." if name else \
+            f"{who} n'est pas possible avec ces types de valeurs."
+    if name:
+        return f"{who} : arguments invalides. Tapez help {name} pour voir l'usage."
+    return "Cette opération n'est pas possible avec ces valeurs."
+
+
 class Interpreter:
     def __init__(self, write=None, read=None):
         self.write = write or (lambda s: print(s, end=""))
@@ -115,7 +139,7 @@ class Interpreter:
         except (Break, Continue, Return, RecursionError, MemoryError):
             raise
         except Exception as e:                      # erreurs numpy, etc.
-            raise MError(f"Opération impossible : {e}", line)
+            raise MError(friendly_error(None, e), line)
 
     # ------------------------------------------------------------ instructions
     def st_expr(self, e, show):
@@ -342,6 +366,29 @@ class Interpreter:
         return out[0, 0] if out.size == 1 else StructArray(out)
 
     def set_elements(self, current, args, value):
+        # chemin rapide : un nombre réel placé à une position existante d'un tableau de réels
+        if (type(current) is np.ndarray and type(value) is np.ndarray and current.dtype == np.float64
+                and value.dtype == np.float64 and value.shape == (1, 1)):
+            rows, cols = current.shape
+            try:
+                if len(args) == 1:
+                    k = args[0]
+                    if type(k) is np.ndarray and k.shape == (1, 1) and k.dtype == np.float64 and 1 <= k[0, 0] <= current.size \
+                            and k[0, 0] == int(k[0, 0]):
+                        n = int(k[0, 0]) - 1
+                        out = current.copy()
+                        out[n % rows, n // rows] = value[0, 0]
+                        return out
+                elif len(args) == 2:
+                    i, j = args
+                    if (type(i) is np.ndarray and type(j) is np.ndarray and i.shape == j.shape == (1, 1)
+                            and i.dtype == j.dtype == np.float64 and 1 <= i[0, 0] <= rows and 1 <= j[0, 0] <= cols
+                            and i[0, 0] == int(i[0, 0]) and j[0, 0] == int(j[0, 0])):
+                        out = current.copy()
+                        out[int(i[0, 0]) - 1, int(j[0, 0]) - 1] = value[0, 0]
+                        return out
+            except (TypeError, ValueError):
+                pass
         if isinstance(current, StructArray) and isinstance(value, np.ndarray) and value.shape == (0, 0):
             return StructArray(self.delete(current.a, args))
         deleting = isinstance(value, np.ndarray) and value.shape == (0, 0)
@@ -371,7 +418,7 @@ class Interpreter:
             dtype = complex
         else:
             dtype = float
-        out = self.set_array(base.astype(dtype), args, new, lambda s: np.zeros(s, dtype=dtype))
+        out = self.set_array(base.astype(dtype, copy=False), args, new, lambda s: np.zeros(s, dtype=dtype))
         return Char(out) if chars else out
 
     def positions(self, idx, length, growing=False):
@@ -416,7 +463,7 @@ class Interpreter:
                 base = grown
             else:
                 base = base.copy()
-            flat = base.flatten(order="F")
+            flat = base.reshape(-1, order="F")
             if new.size != 1:
                 flat[pos] = new.flatten(order="F")
             elif flat.dtype == object:          # ne pas laisser numpy « déballer » le contenu
@@ -732,7 +779,7 @@ class Interpreter:
             except IndexError:
                 raise MError(f"Nombre d'arguments insuffisant ou invalide pour « {name} ».")
             except Exception as e:
-                raise MError(f"Erreur dans « {name} » : {e}")
+                raise MError(friendly_error(name, e, args))
             if result is None:
                 return []
             return list(result) if isinstance(result, (tuple, list)) else [result]

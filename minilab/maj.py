@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 from urllib.parse import urljoin, urlparse
 
-from . import donnees
+from . import donnees, signature
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_SIZE = 20_000_000
@@ -66,7 +66,8 @@ OFFICIAL = ("https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/",
 def official_file(manifest_url, file_url):
     if manifest_url.startswith("http://127.0.0.1:"):          # essais
         return file_url.startswith(manifest_url.rsplit("/", 1)[0] + "/")
-    return file_url.startswith(OFFICIAL) and "/../" not in file_url and "%2e" not in file_url.lower()
+    bases = OFFICIAL + ((signature.mirror().rsplit("/", 1)[0] + "/",) if signature.mirror() else ())
+    return file_url.startswith(bases) and "/../" not in file_url and "%2e" not in file_url.lower()
 
 
 def official_redirect(url, final):
@@ -74,10 +75,21 @@ def official_redirect(url, final):
     if url.startswith("http://127.0.0.1:"):
         return final.startswith("http://127.0.0.1:")
     host = urlparse(final).hostname or ""
-    return final.startswith("https://") and (host == "github.com" or host.endswith(".githubusercontent.com"))
+    repli = urlparse(signature.mirror() or "").hostname
+    return final.startswith("https://") and (host == "github.com" or host.endswith(".githubusercontent.com")
+                                              or (repli is not None and (host == repli or host.endswith("." + repli))))
+
+
+GHOST = False          # mode fantôme : aucune connexion, quoi qu'il arrive (réglé par le serveur)
+
+
+class GhostMode(ValueError):
+    pass
 
 
 def download(url, step=None):
+    if GHOST:
+        raise GhostMode("Mode fantôme actif : MiniLab ne contacte aucun serveur. Désactivez-le dans Paramètres > Confidentialité.")
     if not allowed_address(url):
         raise ValueError("L'adresse de mise à jour doit commencer par https://")
     request = urllib.request.Request(url, headers={"User-Agent": "MiniLab", "Cache-Control": "no-cache"})
@@ -114,8 +126,22 @@ def download(url, step=None):
     return bytes(data)
 
 
+def fetch_manifest(url):
+    """Lit le fichier de description ; en cas de panne du site officiel, essaie l'adresse de repli signée (si connue)."""
+    try:
+        info = json.loads(download(url).decode("utf-8-sig"))
+    except ValueError as first:
+        backup = signature.mirror()
+        if not backup or backup == url:
+            raise
+        url = backup
+        info = json.loads(download(url).decode("utf-8-sig"))
+    signature.check_manifest(info)
+    return url, info
+
+
 def check(url):
-    info = json.loads(download(url).decode("utf-8-sig"))
+    url, info = fetch_manifest(url)
     newer = version_tuple(info["version"]) > version_tuple(current())
     from . import garde
     return {"failed": garde.failed(info["version"]), "available": newer, "version": info["version"], "notes": str(info.get("notes", "")),
@@ -124,7 +150,7 @@ def check(url):
 
 def install_online(url):
     report_step("recherche")
-    info = json.loads(download(url).decode("utf-8-sig"))
+    url, info = fetch_manifest(url)
     address = urljoin(url, info["url"])
     if not official_file(url, address):
         raise ValueError("Cette mise à jour ne vient pas du dépôt officiel : elle est refusée.")

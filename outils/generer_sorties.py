@@ -1,6 +1,7 @@
 """Calcule le résultat de chaque exemple de la documentation et l'écrit dans minilab/sorties.py.
 Usage : python3 outils/generer_sorties.py [--verifier]   (--verifier échoue si le fichier n'est plus à jour)"""
 import os
+import re
 import sys
 import tempfile
 
@@ -30,8 +31,11 @@ def construire():
     for table in (FUNCTIONS, LANGUAGE_HELP):
         for f in table.values():
             codes.update(c for c in f.get("examples", [f["example"]]) if c)
+            codes.update(c for c, _, _ in f.get("guide", {}).get("pas", []) if c)
     result = {}
     for code in sorted(codes):
+        if re.search(r"\b(date|clock|now|tic|toc|cputime|datestr\(now|weekday\(now)\b", code):
+            continue                            # dépend de l'heure ou du jour
         first, g1 = lancer(code)
         second, _ = lancer(code)
         if first is None or first != second:    # aléatoire, heure… : pas de résultat figé

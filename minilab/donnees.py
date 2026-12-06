@@ -21,7 +21,7 @@ def folder():
 DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": True,
             "historique": True, "maj_url": UPDATE_URL, "maj_auto": True, "dossier": "",
             "verification": True, "rouvrir": True, "variables": True, "schema": 2,
-            "langue": "fr", "accueil": True, "visite": False, "ignore_maj": ""}
+            "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False}
 
 
 def load(name, default):
@@ -47,15 +47,38 @@ def remove(name):
         pass
 
 
+def system_language():
+    """Langue de l'interface du système : « fr » pour le français, « en » pour toute autre langue."""
+    code = ""
+    if os.name == "nt":
+        try:
+            import ctypes
+            code = {0x0C: "fr"}.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFF, "")
+        except Exception:
+            code = ""
+    if not code:
+        for var in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
+            value = os.environ.get(var, "")
+            if value and value not in ("C", "POSIX"):
+                code = "fr" if value.lower().startswith("fr") else "en"
+                break
+    return code or "en"
+
+
 def settings(changes=None):
     stored = load("reglages.json", {})
+    if isinstance(stored, dict) and stored.get("schema", 1) < 3 and stored.get("langue") == "fr":
+        stored = {k: v for k, v in stored.items() if k != "langue"}     # « fr » était la valeur par défaut, pas un choix
     if isinstance(stored, dict) and stored.get("schema", 1) < 2 and not stored.get("maj_url"):
         stored = {k: v for k, v in stored.items() if k not in ("maj_url", "schema")}   # adresse préremplie
     result = dict(DEFAULTS)
     for key, value in {**(stored if isinstance(stored, dict) else {}), **(changes or {})}.items():
         if key in DEFAULTS and type(value) is type(DEFAULTS[key]):
             result[key] = value
-    result["schema"] = 2
+    result["schema"] = 3
+    result["langue_effective"] = system_language() if result["langue"] == "auto" else result["langue"]
+    if os.environ.get("MINILAB_FANTOME") == "1":
+        result["fantome"] = True
     # source officielle imposée ; seul un serveur d'essai sur ce PC peut la remplacer
     test = os.environ.get("MINILAB_UPDATE_URL", "")
     result["maj_url"] = test if test.startswith("http://127.0.0.1:") else UPDATE_URL
