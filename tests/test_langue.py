@@ -20,7 +20,7 @@ FRENCH = re.compile(r"[éèêàçùîô«’]|\b(le|la|les|une|des|du|pas|est|Au
 
 def python_messages():
     for path in glob.glob(os.path.join(ROOT, "minilab", "*.py")):
-        if path.endswith(("seance.py", "conseils.py", "fiches.py", "fiches_plus.py", "sorties.py", "aide.py")):     # rapport, motifs, textes déjà bilingues
+        if path.endswith(("seance.py", "conseils.py", "fiches.py", "fiches_plus.py", "sorties.py", "aide.py", "guides.py")):     # rapport, motifs, textes déjà bilingues
             continue
         with open(path, encoding="utf-8") as f:
             tree = ast.parse(f.read())

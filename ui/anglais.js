@@ -1,6 +1,9 @@
 /* Traductions : texte français affiché -> anglais. « {} » = partie variable. */
 "use strict";
 window.ENGLISH = {
+"sort : la dimension doit être 1 ou 2.": "sort: the dimension must be 1 or 2.",
+"sort : le mot doit être 'ascend' ou 'descend'.": "sort: the word must be 'ascend' or 'descend'.",
+"sort : une cellule ne se trie que si elle ne contient que des textes.": "sort: a cell can only be sorted if it contains only texts.",
 "Démarrage du moteur…": "Starting the engine…",
 "Accueil": "Home",
 "Édition": "Edit",

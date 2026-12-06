@@ -14,7 +14,7 @@ problems = [f"sans fiche : {n}" for n in BUILTINS if n not in FUNCTIONS and n no
 problems += [f"fiche sans fonction : {n}" for n in FUNCTIONS if n not in BUILTINS]
 for table in (FUNCTIONS, LANGUAGE_HELP):
     for name, f in table.items():
-        for code in f.get("examples", [f["example"]]):
+        for code in f.get("examples", [f["example"]]) + [c for c, _, _ in f.get("guide", {}).get("pas", [])]:
             if not code or name in ("doc", "edit", "input"):
                 continue
             out = []

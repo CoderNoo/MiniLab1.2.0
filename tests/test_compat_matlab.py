@@ -3,6 +3,17 @@ import os, sys
 import tempfile; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from minilab.interpreteur import Interpreter
 CASES=[
+("fprintf('a\\n'); fprintf('b\\n')","a\nb\n"),
+("fprintf('Valeur : %d', 5); fprintf(' fin\\n')","Valeur : 5 fin\n"),
+("fprintf('%d %d\\n',[1 2;3 4])","1 3\n2 4\n"),
+("fprintf('%s\\n','deux\\n')","deux\\n\n"),
+("fprintf('%d, ',[1 2 3]); fprintf('\\n')","1, 2, 3, \n"),
+("fprintf('100%%\\n')","100%\n"),
+("fprintf('\\t|\\n')","\t|\n"),
+("[s,i]=sort([4 NaN 2],'descend'); disp(s); disp(i)","   NaN     4     2\n     2     1     3\n"),
+("c=sort({'pomme','Abricot','banane'}); disp(c{1}); disp(c{3})","Abricot\npomme\n"),
+("[s,i]=sort([3 1 3 2],'descend'); disp(i)","     1     3     4     2\n"),
+("disp([0.417 0.7203 1.1437e-4])","    0.4170    0.7203    0.0001\n"),
 ("function varargout=f(varargin)\nfor k=1:nargout,varargout{k}=k*numel(varargin);end\nend\n[a,b,c]=f(1,2); disp([a b c])","     2     4     6\n"),
 ("g=@(varargin) numel(varargin); disp(g(1,2,3))","3\n"),
 ("h=@(a,varargin) a+numel(varargin); disp(h(10,1,1))","12\n"),

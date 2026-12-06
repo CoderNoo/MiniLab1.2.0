@@ -257,7 +257,7 @@ class Session:
                 if k in functions:
                     functions[k] = {"usage": "   |   ".join(f["syntax"]), "doc": f["fr"], "en": f["en"],
                                     "syntax": f["syntax"], "example": f["example"], "cat": f["cat"], "see": f["see"],
-                                    **{k: f[k] for k in ("inputs", "outputs", "pitfalls", "examples") if k in f}}
+                                    **{k: f[k] for k in ("inputs", "outputs", "pitfalls", "examples", "guide") if k in f}}
             return {"functions": functions, "keywords": sorted(KEYWORDS), "history": self.history,
                     "variables": self.variables, "folder": it.cwd, "next": self.total(),
                     "busy": self.busy, "settings": self.settings, "version": maj.current(), "failed": garde.failed_newer(),

@@ -202,7 +202,7 @@ def fmt_scalar(x, long=False, scale=1.0, plain=False):
         return "0"
     long_ = fmt == "long"
     magnitude = abs(x)
-    if scale == 1.0 and (magnitude >= (1e5 if long_ else 1e3) or magnitude <= 1e-3):
+    if scale == 1.0 and not plain and (magnitude >= (1e5 if long_ else 1e3) or magnitude <= 1e-3):
         return _exp(x, fmt)
     if long_:
         decimals = 15 if magnitude < 10 else max(0, 14 - int(np.floor(np.log10(magnitude))))

@@ -31,6 +31,7 @@ def construire():
     for table in (FUNCTIONS, LANGUAGE_HELP):
         for f in table.values():
             codes.update(c for c in f.get("examples", [f["example"]]) if c)
+            codes.update(c for c, _, _ in f.get("guide", {}).get("pas", []) if c)
     result = {}
     for code in sorted(codes):
         if re.search(r"\b(date|clock|now|tic|toc|cputime|datestr\(now|weekday\(now)\b", code):

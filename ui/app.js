@@ -291,8 +291,10 @@ function logEntry(entry) {
   while (consoleLog.length > 400 || (consoleLog.length > 1 && JSON.stringify(consoleLog).length > 200000)) consoleLog.shift();
   saveSession();
 }
+let lastChar = "\n";
 function print(text, cls, keep = true) {
   const out = $("out");
+  if (text) lastChar = String(text).slice(-1);
   const n = el("span", {textContent: text, className: (cls || "") + (cls === "err" || (cls !== "echo" && I18N.isSystem(String(text))) ? " sys" : "")});
   out.append(n);
   while (out.childNodes.length > 3000) out.firstChild.remove();
@@ -421,6 +423,7 @@ function handle(ev) {
   else if (ev.type === "figure") { figures.set(ev.number, ev.png); showFigure(ev.number); }
   else if (ev.type === "figures") { for (const n of [...figures.keys()]) if (!ev.open.includes(n)) figures.delete(n); if (!figures.has(figCurrent)) figures.size ? showFigure([...figures.keys()][0]) : $("figures").hidden = true; }
   else if (ev.type === "done") {
+    if (lastChar !== "\n" && !awaiting) print("\n");      // un fprintf sans \n ne doit pas coller l'invite à son texte
     setBusy(false); variables = ev.variables; drawVars(); render();
     folder = ev.folder; files();
   }

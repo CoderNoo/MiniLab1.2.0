@@ -373,6 +373,13 @@ def _parse():
                 functions[name].update({"inputs": [i_fr, i_en], "outputs": [o_fr, o_en], "pitfalls": [e_fr, e_en],
                                         "examples": [functions[name]["example"]] * bool(functions[name]["example"]) +
                                                     [x.replace("{n}", name) for x in more.split("@@") if x and x.replace("{n}", name) != functions[name]["example"]]})
+    from .guides import GUIDES
+    for name, guide in GUIDES.items():
+        for target in (name.split(",") if "," in name else [name]):
+            if target in functions:
+                functions[target]["guide"] = guide
+                extra = [c for c, _, _ in guide.get("pas", []) if c not in functions[target].get("examples", [])]
+                functions[target]["guide_codes"] = extra
     return functions, categories, language
 
 
