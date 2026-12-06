@@ -458,17 +458,21 @@ async function files() {
 async function chdir(path) { if (busy) return; try { folder = (await api("chdir", {folder: path})).folder; files(); } catch (e) { print(e.message + "\n", "err"); } }
 
 /* ---------------------------------------------------------------- fichiers */
-function modal(title, body, buttons, icon = "❖", subtitle = "") {
+function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") {
   const d = $("dlg");
   if (d.open) d.close();
-  d.className = "sheet";
+  d.className = "sheet " + variant;
   return new Promise(done => {
     const finish = v => { d.close(); done(v); };
     const actions = el("div", {className: "actions"}, ...buttons.map(([label, value]) => el("button", {textContent: label,
-      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version"].includes(label) ? "" : "primary",
+      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation"].includes(label) ? "" : "primary",
       onclick: () => finish(typeof value === "function" ? value() : value)})));
-    d.replaceChildren(el("div", {className: "sheet-head"}, el("span", {className: "sheet-icon", textContent: icon}),
-      el("div", {}, el("h3", {textContent: title}), el("p", {textContent: subtitle}))), el("div", {className: "sheet-body"}, body), actions);
+    const head = variant.includes("hero")
+      ? el("div", {className: "sheet-head hero-banner"}, el("img", {src: "/icone.png", width: 56, height: 56, alt: ""}),
+          el("div", {}, el("h3", {textContent: title}), el("p", {textContent: subtitle.split("|")[1] || ""}), el("span", {className: "ver", textContent: subtitle.split("|")[0]})))
+      : el("div", {className: "sheet-head"}, el("span", {className: "sheet-icon", textContent: icon}),
+          el("div", {}, el("h3", {textContent: title}), el("p", {textContent: subtitle})));
+    d.replaceChildren(head, el("div", {className: "sheet-body"}, body), actions);
     d.oncancel = () => done(null);
     d.showModal();
     d.finish = finish;
@@ -741,7 +745,9 @@ function applySettings() {
   lineHeight = Math.round(settings.police * 1.45);
   document.documentElement.style.setProperty("--fs", settings.police + "px");
   document.documentElement.style.setProperty("--lh", lineHeight + "px");
-  const changed = I18N.set(settings.langue);
+  const changed = I18N.set(settings.langue_effective || settings.langue);
+  $("bGhost").hidden = !settings.fantome;
+  if (settings.fantome) $("bUpdate").hidden = true;
   render();
   if (changed) dispatchEvent(new Event("langue"));
 }
@@ -756,7 +762,7 @@ const working = () => busy || touched || $("dlg").open || !!document.querySelect
 async function checkUpdate(silent, atOpen) {
   try {
     const r = await api("update_check");
-    $("bUpdate").hidden = !r.available;
+    $("bUpdate").hidden = !r.available || settings.fantome;
     if (r.available) {
       $("bUpdate").onclick = () => offerUpdate(r);
       $("bUpdate").textContent = "⬇ Mise à jour " + r.version;
@@ -858,9 +864,31 @@ function superseded() {
   overlay("🗗", "MiniLab est ouvert dans une autre fenêtre", "Continuez dans la nouvelle fenêtre. Vous pouvez fermer celle-ci.");
   window.close();
 }
+const NEWS_KINDS = {nouveau: ["✨", "Nouveau"], "amélioré": ["⚡", "Amélioré"], "corrigé": ["🛠", "Corrigé"]};
+const NEWS_ICONS = [[/fantôme|signature|sécur|fiable|installateur/i, "🔒"], [/rapide|vitesse/i, "⚡"], [/doc/i, "📘"], [/bienvenue|neuf|design|image/i, "🎨"],
+  [/langue/i, "🌐"], [/matlab|tri|cellule/i, "🧮"], [/fin de ligne|erreur/i, "↩"]];
+function parseNews(items) {
+  return (items && items.length ? items : ["Aucune note pour cette version."]).map(t => {
+    const m = /^\[(nouveau|amélioré|corrigé)\]\s*/i.exec(t);
+    const kind = m ? m[1].toLowerCase() : "nouveau", text = m ? t.slice(m[0].length) : t;
+    const [head, ...rest] = text.split(" : ");
+    return {kind, title: rest.length ? head : text, detail: rest.join(" : "), icon: (NEWS_ICONS.find(([re]) => re.test(text)) || [0, NEWS_KINDS[kind][0]])[1]};
+  });
+}
 async function whatsNew(items) {
-  await sheet("✨", "Quoi de neuf ?", "MiniLab " + version, bullets(items && items.length ? items : ["Aucune note pour cette version."]), [["Commencer", true]]);
+  const entries = parseNews(items);
+  const sections = Object.keys(NEWS_KINDS).map(kind => {
+    const list = entries.filter(e => e.kind === kind);
+    if (!list.length) return "";
+    return el("section", {className: "feat-group"},
+      el("h4", {className: "kind " + kind}, el("span", {textContent: NEWS_KINDS[kind][1]}), el("b", {textContent: list.length})),
+      ...list.map(e => el("div", {className: "feat"}, el("div", {className: "ic", textContent: e.icon}),
+        el("div", {}, el("strong", {textContent: e.title}), e.detail ? el("span", {textContent: e.detail}) : ""))));
+  });
+  const done = modal("Quoi de neuf dans MiniLab ?", el("div", {className: "whatsnew"}, ...sections),
+    [["Documentation", () => { setTimeout(() => window.openDocs(), 0); return null; }], ["Commencer", true]], "✨", "Version " + version + "|Les ajouts et améliorations de cette version.", "wide hero");
   api("seen").catch(() => {});
+  return done;
 }
 async function errorReport() {
   const r = await api("report", {window: windowErrors});
@@ -880,7 +908,8 @@ function openSettings(startTab = 0) {
     theme: select(settings.theme, [["clair", "Clair"], ["sombre", "Sombre"]]),
     police: el("input", {type: "number", min: 11, max: 24, value: settings.police}),
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
-    langue: select(settings.langue, [["fr", "Français"], ["en", "English"]]),
+    langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
+    fantome: check("fantome"),
     propositions: check("propositions"), verification: check("verification"),
     rouvrir: check("rouvrir"), variables: check("variables"), historique: check("historique"),
     dossier: el("input", {value: settings.dossier, placeholder: "Documents/MiniLab", spellcheck: false}),
@@ -924,9 +953,14 @@ function openSettings(startTab = 0) {
       isWindows ? button("Proposer MiniLab pour ouvrir les fichiers .m", async () => { await api("associate"); info.textContent = "Fait. Clic droit sur un fichier .m > Ouvrir avec > MiniLab."; }) : ""]],
     ["⬇ Mises à jour", [el("p", {className: "badge", textContent: "Version installée : " + version}),
       row("Vérifier automatiquement", f.maj_auto, "Au démarrage et au retour d'Internet"), row("Source officielle", f.maj_url, "Non modifiable"),
-      el("div", {className: "buttons"}, button("Vérifier maintenant", async () => { await apply(); const r = await checkUpdate(false); if (r.available) offerUpdate(r); else info.textContent = "✔ MiniLab est à jour."; }),
+      el("div", {className: "buttons"}, button("Vérifier maintenant", async () => { await apply(); if (settings.fantome) { info.textContent = "👻 Mode fantôme actif : aucune connexion."; return; } const r = await checkUpdate(false); if (r.available) offerUpdate(r); else info.textContent = "✔ MiniLab est à jour."; }),
         el("button", {textContent: "Installer un fichier .zip", onclick: () => file.click()}),
         button("Revenir à la version d'origine", async () => { await api("update_restore"); info.textContent = "Fait. Fermez puis rouvrez MiniLab."; }), file)]],
+    ["🔒 Confidentialité", [
+      el("p", {textContent: "MiniLab n'envoie jamais vos programmes, vos fichiers ni aucune information personnelle. Sa seule connexion est la recherche des mises à jour sur la page officielle."}),
+      row("Mode fantôme", f.fantome, "Coupe tout contact : aucune vérification ni téléchargement, même connecté à Internet"),
+      el("p", {className: "badge", textContent: "Le fonctionnement local (calculs, graphiques, fichiers) n'est jamais affecté."}),
+      el("small", {textContent: "En mode fantôme, vous pouvez toujours installer une mise à jour reçue à la main (fichier .zip) depuis la page Mises à jour."})]],
     ["♻ Réinitialiser", [el("p", {textContent: "Choisissez ce qu'il faut remettre à zéro :"}),
       row("Séance", parts.seance, "Onglets, console, variables, fichiers récents"), row("Interface et réglages", parts.reglages),
       row("Historique des commandes", parts.historique), el("div", {className: "buttons"}, el("button", {textContent: "Réinitialiser…", className: "danger", onclick: reset}))]],
@@ -1251,6 +1285,7 @@ function drawNotices() {
     notices.length ? el("button", {textContent: "Tout effacer", onclick: e => { e.stopPropagation(); notices = []; saveSession(); drawNotices(); }}) : ""),
     notices.length ? el("ul", {}, ...notices.map(row)) : el("p", {className: "empty", textContent: "Aucune notification pour le moment."}));
 }
+$("bGhost").onclick = () => openSettings(3);
 $("bBell").onclick = e => {
   e.stopPropagation();
   const panel = $("notifPanel");
@@ -1325,7 +1360,7 @@ addEventListener("pagehide", () => {
   if (!restoring && body.length < 60000) fetch("/api/session", {method: "POST", keepalive: true, headers, body}).catch(() => {});
   fetch("/api/bye", {method: "POST", keepalive: true, headers, body: "{}"}).catch(() => {});
 });
-const autoCheck = atOpen => { if (settings.maj_url && settings.maj_auto && navigator.onLine && !quitting) checkUpdate(true, atOpen === true); };
+const autoCheck = atOpen => { if (settings.maj_url && settings.maj_auto && !settings.fantome && navigator.onLine && !quitting) checkUpdate(true, atOpen === true); };
 addEventListener("online", () => autoCheck());
 setInterval(() => autoCheck(), 6 * 3600 * 1000);
 
@@ -1366,8 +1401,8 @@ src.addEventListener("input", drawPosition);
     }
     if (r.news) notify("✨", `MiniLab ${r.version} est installée : voir les nouveautés.`, null, {kind: "news"});
     await hideSplash();
-    if (r.news) await whatsNew(r.news);
-    if (window.startPlus) await window.startPlus();
+    const welcomed = window.startPlus ? await window.startPlus() : false;
+    if (r.news && !welcomed) await whatsNew(r.news);
     autoCheck(true);
   } catch (e) { $("splash").remove(); document.body.textContent = e.message; }
 })();

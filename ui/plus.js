@@ -21,22 +21,33 @@
     const tile = (icon, text, action) => el("button", {className: "tile", onclick: then(action)}, el("i", {textContent: icon}), el("span", {textContent: text}));
     const language = el("select", {}, el("option", {value: "fr", textContent: "Français"}), el("option", {value: "en", textContent: "English"}));
     language.className = "nofr";
+    language.insertBefore(el("option", {value: "auto", textContent: "Auto"}), language.firstChild);
     language.value = settings.langue;
     language.onchange = () => quickSetting({langue: language.value});
     const again = el("input", {type: "checkbox", checked: settings.accueil, onchange: () => quickSetting({accueil: again.checked})});
     let examples = [];
     try { examples = (await api("list", {folder})).files.filter(f => /^(demo_|aire_)/.test(f)); } catch (e) {}
-    welcome.replaceChildren(el("div", {className: "card"},
-      el("div", {className: "head"}, el("img", {src: "/icone.png", width: 56, height: 56, alt: ""}),
-        el("div", {}, el("h2", {textContent: "Bienvenue dans MiniLab"}), el("p", {textContent: "Écrivez, exécutez et comprenez vos calculs."})), language),
-      el("div", {className: "tiles"}, tile("📄", "Nouveau script", () => newDoc()), tile("📂", "Ouvrir un fichier", open),
-        tile("🕘", "Fichiers récents", showRecent), tile("📘", "Documentation", () => window.openDocs())),
-      examples.length ? el("div", {className: "examples"}, el("span", {textContent: "Exemples :"}),
-        ...examples.slice(0, 4).map(f => { const b = button(f, then(() => openExample(f))); b.className = "nofr"; return b; })) : "",
-      el("label", {className: "again"}, again, el("span", {textContent: "Afficher cette page au démarrage"})),
-      el("div", {className: "foot"}, ...(first
-        ? [button("Passer", then(() => {})), button("Commencer la prise en main", then(startTour), "primary")]
-        : [button("Revoir la prise en main", then(startTour)), button("Fermer", closeWelcome, "primary")]))));
+    const highlights = (changes || []).filter(t => !/^\[(amélioré|corrigé)\]/i.test(t)).slice(0, 4);
+    const updateButton = !$("bUpdate").hidden ? button("⬇ " + $("bUpdate").textContent.replace("⬇ ", ""), then(() => $("bUpdate").click()), "primary") : "";
+    welcome.replaceChildren(el("div", {className: "card hero"},
+      el("div", {className: "banner hero-banner"},
+        el("img", {src: "/icone.png", width: 64, height: 64, alt: ""}),
+        el("div", {className: "titles"}, el("h2", {textContent: "Bienvenue dans MiniLab"}), el("p", {textContent: "Écrivez, exécutez et comprenez vos calculs."}),
+          el("span", {className: "ver", textContent: "Version " + version})),
+        language),
+      el("div", {className: "inner"},
+        highlights.length ? el("div", {className: "news"},
+          el("h3", {textContent: "✨ Ajouts et améliorations"}),
+          el("ul", {}, ...highlights.map(t => el("li", {textContent: t.replace(/^\[[^\]]+\]\s*/, "").split(" : ")[0].replace(/\.$/, "")}))),
+          el("div", {className: "buttons"}, button("Tout voir", () => whatsNew(changes)), updateButton)) : "",
+        el("div", {className: "tiles"}, tile("📄", "Nouveau script", () => newDoc()), tile("📂", "Ouvrir un fichier", open),
+          tile("🕘", "Fichiers récents", showRecent), tile("📘", "Documentation", () => window.openDocs())),
+        examples.length ? el("div", {className: "examples"}, el("span", {textContent: "Exemples :"}),
+          ...examples.slice(0, 4).map(f => { const b = button(f, then(() => openExample(f))); b.className = "nofr"; return b; })) : "",
+        el("label", {className: "again"}, again, el("span", {textContent: "Afficher cette page au démarrage"})),
+        el("div", {className: "foot"}, ...(first
+          ? [button("Passer", then(() => {})), button("Commencer la prise en main", then(startTour), "primary")]
+          : [button("Revoir la prise en main", then(startTour)), button("Fermer", closeWelcome, "primary")])))));
     welcome.hidden = false;
     welcome.querySelector(".primary").focus();
   }
@@ -122,6 +133,82 @@
     finally { clearTimeout(timer); hideLoading(owner); }
   };
 
+  /* ------------------------------------------------------------ menus clic droit */
+  const ctx = el("div", {id: "ctx", hidden: true, role: "menu"});
+  document.body.append(ctx);
+  const closeCtx = () => { ctx.hidden = true; ctx.replaceChildren(); };
+  function showCtx(x, y, items) {
+    ctx.replaceChildren(...items.filter(Boolean).map(it => it === "-" ? el("hr") :
+      el("button", {role: "menuitem", disabled: !!it.off, onclick: () => { closeCtx(); it.run(); }},
+        el("span", {className: "mi", textContent: it.icon || ""}), el("span", {className: "ml", textContent: it.label}), el("kbd", {textContent: it.key || ""}))));
+    ctx.hidden = false;
+    const r = ctx.getBoundingClientRect();
+    ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + "px";
+    ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + "px";
+    const first = ctx.querySelector("button:not(:disabled)"); if (first) first.focus();
+  }
+  const clip = {
+    copy: t => { if (t.selectionStart !== t.selectionEnd) { t.focus(); document.execCommand("copy"); } },
+    cut: t => { t.focus(); document.execCommand("cut"); },
+    paste: async t => { t.focus(); try { const text = await navigator.clipboard.readText(); document.execCommand("insertText", false, text); } catch (e) { document.execCommand("paste"); } },
+    all: t => { t.focus(); t.select(); }};
+  const textItems = (t, readonly = false) => {
+    const sel = t.selectionStart !== t.selectionEnd;
+    return [!readonly && {icon: "✂", label: "Couper", key: "Ctrl+X", off: !sel, run: () => clip.cut(t)}, {icon: "⧉", label: "Copier", key: "Ctrl+C", off: !sel, run: () => clip.copy(t)},
+      !readonly && {icon: "📋", label: "Coller", key: "Ctrl+V", run: () => clip.paste(t)}, {icon: "▦", label: "Tout sélectionner", key: "Ctrl+A", run: () => clip.all(t)}];
+  };
+  const wordAt = t => {
+    const left = /[A-Za-z_]\w*$/.exec(t.value.slice(0, t.selectionStart)), right = /^\w*/.exec(t.value.slice(t.selectionStart));
+    return (left ? left[0] : "") + right[0];
+  };
+  addEventListener("contextmenu", e => {
+    const t = e.target;
+    if (t.closest("#ctx")) { e.preventDefault(); return; }
+    let items = null;
+    if (t === src) {
+      const word = wordAt(src), hasSel = src.selectionStart !== src.selectionEnd;
+      items = [...textItems(src), "-",
+        {icon: "▶", label: hasSel ? "Exécuter la sélection" : "Exécuter le fichier", key: hasSel ? "F9" : "F5", run: () => hasSel ? runSelection() : runFile()},
+        {icon: "％", label: "Commenter / décommenter", key: "Ctrl+/", run: () => { src.focus(); src.dispatchEvent(new KeyboardEvent("keydown", {key: "/", ctrlKey: true, bubbles: true, cancelable: true})); }},
+        Object.hasOwn(functions, word) && "-", Object.hasOwn(functions, word) && {icon: "📘", label: "Aide sur « " + word + " »", key: "F1", run: () => window.openDocs(word)}];
+    } else if (t === cmd) {
+      const word = wordAt(cmd);
+      items = [...textItems(cmd), Object.hasOwn(functions, word) && "-", Object.hasOwn(functions, word) && {icon: "📘", label: "Aide sur « " + word + " »", key: "F1", run: () => window.openDocs(word)}];
+    } else if (t.closest("#out")) {
+      const text = String(getSelection());
+      items = [{icon: "⧉", label: "Copier", key: "Ctrl+C", off: !text, run: () => document.execCommand("copy")},
+        {icon: "▦", label: "Tout sélectionner", run: () => { const r = document.createRange(); r.selectNodeContents($("out")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }}, "-",
+        {icon: "🧹", label: "Effacer la console", run: () => clearConsole()}];
+    } else if (t.closest("#files li")) {
+      const li = t.closest("li"), name = li.textContent.replace(/^\S+\s/, "");
+      const isDir = li.textContent.startsWith("📁"), full = name === ".." ? "" : join(folder, name);
+      if (name !== "..") items = [{icon: isDir ? "📂" : "📄", label: isDir ? "Ouvrir le dossier" : "Ouvrir dans l'éditeur", run: () => li.click()},
+        !isDir && /\.m$/i.test(name) && {icon: "▶", label: "Exécuter", run: () => run("run('" + full.replace(/'/g, "''") + "')", {record: false})},
+        "-", {icon: "⧉", label: "Copier le chemin", run: () => navigator.clipboard.writeText(full).catch(() => {})},
+        {icon: "↻", label: "Actualiser la liste", run: () => files()}];
+      else items = [{icon: "↻", label: "Actualiser la liste", run: () => files()}];
+    } else if (t.closest("#vars tbody tr")) {
+      const row = t.closest("tr"), name = row.firstChild.textContent;
+      items = [{icon: "🔍", label: "Afficher le contenu", run: () => row.click()}, {icon: "⧉", label: "Copier le nom", run: () => navigator.clipboard.writeText(name).catch(() => {})},
+        "-", {icon: "🗑", label: "Effacer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
+    } else if (t.closest("#history li")) {
+      const li = t.closest("li");
+      items = [{icon: "↩", label: "Réutiliser cette commande", run: () => setCmd(li.textContent)}, {icon: "▶", label: "Exécuter à nouveau", run: () => { setCmd(""); run(li.textContent, {record: true}); }},
+        {icon: "⧉", label: "Copier", run: () => navigator.clipboard.writeText(li.textContent).catch(() => {})}];
+    } else if (t.matches("input,textarea")) { return; }      // champs de saisie : menu du navigateur
+    else if (t.closest("dialog,#docs,#welcome,#tour")) { return; }
+    e.preventDefault();
+    if (items) showCtx(e.clientX, e.clientY, items); else closeCtx();
+  });
+  addEventListener("pointerdown", e => { if (!ctx.hidden && !e.target.closest("#ctx")) closeCtx(); }, true);
+  addEventListener("blur", closeCtx); addEventListener("resize", closeCtx); addEventListener("scroll", closeCtx, true);
+  ctx.addEventListener("keydown", e => {
+    const b = [...ctx.querySelectorAll("button:not(:disabled)")], i = b.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.stopPropagation(); closeCtx(); cmd.focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); b[(i + 1) % b.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); b[(i - 1 + b.length) % b.length].focus(); }
+  });
+
   /* ------------------------------------------------------------ F1 sur un mot */
   window.helpAt = () => {
     const t = document.activeElement;
@@ -156,5 +243,5 @@
   $("bDocs").onclick = () => window.openDocs();
   $("bWelcome").onclick = showWelcome;
   $("bTour").onclick = startTour;
-  window.startPlus = async () => { if (!settings.visite || (settings.accueil && docs.every(d => !d.content))) await showWelcome(); };
+  window.startPlus = async () => { if (!settings.visite || (settings.accueil && docs.every(d => !d.content))) { await showWelcome(); return true; } return false; };
 })();

@@ -52,3 +52,16 @@ for text in re.findall(r'(?:title|placeholder)="([^"]+)"|>([^<>\n]+)<', html):
 for text in sorted(missing):
     print("sans traduction :", text)
 print(f"{len(TABLE)} traductions, {len(missing)} texte(s) manquant(s)")
+
+# les notes de version affichées dans « Quoi de neuf » doivent aussi être traduites
+import re as _re
+_v = json.load(open(os.path.join(os.path.dirname(__file__), "..", "version.json"), encoding="utf8"))
+_miss = []
+for _t in [_v["notes"]] + _v["changes"]:
+    _t = _re.sub(r"^\[[^\]]+\]\s*", "", _t)
+    for _part in (_t.split(" : ") if " : " in _t else [_t]):
+        if _part.strip() and _part not in TABLE and _part.rstrip(".") not in TABLE:
+            _miss.append(_part)
+for _m in _miss:
+    print("sans traduction (version.json) :", _m[:90])
+assert not _miss, f"{len(_miss)} note(s) de version sans traduction"

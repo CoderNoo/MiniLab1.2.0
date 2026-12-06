@@ -1,11 +1,15 @@
 {
  "version": "1.2.8",
- "notes": "Mises à jour signées ; Installateurs plus fiables ; Boucles plus rapides",
+ "notes": "Mises à jour signées ; Mode fantôme ; Documentation détaillée ; Nouvelle page de bienvenue",
  "changes": [
-  "Mises à jour signées : MiniLab vérifie la signature de l'auteur avant d'installer et refuse tout fichier modifié ; clé de secours pour remplacer la clé en cas de perte.",
-  "Installateurs plus fiables : sans compression UPX, avec empreinte SHA-256 publiée et liens permanents dans « Releases ».",
-  "Calculs plus rapides dans les boucles (nombres, affectations, cellules) ; messages d'erreur clairs à la place des messages techniques.",
-  "Affichage des cellules comme dans Matlab ; 63 programmes de test Matlab vérifiés à chaque version.",
-  "Nouveaux : rng, unique complet (plusieurs sorties, 'stable', 'rows'), fonctions de palette (jet, hot, gray…), det exact comme Matlab, spline et interp2 sans dépendance externe."
+  "[nouveau] Mode fantôme : Un interrupteur (Paramètres > Confidentialité) coupe tout contact avec Internet, même connecté. MiniLab n'envoie jamais vos données.",
+  "[nouveau] Langue automatique : MiniLab suit la langue de votre système (français ou anglais). Vous pouvez toujours en choisir une autre.",
+  "[nouveau] Documentation détaillée : À quoi sert chaque fonction, toutes ses façons de l'appeler, exemples commentés avec résultats et erreurs fréquentes (sort, fprintf, disp, find, max, sum, plot…).",
+  "[nouveau] Mises à jour signées : MiniLab vérifie la signature de l'auteur avant d'installer et refuse tout fichier modifié. Une clé de secours permet de la remplacer en cas de perte.",
+  "[nouveau] Page de bienvenue et « Quoi de neuf » : Grande image d'en-tête et présentation harmonisée des nouveautés.",
+  "[amélioré] Plus proche de Matlab : Tri de listes de mots, NaN dans sort décroissant, petits nombres dans un vecteur, cellules affichées comme dans Matlab.",
+  "[amélioré] Calculs plus rapides : Les boucles (nombres, affectations, cellules) s'exécutent plus vite ; les messages d'erreur sont clairs au lieu d'être techniques.",
+  "[amélioré] Installateurs plus fiables : Sans compression UPX, avec empreinte SHA-256 publiée et liens permanents dans « Releases ».",
+  "[corrigé] Fin de ligne : L'invite >> ne se colle plus au texte d'un fprintf écrit sans \\n."
  ]
 }

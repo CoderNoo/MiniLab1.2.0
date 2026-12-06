@@ -322,3 +322,51 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #docs .step>div:last-child{flex:1;min-width:0}
 #docs .mistake{margin:0 0 12px}
 #docs .mistake p{margin:2px 0 0}
+#bGhost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:2px 10px;font-size:12px;cursor:pointer}
+#bGhost:hover{background:rgba(255,255,255,.26)}
+
+/* bienvenue : grande image d'en-tête */
+#welcome .card.hero{padding:0;width:min(780px,100%);overflow:auto;border-radius:18px}
+#welcome .banner{padding:34px 28px 30px;min-height:150px}
+#welcome .banner .titles{flex:1}
+#welcome .banner h2{background:none;border:0;padding:0;margin:0;font-size:28px;color:#fff;text-transform:none;letter-spacing:.2px}
+#welcome .banner p{margin:6px 0 10px;color:#d6e8ff;font-size:15px}
+#welcome .banner .ver{display:inline-block;background:#ffffff26;border:1px solid #ffffff55;border-radius:12px;padding:2px 10px;font-size:12px}
+#welcome .banner select{align-self:flex-start;background:#ffffff26;color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:3px 6px}
+#welcome .banner select option{color:#1c2330}
+#welcome .inner{padding:20px 28px 22px}
+#welcome .news{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:12px 16px;margin-bottom:6px}
+#welcome .news h3{margin:0 0 6px;font-size:14px}
+#welcome .news ul{margin:0 0 10px;padding-left:20px}#welcome .news li{margin:2px 0}
+#welcome .news .buttons{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== Système de design (base de la 1.3.0) : jetons + composants partagés ===== */
+:root{--r-lg:16px;--r-md:12px;--r-sm:8px;--shadow-lg:0 20px 60px #0006;--c-new:#1f6fd0;--c-imp:#12806a;--c-fix:#c26a00}
+.hero-banner{position:relative;display:flex;align-items:center;gap:18px;color:#fff;background:#1f3a5f url(/accueil.png) center/cover no-repeat}
+.hero-banner img{border-radius:14px;box-shadow:0 6px 20px #0006;background:#fff2;flex:none}
+.hero-banner h2,.hero-banner h3{background:none;border:0;padding:0;margin:0;color:#fff;text-transform:none;letter-spacing:.2px;font-size:26px}
+.hero-banner p{margin:6px 0 10px;color:#d6e8ff;font-size:15px}
+.hero-banner .ver{display:inline-block;background:#ffffff26;border:1px solid #ffffff55;border-radius:12px;padding:2px 10px;font-size:12px}
+dialog.hero{border-radius:var(--r-lg);box-shadow:var(--shadow-lg);width:min(680px,94vw)}
+dialog.hero .sheet-head.hero-banner{padding:28px 28px 24px;min-height:128px}
+dialog.hero .sheet-body{padding:18px 24px 6px}
+dialog.hero .actions{padding:14px 24px}
+.whatsnew{display:flex;flex-direction:column;gap:18px;max-height:46vh;overflow:auto;padding-right:6px}
+.whatsnew:focus{outline:none}
+.feat-group{display:flex;flex-direction:column;gap:8px}
+.feat-group .kind{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--c-new)}
+.feat-group .kind.amélioré{color:var(--c-imp)}.feat-group .kind.corrigé{color:var(--c-fix)}
+.feat-group .kind b{background:currentColor;border-radius:10px;padding:0 7px;font-size:11px}.feat-group .kind b{color:#fff}
+.feat-group .kind::after{content:"";flex:1;height:1px;background:var(--line)}
+.feat{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px}
+.feat .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--c-new);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.feat-group .kind.amélioré~.feat .ic{background:var(--c-imp)}.feat-group .kind.corrigé~.feat .ic{background:var(--c-fix)}
+.feat strong{display:block;margin-bottom:2px;font-size:14.5px}
+.feat span{display:block;opacity:.82;font-size:13.5px;line-height:1.5}
+#ctx{position:fixed;z-index:40;min-width:230px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-lg);padding:5px}
+#ctx[hidden]{display:none}
+#ctx button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:6px 10px;color:inherit;cursor:pointer;font:inherit}
+#ctx button:hover:not(:disabled),#ctx button:focus-visible{background:var(--accent);color:#fff;outline:none}
+#ctx button:disabled{opacity:.42;cursor:default}
+#ctx .mi{width:18px;text-align:center}#ctx .ml{flex:1}#ctx kbd{font:11.5px inherit;opacity:.6}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 2px}

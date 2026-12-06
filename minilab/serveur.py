@@ -56,7 +56,8 @@ class Session:
         self.dropped = 0
         self.settings = donnees.settings()
         self.it.long = self.settings["format"]
-        self.it.lang = self.settings["langue"]
+        self.it.lang = self.settings["langue_effective"]
+        maj.GHOST = self.settings["fantome"]
         history = donnees.load("historique.json", None)
         if history is None:                       # reprise de l'historique de la version 1.0
             try:
@@ -231,6 +232,8 @@ class Session:
                 donnees.remove("reglages.json")
                 self.settings = donnees.settings()
                 it.long = "short"
+                it.lang = self.settings["langue_effective"]
+                maj.GHOST = self.settings["fantome"]
                 stored = donnees.load("seance.json", None)
                 if isinstance(stored, dict):
                     stored.pop("layout", None)
@@ -353,7 +356,8 @@ class Session:
         if name == "settings":
             self.settings = donnees.settings(d["settings"])
             it.long = self.settings["format"]
-            it.lang = self.settings["langue"]
+            it.lang = self.settings["langue_effective"]
+            maj.GHOST = self.settings["fantome"]
             if not self.settings["historique"]:
                 donnees.remove("historique.json")
                 donnees.forget_history()
@@ -500,7 +504,7 @@ def make_server(files=(), port=0):
     if again:                                    # redémarrage : même adresse, la fenêtre reste ouverte
         port, token = int(again.split(":")[0]), again.split(":")[1]
     static = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-              "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"),
+              "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"), "/accueil.png": ("accueil.png", "image/png"),
               "/anglais.js": ("anglais.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"),
               "/docs.js": ("docs.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
               "/favicon.ico": ("icone.ico", "image/x-icon")}

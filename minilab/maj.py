@@ -80,7 +80,16 @@ def official_redirect(url, final):
                                               or (repli is not None and (host == repli or host.endswith("." + repli))))
 
 
+GHOST = False          # mode fantôme : aucune connexion, quoi qu'il arrive (réglé par le serveur)
+
+
+class GhostMode(ValueError):
+    pass
+
+
 def download(url, step=None):
+    if GHOST:
+        raise GhostMode("Mode fantôme actif : MiniLab ne contacte aucun serveur. Désactivez-le dans Paramètres > Confidentialité.")
     if not allowed_address(url):
         raise ValueError("L'adresse de mise à jour doit commencer par https://")
     request = urllib.request.Request(url, headers={"User-Agent": "MiniLab", "Cache-Control": "no-cache"})
