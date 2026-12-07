@@ -126,6 +126,8 @@ def float_binary(op, x, y):
 
 
 def unary(op, v):
+    if isinstance(v, Cell) and op == "'":
+        return Cell(v.a.T)
     a = numeric(v)
     if op == "-":
         return cast_int(-a.astype(float), a.dtype) if is_int(a) else -a
@@ -291,9 +293,26 @@ def dim_of(a, args, pos):
     return 1 if a.shape[0] == 1 else 0
 
 
+def nan_flag(args):
+    """Retire 'omitnan' / 'includenan' des arguments ; renvoie (args, omit)."""
+    omit = False
+    keep = []
+    for v in args:
+        if isinstance(v, Char) and v.text().lower() in ("omitnan", "includenan", "omitmissing", "includemissing"):
+            omit = v.text().lower() in ("omitnan", "omitmissing")
+        else:
+            keep.append(v)
+    return keep, omit
+
+
+NAN_VERSION = {"sum": np.nansum, "prod": np.nanprod, "mean": np.nanmean, "median": np.nanmedian,
+               "std": np.nanstd, "var": np.nanvar}
+
+
 def reduction(name, func, doc, empty=np.nan):
     @builtin(name, f"{name}(x, dim)", doc)
     def f(it, args, nargout):
+        args, omit = nan_flag(args)
         a = numeric(args[0])
         whole = a.dtype if is_int(a) else None
         if whole is not None:
@@ -304,7 +323,7 @@ def reduction(name, func, doc, empty=np.nan):
         if a.shape[d] == 0:
             return num(np.full((1, a.shape[1]) if d == 0 else (a.shape[0], 1), empty))
         with np.errstate(all="ignore"):
-            out = num(func(a, axis=d, keepdims=True))
+            out = num((NAN_VERSION[name] if omit and name in NAN_VERSION else func)(a, axis=d, keepdims=True))
         # comme MATLAB : la somme d'entiers est un double, la médiane et le mode gardent le type
         return cast_int(out, whole) if whole is not None and name in ("median", "mode") else out
 
@@ -320,11 +339,12 @@ reduction("all", lambda a, **k: np.all(a != 0, **k), "Vrai si tous non nuls", Tr
 def spread(name, func, doc):
     @builtin(name, f"{name}(x, w, dim)", doc)
     def f(it, args, nargout):
+        args, omit = nan_flag(args)
         a = numeric(args[0])
         w = int(scalar(args[1])) if len(args) > 1 and size_of(args[1]) == (1, 1) else 0
         d = dim_of(a, args, 2)
         ddof = 0 if w == 1 or a.shape[d] == 1 else 1
-        return num(func(a, axis=d, ddof=ddof, keepdims=True))
+        return num((NAN_VERSION[name] if omit else func)(a, axis=d, ddof=ddof, keepdims=True))
 
 
 spread("std", np.std, "Écart type")
@@ -345,6 +365,7 @@ cumulative("cumprod", np.cumprod, "Produit cumulé")
 def extremum(name, pick, argpick, doc):
     @builtin(name, f"{name}(x) ou {name}(a, b)", doc)
     def f(it, args, nargout):
+        args, _ = nan_flag(args)
         a = numeric(args[0])
         if len(args) >= 2 and size_of(args[1]) != (0, 0):
             b = numeric(args[1])
@@ -411,7 +432,9 @@ def _find(it, args, nargout):
     a = numeric(args[0])
     k = np.flatnonzero(a.flatten(order="F"))
     if len(args) > 1:
-        k = k[:integer(args[1])]
+        count = integer(args[1])
+        last = len(args) > 2 and text_of(args[2]).lower() == "last"
+        k = k[len(k) - count:] if last else k[:count]
     shape = (1, -1) if a.shape[0] == 1 else (-1, 1)
     if nargout >= 2:
         r = k % max(a.shape[0], 1)
@@ -804,6 +827,22 @@ builtin("mat2str", "mat2str(A)", "Matrice vers texte")(lambda it, a, n: Char.of(
 
 
 @builtin("str2num", "str2num(s)", "Texte vers nombre")
+def _str2num(it, a, n):
+    from .analyse import parse
+    text = text_of(a[0]).strip()
+    try:
+        float(text.replace("Inf", "inf"))
+        return num(float(text.replace("Inf", "inf")))
+    except ValueError:
+        pass
+    try:
+        body, _ = parse("ans__ = [" + text + "];")
+        it.exec_block(body)
+        return it.scope.vars.pop("ans__")
+    except Exception:
+        return num(np.nan)
+
+
 @builtin("str2double", "str2double(s)", "Texte vers nombre")
 def _str2double(it, a, n):
     try:
@@ -887,26 +926,49 @@ def _fieldnames(it, a, n):
     return c
 
 
-builtin("isfield", "isfield(s, 'nom')", "Le champ existe ?")(
-    lambda it, a, n: num(np.array(isinstance(a[0], Struct) and text_of(a[1]) in a[0].f)))
+@builtin("isfield", "isfield(s, 'nom')", "Le champ existe ?")
+def _isfield(it, a, n):
+    has = lambda name: isinstance(a[0], Struct) and name in a[0].f
+    if isinstance(a[1], Cell):
+        return num(np.array([[isinstance(v, Char) and has(v.text()) for v in a[1].a.flat]], dtype=float).reshape(a[1].a.shape))
+    return num(np.array(has(text_of(a[1]))))
 builtin("feval", "feval(f, x)", "Évalue une fonction")(lambda it, a, n: tuple(it.call(a[0], a[1:], n)))
 
 
 @builtin("arrayfun", "arrayfun(f, x)", "Applique f à chaque élément")
 def _arrayfun(it, a, n):
-    arrays = [numeric(v) for v in a[1:]]
+    a = list(a)
+    uniform, handler = True, None
+    while len(a) >= 3 and isinstance(a[-2], Char) and a[-2].text().lower() in ("uniformoutput", "errorhandler"):
+        if a[-2].text().lower() == "uniformoutput":
+            uniform = truth(a[-1])
+        else:
+            handler = a[-1]
+        a = a[:-2]
+    func = Func(name=a[0].text()) if isinstance(a[0], Char) else a[0]
+    arrays = [numeric(v) if not isinstance(v, Cell) else v.a for v in a[1:]]
     shape = arrays[0].shape
     if any(x.shape != shape for x in arrays):
         raise MError("arrayfun : les tableaux doivent avoir la même taille.")
-    out = np.zeros(shape, dtype=complex)
+    nout = max(n, 1)
+    outs = [Cell.empty(*shape) for _ in range(nout)]
     for idx in np.ndindex(shape):
-        r = it.call(a[0], [num(x[idx]) for x in arrays], 1)
-        if not r or numeric(r[0]).size != 1:
-            raise MError("arrayfun : la fonction doit retourner un scalaire.")
-        out[idx] = numeric(r[0]).flat[0]
         if it.stop:
             raise KeyboardInterrupt
-    return out.real if np.all(out.imag == 0) else out
+        args = [num(x[idx]) if x.dtype != object else x[idx] for x in arrays]
+        r = it.call(func, args, nout)
+        if not r or len(r) < nout:
+            raise MError("arrayfun : la fonction ne retourne pas assez de valeurs.")
+        for k in range(nout):
+            outs[k].a[idx] = r[k]
+    if not uniform:
+        return tuple(outs) if nout > 1 else outs[0]
+    res = []
+    for o in outs:
+        if any(not isinstance(v, np.ndarray) or v.size != 1 for v in o.a.flat):
+            raise MError("arrayfun : résultat non scalaire ; ajoutez 'UniformOutput', false.")
+        res.append(num(np.array([v.flat[0] for v in o.a.flat]).reshape(shape)) if o.a.size else np.zeros(shape))
+    return tuple(res) if nout > 1 else res[0]
 
 
 @builtin("integral", "integral(f, a, b)", "Intégrale d'une fonction")
@@ -1183,6 +1245,18 @@ def _nchoosek(it, a, nargout):
 
 @builtin("ismember", "ismember(x, ensemble)", "Appartenance")
 def _ismember(it, a, n):
+    if len(a) > 2 and isinstance(a[2], Char) and a[2].text().lower() == "rows":
+        x, y = numeric(a[0]), numeric(a[1])
+        rows = [tuple(r) for r in y]
+        loc = np.array([[rows.index(tuple(r)) + 1 if tuple(r) in rows else 0] for r in x], dtype=float)
+        return num(loc > 0), loc
+    if n >= 2 and not isinstance(a[1], Cell):
+        x, y = numeric(a[0]), numeric(a[1]).flatten()
+        loc = np.zeros(x.shape)
+        for idx in np.ndindex(x.shape):
+            hit = np.flatnonzero(y == x[idx])
+            loc[idx] = hit[0] + 1 if hit.size else 0
+        return num(loc > 0), loc
     if isinstance(a[1], Cell):
         names = {v.text() for v in a[1].a.flat if isinstance(v, Char)}
         return num(np.array(text_of(a[0]) in names))
