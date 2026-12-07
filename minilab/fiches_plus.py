@@ -130,6 +130,31 @@ surfc,meshc§{n}(X, Y, Z)§Surface ou maillage avec ses courbes de niveau en des
 shading§shading interp | flat | faceted§Règle l'aspect des facettes d'une surface (lisse avec interp).§Sets how the facets of a surface look (smooth with interp).§[X, Y] = meshgrid(-2:0.5:2); Z = X.^2 + Y.^2; surf(X, Y, Z); shading interp
 image§image(C)§Affiche une matrice comme une image.§Shows a matrix as an image.§image(magic(4))
 zlim§zlim([zmin zmax])§Fixe les limites de l'axe z d'un tracé 3D.§Sets the limits of the z axis of a 3-D plot.§[X, Y] = meshgrid(-2:0.5:2); Z = X.^2 + Y.^2; surf(X, Y, Z); zlim([0 10])
+# texte
+strvcat§S = strvcat('ab', '', 'cde')§Empile des textes en lignes d'une matrice de caractères (comme char, mais les textes vides sont ignorés).§Stacks texts as rows of a character matrix (like char, but empty texts are skipped).§size(strvcat('ab', '', 'cde'))
+newline§c = newline§Le caractère de fin de ligne, pratique pour assembler un texte sur plusieurs lignes.§The end-of-line character, handy for building multi-line text.§['a' newline 'b']
+strlength§n = strlength(s)§Nombre de caractères d'un texte (ou de chaque texte d'une cellule).§Number of characters in a text (or in each text of a cell array).§strlength('bonjour')
+
+# tableaux
+permute§B = permute(A, [2 1])§Réordonne les dimensions ; en 2D, [2 1] revient à la transposée.§Reorders dimensions; in 2-D, [2 1] is the transpose.§permute([1 2; 3 4], [2 1])
+issquare§tf = issquare(A)§Vrai si la matrice a autant de lignes que de colonnes.§True if the matrix has as many rows as columns.§issquare(eye(3))
+
+# creation
+toeplitz§T = toeplitz(c) // T = toeplitz(c, r)§Matrice dont les diagonales sont constantes, à partir de sa première colonne (et première ligne).§Matrix with constant diagonals, built from its first column (and first row).§toeplitz([1 2 3])
+vander§V = vander(c)§Matrice de Vandermonde : puissances décroissantes de chaque valeur de c.§Vandermonde matrix: decreasing powers of each value of c.§vander([1 2 3])
+hilb§H = hilb(n)§Matrice de Hilbert n par n (éléments 1/(i+j-1)), classique pour tester la précision.§n-by-n Hilbert matrix (elements 1/(i+j-1)), a classic precision test.§hilb(3)
+
+# statistiques
+iqr§r = iqr(x)§Écart interquartile : distance entre le premier et le troisième quartile, peu sensible aux valeurs extrêmes.§Interquartile range: distance between the first and third quartiles, little affected by outliers.§iqr([1 2 3 4 5 6 7 8])
+zscore§z = zscore(x)§Centre et réduit les données : (x - moyenne) / écart type.§Centers and scales data: (x - mean) / standard deviation.§zscore([1 2 3])
+rescale§B = rescale(A) // B = rescale(A, l, u)§Ramène les valeurs dans l'intervalle [0, 1] (ou [l, u]).§Maps the values into the interval [0, 1] (or [l, u]).§rescale([1 2 3], 10, 20)
+
+# conversion
+cast§B = cast(A, 'int8')§Convertit une valeur vers le type indiqué par son nom.§Converts a value to the type given by name.§class(cast(5, 'int8'))
+fdisp§fdisp(fid, x)§Comme disp, mais vers un fichier ouvert (fid 1 = fenêtre de commande).§Like disp, but to an open file (fid 1 = command window).§fdisp(1, [1 2 3])
+erfc§y = erfc(x)§Fonction d'erreur complémentaire 1 - erf(x), précise pour les grands x.§Complementary error function 1 - erf(x), accurate for large x.§erfc(1)
+exp2§y = exp2(x)§Calcule 2 puissance x.§Computes 2 to the power x.§exp2(10)
+
 """
 
 # Détails : noms§entrées fr§entrées en§sorties fr§sorties en§erreurs fréquentes fr§en§exemples supplémentaires (séparés par @@)

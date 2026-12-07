@@ -148,11 +148,13 @@ function scheduleCheck(delay = 600) {          // vérification pendant la frapp
     const d = doc(), code = d.content;
     if (!settings.verification) return;
     try {
-      const r = await api("check", {code, path: d.path});
+      const r = await api("check", {code, path: d.path, libs: otherTabs()});
       if (d.content === code) { d.problems = r.problems; if (d === doc()) render(); }
     } catch (e) {}
   }, delay);
 }
+// fonctions écrites dans les autres onglets : elles restent utilisables (et non « inconnues ») depuis l'onglet courant
+const otherTabs = () => docs.filter(d => d !== doc() && /^\s*function\b/m.test(d.content)).slice(0, 30).map(d => ({name: d.name, content: d.content}));
 function sync() { $("hl").scrollTop = src.scrollTop; $("hl").scrollLeft = src.scrollLeft; $("gutter").scrollTop = src.scrollTop; }
 function insert(text) { if (!document.execCommand("insertText", false, text)) { src.setRangeText(text, src.selectionStart, src.selectionEnd, "end"); src.dispatchEvent(new Event("input")); } }
 function goLine(n, col) {
@@ -319,7 +321,7 @@ async function run(code, {file = null, record = false, echo = true} = {}) {
   if (echo) print(">> " + code.replace(/\n/g, "\n   ") + "\n", "echo");
   if (record) { history.push(code); drawHistory(); }
   histPos = history.length;
-  try { if (!(await api("run", {code, file, record})).ok) print("Une exécution est déjà en cours.\n", "err"); }
+  try { if (!(await api("run", {code, file, record, libs: otherTabs()})).ok) print("Une exécution est déjà en cours.\n", "err"); }
   catch (e) { setBusy(false); print(e.message + "\n", "err"); }
 }
 function unfinished(code) {                       // bloc non fermé : on continue sur la ligne suivante

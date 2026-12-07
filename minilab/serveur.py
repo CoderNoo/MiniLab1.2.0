@@ -21,7 +21,7 @@ from .sorties import SORTIES
 from . import garde, icone_windows
 from . import donnees, maj, seance
 from .conseils import advice, check
-from .analyse import MError, KEYWORDS
+from .analyse import MError, KEYWORDS, parse
 from .interpreteur import Interpreter
 from .fonctions import HELP
 from .valeurs import display, summary, size_of, class_of
@@ -153,6 +153,24 @@ class Session:
                          "size": f"{s[0]}x{s[1]}", "class": class_of(v)})
         self.variables = rows
         return rows
+
+    def lib_functions(self, libs):
+        """Fonctions définies dans les autres onglets de l'éditeur (fichiers qui ne contiennent que des fonctions)."""
+        found = {}
+        for lib in (libs if isinstance(libs, list) else [])[:30]:
+            try:
+                code = str(lib.get("content", ""))
+                if len(code) > 200_000 or "function" not in code:
+                    continue
+                body, functions = parse(code)
+                if functions and not body:
+                    found.update(functions)
+            except Exception:
+                continue
+        return found
+
+    def load_libs(self, libs):
+        self.it.loaded_functions.update(self.lib_functions(libs))
 
     def run(self, code, filename=None, record=False):
         with self.lock:
@@ -290,6 +308,7 @@ class Session:
         if name == "events":
             return self.since(int(d.get("since", 0)))
         if name == "run":
+            self.load_libs(d.get("libs"))
             return {"ok": self.run(d["code"], d.get("file"), d.get("record", False))}
         if name == "input":
             self.answers.put(str(d.get("text", "")))
@@ -360,7 +379,7 @@ class Session:
             os.replace(path + ".tmp", path)
             return {"path": path}
         if name == "check":
-            return {"problems": check(it, str(d["code"]), d.get("path"))}
+            return {"problems": check(it, str(d["code"]), d.get("path"), self.lib_functions(d.get("libs")))}
         if name == "tabs":
             donnees.save("onglets.json", {"open": d["open"], "recent": d["recent"]})
             return {"ok": True}

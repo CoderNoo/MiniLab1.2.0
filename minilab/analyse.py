@@ -208,6 +208,7 @@ class Parser:
         self.i = 0
         self.ctx = []          # "m" = dans une matrice, "p" = parenthèses, "x" = indice
         self.blocks = []       # blocs ouverts : (mot-clé, ligne)
+        self.hoisted = []      # fonctions imbriquées, remontées au niveau du fichier
 
     # --- utilitaires ---
     @property
@@ -255,6 +256,9 @@ class Parser:
             if self.is_kw("function"):
                 f = self.function()
                 functions[f["name"]] = f
+                for g in self.hoisted:
+                    functions.setdefault(g["name"], g)
+                self.hoisted = []
             else:
                 if self.is_kw("end", "else", "elseif", "case", "otherwise", "catch"):
                     self.error(f"« {self.cur.value} » inattendu : aucun bloc ouvert ne lui correspond.")
@@ -291,7 +295,7 @@ class Parser:
                 else:
                     params.append(self.name())
             self.take()
-        body = self.block("end", "function", eof_ok=True)
+        body = self.block("end", eof_ok=True)
         if self.is_kw("end"):
             self.take()
         return {"name": name, "params": params, "outs": outs, "body": body, "line": line}
@@ -315,8 +319,9 @@ class Parser:
             if self.cur.kind == "kw" and self.cur.value in stops:
                 return body
             if self.is_kw("function"):
-                if eof_ok:
-                    return body
+                if eof_ok:                       # fonction imbriquée (ou suivante, si les fonctions n'ont pas de « end »)
+                    self.hoisted.append(self.function())
+                    continue
                 self.error("Bloc non terminé : il manque un « end » avant « function ».")
             if self.is_kw("else", "elseif", "case", "otherwise", "catch"):
                 self.error(f"« {self.cur.value} » inattendu à cet endroit.")
@@ -339,9 +344,9 @@ class Parser:
 
     def statement(self):
         line = self.cur.line
-        if self.cur.kind == "name" and self.cur.value in ("elif", "def", "endif", "endfor", "endwhile") \
+        if self.cur.kind == "name" and self.cur.value in ("elif", "def", "endif", "endfor", "endwhile", "endfunction", "endswitch", "end_try_catch") \
                 and self.peek().value != "=":
-            right = {"elif": "elseif", "def": "function"}.get(self.cur.value, "end")
+            right = {"elif": "elseif", "def": "function", "endfunction": "end", "endswitch": "end", "end_try_catch": "end"}.get(self.cur.value, "end")
             e = MError(f"« {self.cur.value} » n'existe pas dans ce langage : écrivez « {right} ».", line)
             e.col, e.fix = self.cur.col, (self.cur.value, [right])
             raise e

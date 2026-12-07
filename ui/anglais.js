@@ -971,5 +971,12 @@ window.ENGLISH = {
 "fichiers ouverts. Enregistrez-les pour les écrire sur le disque.": "files opened. Save them to write them to disk.",
 "Enregistrez-le pour l'écrire sur le disque.": "Save it to write it to disk.",
 "ouvert.": "opened.",
-"est trop volumineux pour un fichier .m (5 Mo maximum).": "is too large for a .m file (5 MB maximum)."
+"est trop volumineux pour un fichier .m (5 Mo maximum).": "is too large for a .m file (5 MB maximum).",
+"Une cellule se lit avec des accolades : c{1} donne son contenu, alors que c(1) donne encore une cellule.": "A cell is read with curly braces: c{1} gives its content, whereas c(1) is still a cell.",
+"La fonction « {} » ne donne jamais de valeur à sa sortie « {} » : ajoutez une ligne « {} = … ».": "Function “{}” never gives a value to its output “{}”: add a line “{} = …”.",
+"« {} » accepte {} argument(s) au plus, mais {} sont fournis.": "“{}” accepts at most {} argument(s), but {} are given.",
+"« {} » ne retourne que {} valeur(s), mais {} sont demandées.": "“{}” returns only {} value(s), but {} are requested.",
+"✔ Fonction(s) chargée(s) : {}. Appelez-la depuis la fenêtre de commande, par ex. {}({}).": "✔ Function(s) loaded: {}. Call it from the command window, e.g. {}({}).",
+"permute : l'ordre doit être une permutation de 1, 2 (MiniLab travaille en 2 dimensions).": "permute: the order must be a permutation of 1, 2 (MiniLab works in 2 dimensions).",
+"« {} » est aussi une fonction de MiniLab : après cette ligne, {}(…) ne sera plus la fonction. Choisissez un autre nom de variable, ou tapez « clear {} » pour la retrouver.": "“{}” is also a MiniLab function: after this line, {}(…) will no longer be the function. Pick another variable name, or type “clear {}” to get it back."
 };

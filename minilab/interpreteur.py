@@ -6,7 +6,7 @@ import numpy as np
 from .analyse import MError, parse
 from .valeurs import (Char, Cell, Struct, Func, MapObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
-from . import aide, fonctions, fonctions_plus, fonctions_extra  # noqa: F401  (le second ajoute des fonctions)
+from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -71,6 +71,7 @@ class Interpreter:
         self.scopes = [self.base]
         self.global_vars = {}
         self.local_functions = {}      # fonctions du fichier en cours
+        self.loaded_functions = {}     # fonctions de fichiers déjà exécutés ou ouverts dans l'éditeur : appelables partout
         self.cwd = os.getcwd()
         self.long = "short"           # format d'affichage (format long, short e, bank…)
         self.compact = False
@@ -97,14 +98,16 @@ class Interpreter:
             body, functions = parse(source)
             if filename:
                 self.local_functions = functions
+                self.loaded_functions.update(functions)       # reste appelable depuis la fenêtre de commande
             else:
                 self.local_functions.update(functions)
             if filename and functions and not body:
                 first = next(iter(functions.values()))
                 if first["params"]:
-                    raise MError(f"« {first['name']} » est une fonction qui attend des arguments : "
-                                 f"appelez-la depuis la fenêtre de commande, par ex. "
-                                 f"{first['name']}({', '.join(first['params'])}).")
+                    names = ", ".join(functions)
+                    self.write(f"✔ Fonction(s) chargée(s) : {names}. Appelez-la depuis la fenêtre de commande, par ex. "
+                               f"{first['name']}({', '.join(first['params'])}).\n")
+                    return
                 self.call_user(first, [], 0)
             else:
                 self.exec_block(body)
@@ -753,6 +756,8 @@ class Interpreter:
     def find_function(self, name):
         if name in self.local_functions:
             return self.local_functions[name]
+        if name in self.loaded_functions:
+            return self.loaded_functions[name]
         for folder in [self.cwd] + getattr(self, "extra_paths", []):
             path = os.path.join(folder, name + ".m")
             if os.path.isfile(path):
@@ -786,7 +791,7 @@ class Interpreter:
         raise self.unknown(name)
 
     def unknown(self, name):
-        known = set(self.builtins) | set(self.scope.vars) | set(self.local_functions)
+        known = set(self.builtins) | set(self.scope.vars) | set(self.local_functions) | set(self.loaded_functions)
         try:
             known |= {f[:-2] for f in os.listdir(self.cwd) if f.endswith(".m")}
         except OSError:
