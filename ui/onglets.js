@@ -34,7 +34,7 @@ async function importData() {
   const name = el("input", {value: identifier(base(p.path)), spellcheck: false});
   const modes = [["readmatrix", "Matrice de nombres (readmatrix)", p.numeric || p.header], ["readcell", "Tableau de cellules : textes et nombres (readcell)", true],
     ["importdata", "Structure avec les en-têtes (importdata)", p.header]];
-  const radios = modes.filter(m => m[2]).map(([v, text], i) => el("label", {className: "row"}, el("span", {textContent: text}), el("input", {type: "radio", name: "mode", value: v, checked: i === 0})));
+  const radios = modes.filter(m => m[2]).map(([v, text], i) => el("label", {className: "row choice"}, el("span", {textContent: text}), el("input", {type: "radio", name: "mode", value: v, checked: i === 0})));
   const info = el("p", {className: "badge", textContent: `${p.nrows} lignes × ${p.ncols} colonnes · séparateur : ${sep}` + (p.header ? " · en-têtes détectés" : "")});
   const err = el("p", {className: "error"});
   const ok = await ask("Importer " + base(p.path), el("div", {}, info, table(p.rows, {header: p.header}),

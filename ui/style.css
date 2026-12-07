@@ -418,3 +418,6 @@ dialog.hero .actions{padding:14px 24px}
 .sombre .ex-result .ok { background: #1f3a2a; color: #9be0b0; } .sombre .ex-result .ko { background: #4a2523; color: #f4b6b0; }
 .sombre #gutter .cur { background: #5a4a14; color: #fff; }
 #debugPanel .stack { margin-left: 10px; }
+.row.choice { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 10px; }
+.ex-item small { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.ex-list { padding: 2px; }
