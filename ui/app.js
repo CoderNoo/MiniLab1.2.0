@@ -787,14 +787,22 @@ async function offerUpdate(r) {
 }
 // suit le téléchargement et l'installation ; rend la version installée
 async function installWithProgress(version, action, online) {
-  const names = {recherche: "Recherche de la mise à jour", telechargement: "Téléchargement", verification: "Vérification du fichier", installation: "Installation"};
-  const order = online ? Object.keys(names) : ["verification", "installation"];
+  const names = {recherche: "Recherche et signature", telechargement: "Téléchargement", empreinte: "Empreinte SHA-256", contenu: "Contenu du fichier", installation: "Installation sécurisée"};
+  const hints = {recherche: "Adresse officielle et signature de l'auteur", telechargement: "Fichier reçu en entier", empreinte: "Le fichier est identique à celui publié",
+    contenu: "Seuls des fichiers du programme, code valide", installation: "À côté de l'ancienne version, avec retour automatique"};
+  const order = online ? Object.keys(names) : ["contenu", "installation"];
   const bar = el("i"), detail = el("p", {className: "detail-line", textContent: "Préparation…"});
-  const items = order.map(key => el("li", {textContent: names[key]}));
+  const notes = {}, items = order.map(key => {
+    const note = el("small", {textContent: hints[key]}); notes[key] = note;
+    return el("li", {}, el("b", {textContent: names[key]}), note);
+  });
   if ($("dlg").open) $("dlg").close();
   document.activeElement.blur();
-  $("overlay").replaceChildren(el("div", {}, el("span", {className: "sheet-icon", textContent: "⬇"}),
-    el("h3", {textContent: version ? "Mise à jour " + version : "Mise à jour"}), el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items)));
+  $("overlay").replaceChildren(el("div", {className: "upd"},
+    el("div", {className: "hero-banner upd-head"}, el("img", {src: "/icone.png", width: 52, height: 52, alt: ""}),
+      el("div", {}, el("h3", {textContent: "Mise à jour de MiniLab"}), el("p", {textContent: version ? "Version " + version : "Fichier de mise à jour"}))),
+    el("div", {className: "upd-body"}, el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items),
+      el("p", {className: "reassure", textContent: "🔒 Rien n'est installé tant que tous les contrôles ne sont pas réussis."}))));
   $("overlay").hidden = false;
   let reached = 0, finished = false;
   const show = (at, part, text) => {
@@ -808,13 +816,14 @@ async function installWithProgress(version, action, online) {
     while (!finished) {
       try {
         const p = await api("update_progress"), at = order.indexOf(p.step);
+        for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text;
         if (!finished && at >= 0) {
           const loading = p.step === "telechargement";
           show(at, loading && p.total ? p.done / p.total : 0,
             loading ? (p.total ? `${kb(p.done)} sur ${kb(p.total)} (${Math.floor(p.done / p.total * 100)} %)` : `${kb(p.done)} reçus`) : names[p.step] + "…");
         }
       } catch (e) {}
-      await new Promise(ok => setTimeout(ok, 200));
+      await new Promise(ok => setTimeout(ok, 150));
     }
   };
   const started = performance.now();
@@ -823,11 +832,11 @@ async function installWithProgress(version, action, online) {
     const request = action();
     poll();
     const result = await request;
+    try { const p = await api("update_progress"); for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text; } catch (e) {}
     finished = true;
-    // une petite mise à jour va très vite : on laisse le temps de voir le résultat
-    await new Promise(ok => setTimeout(ok, Math.max(0, 700 - (performance.now() - started))));
-    show(order.length, 0, "Installation terminée.");
-    await new Promise(ok => setTimeout(ok, 700));
+    await new Promise(ok => setTimeout(ok, Math.max(0, 900 - (performance.now() - started))));
+    show(order.length, 0, "Tous les contrôles sont réussis. Installation terminée.");
+    await new Promise(ok => setTimeout(ok, 1400));
     return result.version;
   } finally {
     finished = true;
@@ -889,6 +898,24 @@ async function whatsNew(items) {
     [["Documentation", () => { setTimeout(() => window.openDocs(), 0); return null; }], ["Commencer", true]], "✨", "Version " + version + "|Les ajouts et améliorations de cette version.", "wide hero");
   api("seen").catch(() => {});
   return done;
+}
+async function integrityCheck() {
+  const r = await api("integrity");
+  let rows, icon, headline;
+  if (!r.available) {
+    icon = "ℹ"; headline = "Contrôle non disponible";
+    rows = [el("p", {textContent: "Cette copie ne contient pas de liste d'empreintes : " + r.reason + "."}), el("p", {textContent: "Elle apparaît avec les versions publiées à partir de la 1.2.9."})];
+  } else {
+    const bad = [...r.damaged, ...r.missing, ...r.extra], good = !r.damaged.length && !r.missing.length;
+    icon = good ? "✅" : "⚠"; headline = good ? "Installation intacte" : "Fichiers à réparer";
+    rows = [el("p", {textContent: `${r.ok} fichiers sur ${r.listed} ont l'empreinte SHA-256 attendue (version ${r.version}).`}),
+      ...(r.damaged.length ? [el("p", {className: "warn-line", textContent: "Modifiés ou abîmés : " + r.damaged.join(", ")})] : []),
+      ...(r.missing.length ? [el("p", {className: "warn-line", textContent: "Manquants : " + r.missing.join(", ")})] : []),
+      ...(r.extra.length ? [el("p", {textContent: "Fichiers en plus (sans danger en général) : " + r.extra.join(", ")})] : []),
+      ...(bad.length && !good ? [el("p", {textContent: "Réinstallez MiniLab depuis le lien officiel ; vos données sont conservées."})] : []),
+      el("small", {textContent: "Ce contrôle détecte un fichier abîmé ou modifié par erreur. La protection contre un fichier piégé reste la signature, vérifiée avant chaque installation."})];
+  }
+  await sheet(icon, headline, "Vérification des fichiers du programme", el("div", {}, ...rows), [["Fermer", true]]);
 }
 async function errorReport() {
   const r = await api("report", {window: windowErrors});
@@ -1228,7 +1255,7 @@ const actions = {
   vReset: () => useLayout({left: 200, right: 330}, .6), vLayout: chooseLayout, vEditor: () => toggle("hideEditor"),
   vTheme: () => quickSetting({theme: settings.theme === "sombre" ? "clair" : "sombre"}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
-  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
+  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
   bCheck: () => openSettings(2)};
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 

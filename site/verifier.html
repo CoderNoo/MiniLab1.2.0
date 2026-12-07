@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérifier un fichier MiniLab (SHA-256)</title>
+<meta name="description" content="Vérifiez que l'installateur MiniLab téléchargé est intact et identique à celui publié : calcul de l'empreinte SHA-256 dans votre navigateur, sans envoi du fichier.">
+<link rel="canonical" href="{{URL}}/verifier.html"><meta name="theme-color" content="#1f3a5f"><link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="./"><img src="img/icone.png" alt="" width="32" height="32"><strong>MiniLab</strong></a><nav><a href="./" id="back">Accueil</a></nav></div></header>
+<main class="wrap">
+<h1 id="t" style="margin-top:40px">Vérifier le fichier téléchargé</h1>
+<p class="muted" id="intro"></p>
+<div class="card" id="zone" style="text-align:center;cursor:pointer;border-style:dashed" tabindex="0">
+  <div class="os">📦</div><h3 id="drop"></h3><p id="or"></p><input type="file" id="file" hidden>
+  <button class="btn primary" id="pick" type="button"></button>
+</div>
+<div id="result" class="note" hidden aria-live="polite"></div>
+<div class="card" style="margin-top:18px"><h3 id="h2"></h3><p id="how"></p><pre id="cmds" style="background:var(--soft);padding:12px;border-radius:8px;overflow:auto;font-size:13px">Windows (PowerShell) :  Get-FileHash .\MiniLab-Setup-X.exe -Algorithm SHA256
+Linux :                 sha256sum MiniLab-Setup-X.tar.gz</pre></div>
+</main>
+<footer><div class="wrap"><p id="foot"></p></div></footer>
+<script>
+const FR={t:"Vérifier le fichier téléchargé",intro:"Le calcul se fait dans votre navigateur : le fichier n'est envoyé nulle part. Vous obtenez son empreinte SHA-256 et la comparaison avec celle publiée par MiniLab.",
+ drop:"Déposez ici le fichier téléchargé",or:"ou",pick:"Choisir le fichier",h2:"Autre méthode, sans ce site",how:"Vous pouvez aussi calculer l'empreinte vous-même et la comparer à celle de la page de téléchargement :",
+ foot:"MiniLab est un logiciel indépendant.",back:"Accueil",hashing:"Calcul en cours…",same:"✅ Fichier authentique : son empreinte est identique à celle publiée.",diff:"❌ Empreinte différente : ne l'installez pas. Retéléchargez depuis le lien officiel.",
+ unknown:"ℹ Empreinte calculée, mais aucune empreinte publiée n'a été trouvée pour ce nom de fichier. Comparez-la à celle de la page de téléchargement :",hash:"Empreinte SHA-256 :",name:"Fichier :"};
+const EN={t:"Verify the downloaded file",intro:"The calculation happens in your browser: the file is sent nowhere. You get its SHA-256 fingerprint and the comparison with the one MiniLab publishes.",
+ drop:"Drop the downloaded file here",or:"or",pick:"Choose the file",h2:"Another way, without this site",how:"You can also compute the fingerprint yourself and compare it with the one on the download page:",
+ foot:"MiniLab is an independent application.",back:"Home",hashing:"Computing…",same:"✅ Authentic file: its fingerprint is identical to the published one.",diff:"❌ Different fingerprint: do not install it. Download it again from the official link.",
+ unknown:"ℹ Fingerprint computed, but no published fingerprint was found for this file name. Compare it with the one on the download page:",hash:"SHA-256 fingerprint:",name:"File:"};
+const L=(new URLSearchParams(location.search).get("lang")||navigator.language||"fr").startsWith("en")?EN:FR;
+document.documentElement.lang=L===EN?"en":"fr";
+for(const k of ["t","intro","drop","or","pick","h2","how","foot"]) document.getElementById(k==="pick"?"pick":k).textContent=L[k];
+document.getElementById("back").textContent=L.back; document.title=L.t;
+const out=document.getElementById("result");
+async function sha256(file){const buf=await file.arrayBuffer();const d=await crypto.subtle.digest("SHA-256",buf);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function published(name){
+  try{const list=await (await fetch(`https://api.github.com/repos/CoderNoo/MiniLab1.2.0/releases?per_page=15`)).json();
+    const assets=list.flatMap(r=>r.assets||[]);
+    const sums=assets.filter(a=>/\.sha256$|SHA256SUMS/i.test(a.name));
+    for(const a of sums){const txt=await (await fetch(a.browser_download_url)).text();
+      for(const line of txt.split("\n")){const m=/^([0-9a-f]{64})\s+\*?(.+)$/i.exec(line.trim()); if(m&&m[2].trim()===name) return m[1].toLowerCase();}
+      if(a.name.replace(/\.sha256$/i,"")===name){const m=/^([0-9a-f]{64})/i.exec(txt.trim()); if(m) return m[1].toLowerCase();}}
+  }catch(e){} return null}
+async function check(file){
+  out.hidden=false;out.textContent=L.hashing;
+  const h=await sha256(file), pub=await published(file.name);
+  out.replaceChildren();
+  const p=(t,strong)=>{const e=document.createElement(strong?"strong":"p");e.textContent=t;out.append(e)};
+  p(pub?(pub===h?L.same:L.diff):L.unknown,true);
+  const info=document.createElement("p");info.style.wordBreak="break-all";info.textContent=`${L.name} ${file.name}\n${L.hash} ${h}`;info.style.whiteSpace="pre-line";out.append(info);
+  out.style.borderLeftColor=pub?(pub===h?"#12806a":"#c0392b"):"#1f6fd0";
+}
+const input=document.getElementById("file"),zone=document.getElementById("zone");
+document.getElementById("pick").onclick=e=>{e.stopPropagation();input.click()};zone.onclick=()=>input.click();
+input.onchange=()=>input.files[0]&&check(input.files[0]);
+zone.ondragover=e=>{e.preventDefault()};zone.ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&check(e.dataTransfer.files[0])};
+</script>
+</body></html>

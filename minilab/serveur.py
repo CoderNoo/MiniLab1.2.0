@@ -378,6 +378,9 @@ class Session:
             return {"ok": True}
         if name == "update_progress":
             return dict(maj.PROGRESS)
+        if name == "integrity":
+            from . import integrite
+            return integrite.verify(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         if name == "update_restore":
             maj.restore()
             return {"ok": True}

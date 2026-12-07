@@ -8,11 +8,14 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="splash">
-  <img src="/icone.png" alt="" width="88" height="88">
-  <h1>MiniLab</h1>
-  <p id="splashStep">Démarrage du moteur…</p>
-  <div class="loading"><i></i></div>
+<div id="splash" class="hero-banner">
+  <div class="splash-card">
+    <img src="/icone.png" alt="" width="96" height="96">
+    <h1>MiniLab</h1>
+    <p class="tag">Calcul scientifique, simplement.</p>
+    <div class="loading"><i></i></div>
+    <p id="splashStep">Démarrage du moteur…</p>
+  </div>
 </div>
 <header>
   <div id="top">
@@ -49,7 +52,7 @@
   </div>
   <div class="ribbon" data-panel="aide" hidden>
     <div class="group"><div><button id="bDocs" class="tool" title="Documentation"><i>📘</i><span>Documentation</span></button><button id="bTour" class="tool" title="Prise en main"><i>🧭</i><span>Prise en main</span></button><button id="bWelcome" class="tool" title="Page de bienvenue"><i>🏠</i><span>Bienvenue</span></button><button id="bFunctions" class="tool" title="Aide des fonctions"><i>ƒ</i><span>Fonctions</span></button><button id="bHelp" class="tool" title="Raccourcis (F1)"><i>⌨</i><span>Raccourcis</span></button><button id="bNews" class="tool" title="Quoi de neuf"><i>✨</i><span>Quoi de neuf</span></button></div><small>Apprendre</small></div>
-    <div class="group"><div><button id="bReport" class="tool" title="Rapport d'erreur"><i>🛈</i><span>Rapport d'erreur</span></button><button id="bCheck" class="tool" title="Mises à jour"><i>⬇</i><span>Mises à jour</span></button></div><small>Assistance</small></div>
+    <div class="group"><div><button id="bReport" class="tool" title="Rapport d'erreur"><i>🛈</i><span>Rapport d'erreur</span></button><button id="bCheck" class="tool" title="Mises à jour"><i>⬇</i><span>Mises à jour</span></button><button id="bIntegrity" class="tool" title="Vérifier l'intégrité de l'installation"><i>🛡</i><span>Vérifier l'installation</span></button></div><small>Assistance</small></div>
   </div>
 </header>
 <div id="banner" hidden></div>
