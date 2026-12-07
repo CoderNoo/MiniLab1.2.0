@@ -8,16 +8,19 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="splash">
-  <img src="/icone.png" alt="" width="88" height="88">
-  <h1>MiniLab</h1>
-  <p id="splashStep">Démarrage du moteur…</p>
-  <div class="loading"><i></i></div>
+<div id="splash" class="hero-banner">
+  <div class="splash-card">
+    <img src="/icone.png" alt="" width="96" height="96">
+    <h1>MiniLab</h1>
+    <p class="tag">Calcul scientifique, simplement.</p>
+    <div class="loading"><i></i></div>
+    <p id="splashStep">Démarrage du moteur…</p>
+  </div>
 </div>
 <header>
   <div id="top">
     <img src="/icone.png" alt="" width="24" height="24"><strong>MiniLab</strong>
-    <nav id="menu"><button data-tab="accueil" class=on>Accueil</button><button data-tab="edition">Édition</button><button data-tab="execution">Exécution</button><button data-tab="graphiques">Graphiques</button><button data-tab="affichage">Affichage</button><button data-tab="aide">Aide</button></nav>
+    <nav id="menu"><button data-tab="accueil" class=on>Accueil</button><button data-tab="edition">Édition</button><button data-tab="execution">Exécution</button><button data-tab="donnees">Données</button><button data-tab="exercices">Exercices</button><button data-tab="debogage">Déboguer</button><button data-tab="graphiques">Graphiques</button><button data-tab="affichage">Affichage</button><button data-tab="aide">Aide</button></nav>
     <span id="status">Prêt</span>
     <button id="bGhost" class="ghost" title="Mode fantôme : MiniLab ne contacte aucun serveur" hidden>👻 Hors ligne</button>
     <button id="bBell" title="Notifications">🔔<b id="bellCount" hidden></b></button>
@@ -37,6 +40,20 @@
     <div class="group"><div><button id="bRun2" class="tool" title="Exécuter le fichier (F5)"><i>▶</i><span>Fichier</span></button><button id="bSel" class="tool" title="Exécuter la sélection (F9)"><i>▷</i><span>Sélection</span></button><button id="bRunSection" class="tool" title="Exécuter la section (Ctrl+Entrée)"><i>§</i><span>Section</span></button><button id="bNextSection" class="tool" title="Section et suivante"><i>⏭</i><span>Section et suivante</span></button></div><small>Lancer</small></div>
     <div class="group"><div><button id="bStop2" class="tool" title="Arrêter (Ctrl+C)" disabled><i>■</i><span>Arrêter</span></button></div><small>Contrôle</small></div>
   </div>
+  <div class="ribbon" data-panel="donnees" hidden>
+    <div class="group"><div><button id="dImport" class="tool" title="Importer un fichier CSV ou texte"><i>📥</i><span>Importer</span></button><button id="dExport" class="tool" title="Enregistrer une variable en CSV"><i>📤</i><span>Exporter</span></button></div><small>Fichiers</small></div>
+    <div class="group"><div><label class="pick">Variable <select id="dVar"></select></label><button id="dView" class="tool" title="Voir et modifier le contenu"><i>🔎</i><span>Voir / modifier</span></button><button id="dStats" class="tool" title="Minimum, maximum, moyenne…"><i>∑</i><span>Résumé</span></button></div><small>Variable</small></div>
+    <div class="group"><div><button id="dNew" class="tool" title="Saisir une nouvelle matrice dans une grille"><i>▦</i><span>Nouvelle matrice</span></button></div><small>Créer</small></div>
+  </div>
+  <div class="ribbon" data-panel="exercices" hidden>
+    <div class="group"><div><button id="xList" class="tool" title="Choisir un exercice"><i>🎓</i><span>Exercices</span></button><button id="xCheck" class="tool" title="Corriger l'exercice de l'onglet courant"><i>✔</i><span>Vérifier</span></button><button id="xHint" class="tool" title="Un indice"><i>💡</i><span>Indice</span></button></div><small>Leçons guidées</small></div>
+    <div class="group"><div><span id="xProgress" class="badge">—</span></div><small>Progression</small></div>
+  </div>
+  <div class="ribbon" data-panel="debogage" hidden>
+    <div class="group"><div><button id="dbgToggle" class="tool" title="Point d'arrêt sur la ligne courante (Ctrl+B) — ou clic sur le numéro de ligne"><i>●</i><span>Point d'arrêt</span></button><button id="dbgClear" class="tool" title="Retirer tous les points d'arrêt"><i>○</i><span>Tout retirer</span></button></div><small>Points d'arrêt</small></div>
+    <div class="group"><div><button id="dbgRun" class="tool" title="Exécuter jusqu'au premier point d'arrêt (Ctrl+F5)"><i>🐞</i><span>Déboguer</span></button><button id="dbgFirst" class="tool" title="Commencer en pause à la première ligne"><i>⏭</i><span>Pas à pas</span></button></div><small>Lancer</small></div>
+    <div class="group"><div><button id="dbgContinue" class="tool" title="Continuer (F8)" disabled><i>▶</i><span>Continuer</span></button><button id="dbgOver" class="tool" title="Ligne suivante (F10)" disabled><i>↷</i><span>Suivante</span></button><button id="dbgInto" class="tool" title="Entrer dans la fonction (F11)" disabled><i>↴</i><span>Entrer</span></button><button id="dbgOut" class="tool" title="Sortir de la fonction (Maj+F11)" disabled><i>↰</i><span>Sortir</span></button><button id="dbgStop" class="tool" title="Arrêter le débogage" disabled><i>■</i><span>Arrêter</span></button></div><small>Pendant la pause</small></div>
+  </div>
   <div class="ribbon" data-panel="graphiques" hidden>
     <div class="group"><div><label class="pick">Variable <select id="gVar"></select></label></div><small>Données</small></div>
     <div class="group"><div><button id="gPlot" class="tool" title="Courbe"><i>📈</i><span>Courbe</span></button><button id="gBar" class="tool" title="Barres"><i>📊</i><span>Barres</span></button><button id="gHist" class="tool" title="Histogramme"><i>▥</i><span>Histogramme</span></button><button id="gScatter" class="tool" title="Nuage"><i>⁘</i><span>Nuage</span></button></div><small>Tracer</small></div>
@@ -49,7 +66,7 @@
   </div>
   <div class="ribbon" data-panel="aide" hidden>
     <div class="group"><div><button id="bDocs" class="tool" title="Documentation"><i>📘</i><span>Documentation</span></button><button id="bTour" class="tool" title="Prise en main"><i>🧭</i><span>Prise en main</span></button><button id="bWelcome" class="tool" title="Page de bienvenue"><i>🏠</i><span>Bienvenue</span></button><button id="bFunctions" class="tool" title="Aide des fonctions"><i>ƒ</i><span>Fonctions</span></button><button id="bHelp" class="tool" title="Raccourcis (F1)"><i>⌨</i><span>Raccourcis</span></button><button id="bNews" class="tool" title="Quoi de neuf"><i>✨</i><span>Quoi de neuf</span></button></div><small>Apprendre</small></div>
-    <div class="group"><div><button id="bReport" class="tool" title="Rapport d'erreur"><i>🛈</i><span>Rapport d'erreur</span></button><button id="bCheck" class="tool" title="Mises à jour"><i>⬇</i><span>Mises à jour</span></button></div><small>Assistance</small></div>
+    <div class="group"><div><button id="bReport" class="tool" title="Rapport d'erreur"><i>🛈</i><span>Rapport d'erreur</span></button><button id="bCheck" class="tool" title="Mises à jour"><i>⬇</i><span>Mises à jour</span></button><button id="bIntegrity" class="tool" title="Vérifier l'intégrité de l'installation"><i>🛡</i><span>Vérifier l'installation</span></button></div><small>Assistance</small></div>
   </div>
 </header>
 <div id="banner" hidden></div>
@@ -105,5 +122,6 @@
 <script src="/app.js"></script>
 <script src="/docs.js"></script>
 <script src="/plus.js"></script>
+<script src="/onglets.js"></script>
 </body>
 </html>

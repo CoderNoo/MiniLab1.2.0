@@ -21,8 +21,9 @@ from .sorties import SORTIES
 from . import garde, icone_windows
 from . import donnees, maj, seance
 from .conseils import advice, check
-from .analyse import MError, KEYWORDS
+from .analyse import MError, KEYWORDS, parse
 from .interpreteur import Interpreter
+from . import exercices, debogueur
 from .fonctions import HELP
 from .valeurs import display, summary, size_of, class_of
 
@@ -43,6 +44,8 @@ class Session:
     def __init__(self, folder):
         self.events, self.cond = [], threading.Condition()
         self.files_to_open = []
+        self.secondary = False                  # fenêtre supplémentaire (ouverture dans une nouvelle fenêtre)
+        self.activity = {"last": time.monotonic()}
         self.answers = queue.Queue()
         self.busy = False
         self.lock = threading.Lock()
@@ -152,6 +155,24 @@ class Session:
         self.variables = rows
         return rows
 
+    def lib_functions(self, libs):
+        """Fonctions définies dans les autres onglets de l'éditeur (fichiers qui ne contiennent que des fonctions)."""
+        found = {}
+        for lib in (libs if isinstance(libs, list) else [])[:30]:
+            try:
+                code = str(lib.get("content", ""))
+                if len(code) > 200_000 or "function" not in code:
+                    continue
+                body, functions = parse(code)
+                if functions and not body:
+                    found.update(functions)
+            except Exception:
+                continue
+        return found
+
+    def load_libs(self, libs):
+        self.it.loaded_functions.update(self.lib_functions(libs))
+
     def run(self, code, filename=None, record=False):
         with self.lock:
             if self.busy:
@@ -171,6 +192,7 @@ class Session:
         return True
 
     def _work(self, code, filename):
+        debugging = self.it.debug is not None
         try:
             self.it.run(code, filename)
         except MError as e:
@@ -182,6 +204,9 @@ class Session:
             seance.note(traceback.format_exc())
             self.emit("error", message=f"Erreur interne : {e}", file=None, line=None)
         finally:
+            if debugging:
+                self.it.debug = None
+                self.emit("debug_end")
             try:
                 for n, png in self.it.figures.render():
                     self.emit("figure", number=n, png=png)
@@ -205,10 +230,24 @@ class Session:
         if name == "ping":
             return {"minilab": True}
         if name == "openfiles":                 # second clic sur l'icône avec un fichier
-            for f in d["files"]:
-                self.files_to_open.append(str(f))
+            files = [str(f) for f in d["files"]]
+            alive = time.monotonic() - self.activity["last"] < 30      # une fenêtre est bien ouverte
+            mode = self.settings["ouverture"]
+            if mode == "nouvelle":
+                spawn_window(files)
+                return {"ok": True, "alive": True}      # la nouvelle fenêtre s'ouvre toute seule
+            if mode == "demander" and alive:
+                self.emit("askopen", files=files)
+            else:
+                self.files_to_open.extend(files)
+                self.emit("wake")                 # réveille la fenêtre pour qu'elle ouvre le fichier tout de suite
+            return {"ok": True, "alive": alive}
+        if name == "newwindow":                 # choisi dans la question « Ouvrir dans… »
+            spawn_window([str(f) for f in d.get("files", [])])
             return {"ok": True}
         if name == "session":
+            if self.secondary:                  # une fenêtre supplémentaire ne remplace pas la séance principale
+                return {"ok": True}
             if not self.settings["historique"] and isinstance(d["session"], dict):
                 d["session"]["console"] = []
             donnees.save("seance.json", d["session"])
@@ -267,12 +306,45 @@ class Session:
                     "data": donnees.folder(), "drafts": donnees.load("brouillons.json", []),
                     "tabs": donnees.load("onglets.json", {}), "windows": os.name == "nt",
                     "files": list(self.files_to_open), "places": places(),
-                    "session": donnees.load("seance.json", None), "news": seance.news(maj.current()),
+                    "secondary": self.secondary,
+                    "session": None if self.secondary else donnees.load("seance.json", None), "news": seance.news(maj.current()),
                     "changes": seance.changes(), "categories": CATEGORIES,
                     "operators": LANGUAGE_HELP, "results": SORTIES, "notes": CATEGORY_NOTES}
         if name == "events":
             return self.since(int(d.get("since", 0)))
+        if name == "debug_run":
+            self.load_libs(d.get("libs"))
+            self.it.debug = debogueur.Debugger(self.emit, d.get("breaks", []), bool(d.get("first")), self.it.long)
+            started = self.run(d["code"], d.get("file"), False)
+            if not started:
+                self.it.debug = None
+            return {"ok": started}
+        if name == "debug_cmd":
+            if self.it.debug is not None:
+                self.it.debug.send(str(d.get("cmd", "continue")))
+            return {"ok": True}
+        if name == "debug_breaks":
+            if self.it.debug is not None:
+                self.it.debug.breaks = set(int(b) for b in d.get("breaks", []))
+            return {"ok": True}
+        if name == "exlist":
+            done = donnees.load("exercices.json", {}).get("done", [])
+            return {"exercises": exercices.listing(done if isinstance(done, list) else [])}
+        if name == "excheck":
+            result = exercices.check(str(d["id"]), str(d["code"])[:50_000])
+            if result["ok"]:
+                done = donnees.load("exercices.json", {}).get("done", [])
+                if d["id"] not in done:
+                    donnees.save("exercices.json", {"done": done + [d["id"]]})
+            return result
+        if name == "exheader":
+            return {"header": exercices.header(exercices.BY_ID[str(d["id"])], d.get("lang", "fr"))}
+        if name == "dataprev":
+            return data_preview(self.it, str(d["path"]))
+        if name == "vartable":
+            return var_table(self.it, str(d["name"]))
         if name == "run":
+            self.load_libs(d.get("libs"))
             return {"ok": self.run(d["code"], d.get("file"), d.get("record", False))}
         if name == "input":
             self.answers.put(str(d.get("text", "")))
@@ -286,6 +358,8 @@ class Session:
             if not os.path.isdir(folder):
                 raise ValueError(f"Dossier introuvable : {folder}")
             dirs, files = [], []
+            ext = d.get("ext")
+            exts = tuple(x.strip().lower() for x in str(ext).split(",") if x.strip().startswith(".")) if ext else (".m",)
             try:
                 with os.scandir(folder) as entries:
                     for e in entries:
@@ -294,7 +368,7 @@ class Session:
                         try:
                             if e.is_dir():
                                 dirs.append(e.name)
-                            elif e.name.lower().endswith(".m"):
+                            elif e.name.lower().endswith(exts):
                                 files.append(e.name)
                         except OSError:
                             pass
@@ -343,12 +417,15 @@ class Session:
             os.replace(path + ".tmp", path)
             return {"path": path}
         if name == "check":
-            return {"problems": check(it, str(d["code"]), d.get("path"))}
+            return {"problems": check(it, str(d["code"]), d.get("path"), self.lib_functions(d.get("libs")))}
         if name == "tabs":
             donnees.save("onglets.json", {"open": d["open"], "recent": d["recent"]})
             return {"ok": True}
         if name == "associate":
-            associate()
+            return {"ok": True, "default": associate()}
+        if name == "defaultapps":
+            if os.name == "nt":
+                os.startfile("ms-settings:defaultapps")
             return {"ok": True}
         if name == "drafts":
             donnees.save("brouillons.json", d["drafts"])
@@ -378,6 +455,9 @@ class Session:
             return {"ok": True}
         if name == "update_progress":
             return dict(maj.PROGRESS)
+        if name == "integrity":
+            from . import integrite
+            return integrite.verify(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         if name == "update_restore":
             maj.restore()
             return {"ok": True}
@@ -417,23 +497,107 @@ def places():
     return result
 
 
+def data_preview(it, path):
+    """Aperçu d'un fichier de données (CSV, TXT…) avant de l'importer."""
+    from .fonctions_ajout import read_rows, _is_number
+    from .valeurs import Char
+    full = os.path.abspath(os.path.join(it.cwd, os.path.expanduser(path)))
+    rows, delimiter = read_rows(it, Char.of(full))
+    width = max((len(r) for r in rows), default=0)
+    header = len(rows) > 1 and all(not _is_number(c, delimiter) for c in rows[0]) and any(_is_number(c, delimiter) for c in rows[1])
+    body = rows[1:] if header else rows
+    numeric_only = bool(body) and all(_is_number(c, delimiter) for r in body for c in r)
+    return {"path": full, "delimiter": delimiter, "rows": rows[:25], "nrows": len(rows), "ncols": width,
+            "header": header, "numeric": numeric_only}
+
+
+def var_table(it, name):
+    """Contenu d'une variable sous forme de grille (200 lignes et 40 colonnes au plus)."""
+    import numpy as np
+    from .valeurs import Char, Cell, numeric, fmt_scalar
+    v = it.base.vars.get(name)
+    if v is None:
+        raise ValueError(f"La variable « {name} » n'existe pas.")
+    if isinstance(v, Cell):
+        grid = [[summary(c, it.long)[:30] for c in r] for r in v.a[:200, :40]]
+        return {"rows": grid, "size": list(v.a.shape), "editable": False, "class": "cell"}
+    if isinstance(v, Char):
+        return {"rows": [[x] for x in v.lines()[:200]], "size": list(v.a.shape), "editable": False, "class": "char"}
+    a = numeric(v)
+    editable = a.ndim == 2 and a.dtype.kind == "f" and a.shape[0] <= 200 and a.shape[1] <= 40
+    grid = [[(f"{x:.15g}" if editable else fmt_scalar(x, True)) for x in r] for r in a[:200, :40]]
+    return {"rows": grid, "size": list(a.shape), "editable": editable, "class": class_of(v)}
+
+
+def spawn_window(files):
+    """Ouvre une nouvelle fenêtre MiniLab indépendante (autre processus) avec ces fichiers."""
+    command = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(sys.argv[0])]
+    env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
+    subprocess.Popen(command + ["--nouvelle-fenetre"] + list(files), env=env,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def file_icon():
+    """Icône des fichiers .m (différente de celle de l'application)."""
+    path = os.path.join(UI, "fichier_m.ico")
+    return path if os.path.isfile(path) else os.path.join(UI, "icone.ico")
+
+
 def associate():
-    """Propose MiniLab pour ouvrir les fichiers .m (utilisateur Windows courant seulement)."""
+    """Déclare MiniLab pour les fichiers .m (utilisateur Windows courant seulement, sans droits d'administrateur).
+    Renvoie True si MiniLab est maintenant le programme par défaut ; sinon Windows demande une confirmation."""
     if os.name != "nt":
         raise ValueError("Disponible uniquement sous Windows.")
     import winreg
+    import ctypes
     if getattr(sys, "frozen", False):
         command = f'"{sys.executable}" "%1"'
+        exe = os.path.basename(sys.executable)
     else:
         command = f'"{sys.executable}" "{os.path.abspath(sys.argv[0])}" "%1"'
-    icon = os.path.join(UI, "icone.ico")
+        exe = "MiniLab.exe"
     root = r"Software\Classes"
-    for key, value in ((r"MiniLab.m", "Fichier MiniLab"), (r"MiniLab.m\DefaultIcon", icon),
-                       (r"MiniLab.m\shell\open\command", command)):
+
+    def put(key, value, name=None):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, root + "\\" + key) as k:
-            winreg.SetValueEx(k, None, 0, winreg.REG_SZ, value)
-    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, root + r"\.m\OpenWithProgids") as k:
-        winreg.SetValueEx(k, "MiniLab.m", 0, winreg.REG_SZ, "")
+            winreg.SetValueEx(k, name, 0, winreg.REG_SZ, value)
+
+    put("MiniLab.m", "Fichier MiniLab (.m)")
+    put("MiniLab.m\\DefaultIcon", file_icon() + ",0")
+    put("MiniLab.m\\shell\\open", "Ouvrir avec MiniLab")
+    put("MiniLab.m\\shell\\open\\command", command)
+    put(".m\\OpenWithProgids", "", "MiniLab.m")
+    put("Applications\\" + exe + "\\shell\\open\\command", command)      # apparaît dans « Ouvrir avec »
+    put("Applications\\" + exe + "\\SupportedTypes", "", ".m")
+    put("Applications\\" + exe, "MiniLab", "FriendlyAppName")
+    try:                                                          # .m libre : MiniLab devient le programme par défaut
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root + r"\.m") as k:
+            owner = winreg.QueryValueEx(k, None)[0]
+    except OSError:
+        owner = ""
+    if owner in ("", "MiniLab.m"):
+        put(".m", "MiniLab.m")
+        put(".m", "text/plain", "Content Type")
+    ctypes.windll.shell32.SHChangeNotify(0x08000000, 0, None, None)      # l'Explorateur rafraîchit les icônes
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.m\UserChoice") as k:
+            return winreg.QueryValueEx(k, "ProgId")[0] == "MiniLab.m"
+    except OSError:
+        return owner in ("", "MiniLab.m")                    # pas de choix explicite de l'utilisateur
+
+
+def refresh_association():
+    """Au démarrage : si l'association existe déjà pour cet utilisateur, la remet à jour (nouvelle icône, nouveau chemin)."""
+    if os.name != "nt":
+        return
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\MiniLab.m\DefaultIcon") as k:
+            current = winreg.QueryValueEx(k, None)[0]
+        if current != file_icon() + ",0":
+            associate()
+    except Exception:
+        pass
 
 
 def work_folder(settings):
@@ -457,18 +621,21 @@ class Server(ThreadingHTTPServer):
 
 
 class AlreadyRunning:
+    def __init__(self, alive=False):
+        self.alive = alive                      # une fenêtre répond déjà : inutile d'en ouvrir une autre
+
     def serve_forever(self):
         pass
 
 
 def running_instance(files):
-    """Adresse du MiniLab déjà lancé, ou None."""
+    """(adresse du MiniLab déjà lancé, fenêtre ouverte ?) ou (None, False)."""
     info = donnees.load("instance.json", None)
     try:
         url, token = info["url"], info["url"].split("#")[1]
         base = url.split("#")[0]
         if not base.startswith("http://127.0.0.1:"):
-            return None
+            return None, False
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
         def call(name, data):
@@ -477,12 +644,13 @@ def running_instance(files):
                 return json.loads(r.read())
 
         if call("ping", {}).get("minilab") is not True:
-            return None
+            return None, False
+        alive = False
         if files:
-            call("openfiles", {"files": files})
-        return url
+            alive = bool(call("openfiles", {"files": files}).get("alive"))
+        return url, alive
     except Exception:
-        return None
+        return None, False
 
 
 def make_server(files=(), port=0):
@@ -490,23 +658,28 @@ def make_server(files=(), port=0):
     threading.stack_size(64 * 1024 * 1024)
     files = [os.path.abspath(f) for f in files if f.lower().endswith(".m")]
     again = os.environ.pop("MINILAB_RESTART", "")
-    if not again:
-        url = running_instance(files)
+    secondary = "--nouvelle-fenetre" in sys.argv
+    if not again and not secondary:
+        url, alive = running_instance(files)
         if url:
-            return AlreadyRunning(), url
+            return AlreadyRunning(alive), url
     session = Session(work_folder(donnees.settings()))
+    session.secondary = secondary
+    refresh_association()
     session.files_to_open = files
+    session.activity = activity_box = {"last": time.monotonic()}
     if files:
         session.it.cwd = os.path.dirname(files[0])
     # arrêt automatique quand la fenêtre est fermée (il n'y a pas de console)
-    activity = {"last": time.monotonic(), "seen": False, "bye": False}
+    activity = activity_box
+    activity.update(seen=False, bye=False)
     token = secrets.token_urlsafe(24)
     if again:                                    # redémarrage : même adresse, la fenêtre reste ouverte
         port, token = int(again.split(":")[0]), again.split(":")[1]
     static = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
               "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"), "/accueil.png": ("accueil.png", "image/png"),
               "/anglais.js": ("anglais.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"),
-              "/docs.js": ("docs.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
+              "/docs.js": ("docs.js", "text/javascript"), "/onglets.js": ("onglets.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
               "/favicon.ico": ("icone.ico", "image/x-icon")}
 
     class Handler(BaseHTTPRequestHandler):
@@ -584,7 +757,8 @@ def make_server(files=(), port=0):
                 time.sleep(0.2)
     url = f"http://127.0.0.1:{server.server_port}/#{token}"
 
-    donnees.save("instance.json", {"url": url})
+    if not secondary:                            # la fenêtre principale reste celle que les doubles-clics trouvent
+        donnees.save("instance.json", {"url": url})
 
     def relaunch():
         time.sleep(0.4)                          # laisser partir la réponse
@@ -610,7 +784,8 @@ def make_server(files=(), port=0):
             silent = silent + 1 if now - activity["last"] > limit and not session.busy else 0
             if silent >= 3:
                 session.it.stop = True
-                donnees.remove("instance.json")
+                if not secondary:
+                    donnees.remove("instance.json")
                 server.shutdown()
                 return
 

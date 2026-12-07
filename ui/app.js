@@ -99,7 +99,7 @@ async function closeDoc(i) {
   if (!docs.length) return newDoc();
   show(Math.min(i < cur ? cur - 1 : cur, docs.length - 1));
 }
-let renderFrame = 0, lastGutter = "";
+let renderFrame = 0, lastGutter = "", debugLine = 0, debugDoc = null;
 function renderSoon() { renderFrame = renderFrame || requestAnimationFrame(() => { renderFrame = 0; render(); }); }
 function render() {
   const d = doc(), list = problemsOf(d);
@@ -107,11 +107,12 @@ function render() {
   for (const p of list) if (marks.get(p.line) !== "error") marks.set(p.line, p.severity);
   $("hl").innerHTML = highlight(src.value) + "\n\n";
   const n = src.value.split("\n").length;
+  const breaks = (d && d.breaks) || new Set(), paused = d && debugDoc === d ? debugLine : 0;
   const gutter = Array.from({length: n}, (_, i) => {
-    const m = marks.get(i + 1);
-    if (!m) return i + 1;
+    const m = marks.get(i + 1), cls = [m === "error" ? "bad" : m ? "warn" : "", breaks.has(i + 1) ? "bp" : "", paused === i + 1 ? "cur" : ""].filter(Boolean).join(" ");
+    if (!cls) return i + 1;
     const tip = esc(list.filter(p => p.line === i + 1).map(p => p.message).join(" | ")).replace(/"/g, "&quot;");
-    return `<span class="${m === "error" ? "bad" : "warn"}" title="${tip}">${i + 1}</span>`;
+    return `<span class="${cls}" title="${tip}">${i + 1}</span>`;
   }).join("\n");
   if (gutter !== lastGutter) $("gutter").innerHTML = lastGutter = gutter;
   drawProblems(list);
@@ -148,11 +149,13 @@ function scheduleCheck(delay = 600) {          // vérification pendant la frapp
     const d = doc(), code = d.content;
     if (!settings.verification) return;
     try {
-      const r = await api("check", {code, path: d.path});
+      const r = await api("check", {code, path: d.path, libs: otherTabs()});
       if (d.content === code) { d.problems = r.problems; if (d === doc()) render(); }
     } catch (e) {}
   }, delay);
 }
+// fonctions écrites dans les autres onglets : elles restent utilisables (et non « inconnues ») depuis l'onglet courant
+const otherTabs = () => docs.filter(d => d !== doc() && /^\s*function\b/m.test(d.content)).slice(0, 30).map(d => ({name: d.name, content: d.content}));
 function sync() { $("hl").scrollTop = src.scrollTop; $("hl").scrollLeft = src.scrollLeft; $("gutter").scrollTop = src.scrollTop; }
 function insert(text) { if (!document.execCommand("insertText", false, text)) { src.setRangeText(text, src.selectionStart, src.selectionEnd, "end"); src.dispatchEvent(new Event("input")); } }
 function goLine(n, col) {
@@ -319,7 +322,7 @@ async function run(code, {file = null, record = false, echo = true} = {}) {
   if (echo) print(">> " + code.replace(/\n/g, "\n   ") + "\n", "echo");
   if (record) { history.push(code); drawHistory(); }
   histPos = history.length;
-  try { if (!(await api("run", {code, file, record})).ok) print("Une exécution est déjà en cours.\n", "err"); }
+  try { if (!(await api("run", {code, file, record, libs: otherTabs()})).ok) print("Une exécution est déjà en cours.\n", "err"); }
   catch (e) { setBusy(false); print(e.message + "\n", "err"); }
 }
 function unfinished(code) {                       // bloc non fermé : on continue sur la ligne suivante
@@ -412,9 +415,11 @@ function showError(ev, restored = false) {
 }
 function handle(ev) {
   if (ev.type === "takeover") { if (ev.client !== windowId) superseded(); }
+  else if (ev.type === "askopen") askOpen(ev.files);
   else if (ev.type === "out") print(ev.text);
   else if (ev.type === "clc") clearConsole();
   else if (ev.type === "doc") window.openDocs(ev.name);
+  else if (ev.type === "debug" || ev.type === "debug_end") window.onDebugEvent && window.onDebugEvent(ev);
   else if (ev.type === "edit") ev.path ? editPath(ev.path) : newDoc();
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
   else if (ev.type === "error") {
@@ -480,7 +485,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
 }
 const confirmBox = text => modal("Confirmation", el("p", {textContent: text}), [["Annuler", false], ["Oui", true]], "❓");
 
-async function pick(title, saveName) {
+async function pick(title, saveName, ext = null) {
   let at = folder;
   const where = el("input", {spellcheck: false, placeholder: "Collez le chemin d'un dossier ou d'un fichier"});
   const list = el("ul"), error = el("p", {className: "error"});
@@ -488,7 +493,7 @@ async function pick(title, saveName) {
   const fail = e => { error.textContent = e.message; };
   async function fill(path) {
     try {
-      const r = await api("list", {folder: path});
+      const r = await api("list", {folder: path, ext});
       at = where.value = r.folder; error.textContent = "";
       list.replaceChildren(el("li", {textContent: "📁 ..", onclick: () => fill(r.parent)}),
         ...r.dirs.map(d => el("li", {textContent: "📁 " + d, onclick: () => fill(join(at, d))})),
@@ -509,7 +514,7 @@ async function pick(title, saveName) {
     try {
       const probe = await api("resolve", {path: name, base: at});
       if (probe.kind === "dir") { input.value = ""; return fill(probe.path); }
-      const r = await api("resolve", {path: name.replace(/(\.m)?$/i, ".m"), base: at});
+      const r = await api("resolve", {path: ext ? name : name.replace(/(\.m)?$/i, ".m"), base: at});
       if (!saveName && r.kind !== "file") return fail(new Error("Fichier introuvable : " + r.path));
       if (!r.parent_ok) return fail(new Error("Le dossier n'existe pas : " + r.parent));
       $("dlg").finish(r.path);
@@ -544,6 +549,35 @@ async function openPath(path) {
     remember(r.path);
   } catch (e) { print(e.message + "\n", "err"); }
 }
+// Glisser-déposer : le navigateur ne donne pas le chemin du fichier, seulement son contenu ; il s'ouvre donc comme copie à enregistrer.
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+function dropHint(on) {
+  let h = $("dropHint");
+  if (on && !h) document.body.append(el("div", {id: "dropHint", className: "drop-hint"}, el("div", {}, el("b", {textContent: "📄 Déposez vos fichiers .m ici"}), el("small", {textContent: "Ils s'ouvrent dans des onglets de cette fenêtre"}))));
+  if (!on && h) h.remove();
+}
+document.addEventListener("dragenter", e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; dropHint(true); } }, true);
+document.addEventListener("dragover", e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }, true);
+document.addEventListener("dragleave", e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; dropHint(false); } }, true);
+document.addEventListener("drop", async e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  dragDepth = 0; dropHint(false);
+  const all = Array.from(e.dataTransfer.files), ok = all.filter(f => /\.m$/i.test(f.name)), other = all.length - ok.length;
+  for (const f of ok.slice(0, 20)) {
+    if (f.size > 5_000_000) { print(`« ${f.name} » est trop volumineux pour un fichier .m (5 Mo maximum).\n`, "err"); continue; }
+    const content = (await f.text()).replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
+    const same = docs.findIndex(d => d.name === f.name && !d.path && d.content === content);
+    if (same >= 0) { show(same); continue; }
+    if (docs.length === 1 && !doc().path && !doc().content) docs = [];
+    docs.push({path: null, name: f.name, content, saved: ""});
+    show(docs.length - 1);
+  }
+  if (ok.length) toast("📄", ok.length === 1 ? `« ${ok[0].name} » ouvert. Enregistrez-le pour l'écrire sur le disque.` : `${ok.length} fichiers ouverts. Enregistrez-les pour les écrire sur le disque.`);
+  if (other) print(other === 1 ? "Un fichier ignoré : seuls les fichiers .m sont acceptés.\n" : `${other} fichiers ignorés : seuls les fichiers .m sont acceptés.\n`, "err");
+  tabs(); saveDrafts();
+}, true);
 async function open() { const p = await pick("Ouvrir un fichier .m"); if (p) openPath(p); }
 async function save(as = false) {
   const d = doc();
@@ -787,14 +821,22 @@ async function offerUpdate(r) {
 }
 // suit le téléchargement et l'installation ; rend la version installée
 async function installWithProgress(version, action, online) {
-  const names = {recherche: "Recherche de la mise à jour", telechargement: "Téléchargement", verification: "Vérification du fichier", installation: "Installation"};
-  const order = online ? Object.keys(names) : ["verification", "installation"];
+  const names = {recherche: "Recherche et signature", telechargement: "Téléchargement", empreinte: "Empreinte SHA-256", contenu: "Contenu du fichier", installation: "Installation sécurisée"};
+  const hints = {recherche: "Adresse officielle et signature de l'auteur", telechargement: "Fichier reçu en entier", empreinte: "Le fichier est identique à celui publié",
+    contenu: "Seuls des fichiers du programme, code valide", installation: "À côté de l'ancienne version, avec retour automatique"};
+  const order = online ? Object.keys(names) : ["contenu", "installation"];
   const bar = el("i"), detail = el("p", {className: "detail-line", textContent: "Préparation…"});
-  const items = order.map(key => el("li", {textContent: names[key]}));
+  const notes = {}, items = order.map(key => {
+    const note = el("small", {textContent: hints[key]}); notes[key] = note;
+    return el("li", {}, el("b", {textContent: names[key]}), note);
+  });
   if ($("dlg").open) $("dlg").close();
   document.activeElement.blur();
-  $("overlay").replaceChildren(el("div", {}, el("span", {className: "sheet-icon", textContent: "⬇"}),
-    el("h3", {textContent: version ? "Mise à jour " + version : "Mise à jour"}), el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items)));
+  $("overlay").replaceChildren(el("div", {className: "upd"},
+    el("div", {className: "hero-banner upd-head"}, el("img", {src: "/icone.png", width: 52, height: 52, alt: ""}),
+      el("div", {}, el("h3", {textContent: "Mise à jour de MiniLab"}), el("p", {textContent: version ? "Version " + version : "Fichier de mise à jour"}))),
+    el("div", {className: "upd-body"}, el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items),
+      el("p", {className: "reassure", textContent: "🔒 Rien n'est installé tant que tous les contrôles ne sont pas réussis."}))));
   $("overlay").hidden = false;
   let reached = 0, finished = false;
   const show = (at, part, text) => {
@@ -808,13 +850,14 @@ async function installWithProgress(version, action, online) {
     while (!finished) {
       try {
         const p = await api("update_progress"), at = order.indexOf(p.step);
+        for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text;
         if (!finished && at >= 0) {
           const loading = p.step === "telechargement";
           show(at, loading && p.total ? p.done / p.total : 0,
             loading ? (p.total ? `${kb(p.done)} sur ${kb(p.total)} (${Math.floor(p.done / p.total * 100)} %)` : `${kb(p.done)} reçus`) : names[p.step] + "…");
         }
       } catch (e) {}
-      await new Promise(ok => setTimeout(ok, 200));
+      await new Promise(ok => setTimeout(ok, 150));
     }
   };
   const started = performance.now();
@@ -823,11 +866,11 @@ async function installWithProgress(version, action, online) {
     const request = action();
     poll();
     const result = await request;
+    try { const p = await api("update_progress"); for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text; } catch (e) {}
     finished = true;
-    // une petite mise à jour va très vite : on laisse le temps de voir le résultat
-    await new Promise(ok => setTimeout(ok, Math.max(0, 700 - (performance.now() - started))));
-    show(order.length, 0, "Installation terminée.");
-    await new Promise(ok => setTimeout(ok, 700));
+    await new Promise(ok => setTimeout(ok, Math.max(0, 900 - (performance.now() - started))));
+    show(order.length, 0, "Tous les contrôles sont réussis. Installation terminée.");
+    await new Promise(ok => setTimeout(ok, 1400));
     return result.version;
   } finally {
     finished = true;
@@ -857,6 +900,14 @@ async function restart() {
     await new Promise(ok => setTimeout(ok, 500));
   }
   overlay("⚠", "Relancez MiniLab", "Fermez cette fenêtre puis rouvrez MiniLab avec son icône. Votre séance est enregistrée.");
+}
+async function askOpen(paths) {
+  const names = paths.map(base).join(", ");
+  const where = await sheet("📄", "Ouvrir " + names + " ?", "Choisissez où ouvrir le fichier.",
+    el("p", {textContent: "Vous pourrez changer ce choix dans Paramètres > Séance."}),
+    [["Annuler", null], ["Nouvelle fenêtre", "new"], ["Cette fenêtre", "here"]]);
+  if (where === "here") for (const p of paths) await openPath(p);
+  else if (where === "new") api("newwindow", {files: paths}).catch(e => print(e.message + "\n", "err"));
 }
 function superseded() {
   if (quitting) return;
@@ -890,6 +941,24 @@ async function whatsNew(items) {
   api("seen").catch(() => {});
   return done;
 }
+async function integrityCheck() {
+  const r = await api("integrity");
+  let rows, icon, headline;
+  if (!r.available) {
+    icon = "ℹ"; headline = "Contrôle non disponible";
+    rows = [el("p", {textContent: "Cette copie ne contient pas de liste d'empreintes : " + r.reason + "."}), el("p", {textContent: "Elle apparaît avec les versions publiées à partir de la 1.2.9."})];
+  } else {
+    const bad = [...r.damaged, ...r.missing, ...r.extra], good = !r.damaged.length && !r.missing.length;
+    icon = good ? "✅" : "⚠"; headline = good ? "Installation intacte" : "Fichiers à réparer";
+    rows = [el("p", {textContent: `${r.ok} fichiers sur ${r.listed} ont l'empreinte SHA-256 attendue (version ${r.version}).`}),
+      ...(r.damaged.length ? [el("p", {className: "warn-line", textContent: "Modifiés ou abîmés : " + r.damaged.join(", ")})] : []),
+      ...(r.missing.length ? [el("p", {className: "warn-line", textContent: "Manquants : " + r.missing.join(", ")})] : []),
+      ...(r.extra.length ? [el("p", {textContent: "Fichiers en plus (sans danger en général) : " + r.extra.join(", ")})] : []),
+      ...(bad.length && !good ? [el("p", {textContent: "Réinstallez MiniLab depuis le lien officiel ; vos données sont conservées."})] : []),
+      el("small", {textContent: "Ce contrôle détecte un fichier abîmé ou modifié par erreur. La protection contre un fichier piégé reste la signature, vérifiée avant chaque installation."})];
+  }
+  await sheet(icon, headline, "Vérification des fichiers du programme", el("div", {}, ...rows), [["Fermer", true]]);
+}
 async function errorReport() {
   const r = await api("report", {window: windowErrors});
   const box = el("textarea", {value: r.text, readOnly: true, className: "report", rows: 12});
@@ -910,6 +979,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
     propositions: check("propositions"), verification: check("verification"),
     rouvrir: check("rouvrir"), variables: check("variables"), historique: check("historique"),
     dossier: el("input", {value: settings.dossier, placeholder: "Documents/MiniLab", spellcheck: false}),
@@ -950,7 +1020,13 @@ function openSettings(startTab = 0) {
     ["💾 Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
       row("Dossier de travail par défaut", f.dossier),
-      isWindows ? button("Proposer MiniLab pour ouvrir les fichiers .m", async () => { await api("associate"); info.textContent = "Fait. Clic droit sur un fichier .m > Ouvrir avec > MiniLab."; }) : ""]],
+      row("Fichier .m ouvert depuis l'Explorateur", f.ouverture, "Double-clic, « Ouvrir avec », glisser sur l'icône"),
+      isWindows ? button("Associer les fichiers .m à MiniLab (double-clic + icône)", async () => {
+        const r = await api("associate");
+        info.textContent = r.default ? "✔ Fait : un double-clic sur un fichier .m l'ouvre dans MiniLab."
+          : "Presque : Windows demande de confirmer. Clic droit sur un fichier .m > Ouvrir avec > MiniLab > Toujours.";
+      }) : "",
+      isWindows ? button("Ouvrir les applications par défaut de Windows", async () => { await api("defaultapps"); info.textContent = "Cherchez « .m » et choisissez MiniLab."; }) : ""]],
     ["⬇ Mises à jour", [el("p", {className: "badge", textContent: "Version installée : " + version}),
       row("Vérifier automatiquement", f.maj_auto, "Au démarrage et au retour d'Internet"), row("Source officielle", f.maj_url, "Non modifiable"),
       el("div", {className: "buttons"}, button("Vérifier maintenant", async () => { await apply(); if (settings.fantome) { info.textContent = "👻 Mode fantôme actif : aucune connexion."; return; } const r = await checkUpdate(false); if (r.available) offerUpdate(r); else info.textContent = "✔ MiniLab est à jour."; }),
@@ -1228,7 +1304,7 @@ const actions = {
   vReset: () => useLayout({left: 200, right: 330}, .6), vLayout: chooseLayout, vEditor: () => toggle("hideEditor"),
   vTheme: () => quickSetting({theme: settings.theme === "sombre" ? "clair" : "sombre"}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
-  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
+  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
   bCheck: () => openSettings(2)};
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 

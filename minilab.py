@@ -114,7 +114,7 @@ def main():
         alert(f"MiniLab n'a pas pu démarrer :\n{e}")
         sys.exit(1)
     print("MiniLab : " + url, flush=True)
-    if "--sans-fenetre" not in sys.argv:
+    if "--sans-fenetre" not in sys.argv and not getattr(server, "alive", False):   # alive : la fenêtre ouverte reçoit le fichier
         threading.Timer(0.2, open_window, (url,)).start()
     try:
         server.serve_forever()

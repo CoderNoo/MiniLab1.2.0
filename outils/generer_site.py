@@ -135,7 +135,7 @@ def page(c):
 <div class="card"><div class="os">🪟</div><h3>{c["win"]}</h3><p>{c["win_sub"]}</p><a class="btn primary" id="dl-win" href="https://github.com/{REPO}/releases">{c["soon"]}</a><small id="sha-win"></small></div>
 <div class="card"><div class="os">🐧</div><h3>{c["lin"]}</h3><p>{c["lin_sub"]}</p><a class="btn primary" id="dl-deb" href="https://github.com/{REPO}/releases">{c["soon"]}</a><a class="btn ghost" id="dl-tgz" href="https://github.com/{REPO}/releases" hidden>.tar.gz</a></div>
 </div>
-<p class="muted"><a href="https://github.com/{REPO}/releases">{c["all"]}</a></p>
+<p class="muted"><a href="https://github.com/{REPO}/releases">{c["all"]}</a> · <a href="{b}verifier.html{"?lang=en" if L == "en" else ""}">{c["check"]}</a></p>
 <aside class="note"><h3>{c["smart_h"]}</h3><p>{c["smart"]}</p></aside></section>
 <section id="{ids[1]}" class="wrap"><h2>{c["f_h"]}</h2><div class="grid">{feats}</div></section>
 <section id="{ids[2]}" class="wrap"><h2>{c["m_h"]}</h2><p>{c["m_p"]}</p>

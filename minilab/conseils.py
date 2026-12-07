@@ -10,6 +10,7 @@ ADVICE = [
     (r"Indice invalide", "Le premier élément est x(1), pas x(0). Vérifiez la variable de boucle et les calculs d'indice."),
     (r"dépasse les limites", "Comparez l'indice avec la taille : numel(x) ou size(x). "
                              "Une boucle for k = 1:numel(x) évite ce problème."),
+    (r"tableau de cellules", "Une cellule se lit avec des accolades : c{1} donne son contenu, alors que c(1) donne encore une cellule."),
     (r"Produit matriciel", "Pour multiplier terme à terme, écrivez a .* b. Sinon, vérifiez size(a) et size(b)."),
     (r"Dimensions incompatibles", "Les deux tableaux doivent avoir la même taille. Affichez size(a) et size(b) ; "
                                   "une transposée a' est parfois nécessaire."),
@@ -34,7 +35,7 @@ def advice(message):
     return next((tip for pattern, tip in ADVICE if re.search(pattern, message)), "")
 
 
-def check(it, code, path=None):
+def check(it, code, path=None, libs=None):
     """Retourne les problèmes visibles sans exécuter le code."""
     if len(code) > 200_000:
         return []
@@ -46,14 +47,17 @@ def check(it, code, path=None):
     except RecursionError:
         return [{"severity": "error", "line": 1, "message": "Expression trop imbriquée."}]
     try:
-        return unknown_names(it, body, functions, path)
+        return unknown_names(it, body, functions, path, libs, libs)
     except RecursionError:
         return []
 
 
-def unknown_names(it, body, functions, path):
+def unknown_names(it, body, functions, path, libs=None, libs_all=None):
     """Avertissements : noms qui ne sont ni des variables ni des fonctions connues."""
     defined, used, dynamic = set(functions) | {"varargin", "varargout"}, [], False
+    calls, shadows, extra = [], {}, []      # appels de fonctions de l'utilisateur ; noms de fonctions écrasés ; avis divers
+    mine = dict(libs_all or {})
+    mine.update(functions)
 
     def walk(node, line, local):
         if isinstance(node, list):
@@ -69,6 +73,9 @@ def unknown_names(it, body, functions, path):
         elif kind == "anon":
             walk(node[2], line, local | set(node[1]))
         elif kind in ("chain", "()", "{}"):
+            if kind == "chain" and isinstance(node[1], tuple) and node[1][:1] == ("id",) and node[2] \
+                    and isinstance(node[2][0], tuple) and node[2][0][0] == "()" and node[1][1] not in local:
+                calls.append((node[1][1], len(node[2][0][1]), None, line))
             for child in node[1:]:
                 walk(child, line, local)
         elif kind not in ("num", "str", "funchandle", "."):
@@ -87,12 +94,17 @@ def unknown_names(it, body, functions, path):
         for st in block:
             kind, line = st[0], st[1]
             if kind == "assign":
+                if not st[2][1] and st[2][0] in it.builtins and st[2][0] not in ("i", "j", "e", "pi", "eps", "ans", "Inf", "NaN", "inf", "nan"):
+                    shadows.setdefault(st[2][0], line)
                 target(st[2], line)
                 walk(st[3], line, set())
             elif kind == "multi":
                 for t in st[2]:
                     target(t, line)
                 walk(st[3], line, set())
+                rhs = st[3]
+                if isinstance(rhs, tuple) and rhs[0] == "chain" and rhs[1][:1] == ("id",):
+                    calls.append((rhs[1][1], None, len(st[2]), line))
             elif kind == "expr":
                 walk(st[2], line, set())
             elif kind == "command":
@@ -125,13 +137,34 @@ def unknown_names(it, body, functions, path):
 
     statements(body)
     for f in functions.values():
-        defined.update(f["params"], f["outs"])
+        outer, defined = defined, set()
         statements(f["body"])
+        inner, defined = defined, outer
+        defined.update(f["params"], f["outs"], inner)
+        for out in f["outs"]:
+            if out not in inner and out not in f["params"] and out != "varargout":
+                extra.append({"severity": "warning", "line": f["line"],
+                              "message": f"La fonction « {f['name']} » ne donne jamais de valeur à sa sortie « {out} » : ajoutez une ligne « {out} = … »."})
     # le code peut créer des variables d'une façon invisible ici : on ne dit rien
     if dynamic or any(name in ("load", "run", "cd", "eval") for name, _ in used):
         return []
 
-    known = set(it.builtins) | defined | set(it.base.vars)
+    for name, nargs, nouts, line in calls:
+        f = mine.get(name)
+        if not f or (name in defined - set(mine)):            # c'est une variable, pas la fonction
+            continue
+        if nargs is not None and nargs > len(f["params"]) and "varargin" not in f["params"]:
+            extra.append({"severity": "warning", "line": line,
+                          "message": f"« {name} » accepte {len(f['params'])} argument(s) au plus, mais {nargs} sont fournis."})
+        if nouts is not None and nouts > max(len(f["outs"]), 1) and "varargout" not in f["outs"]:
+            extra.append({"severity": "warning", "line": line,
+                          "message": f"« {name} » ne retourne que {len(f['outs'])} valeur(s), mais {nouts} sont demandées."})
+    for name, line in shadows.items():
+        extra.append({"severity": "warning", "line": line,
+                      "message": f"« {name} » est aussi une fonction de MiniLab : après cette ligne, {name}(…) ne sera plus la fonction. "
+                                 f"Choisissez un autre nom de variable, ou tapez « clear {name} » pour la retrouver."})
+
+    known = set(it.builtins) | defined | set(it.base.vars) | set(it.loaded_functions) | set(libs or ())
     for folder in {it.cwd, os.path.dirname(path) if path else it.cwd}:
         try:
             names = os.listdir(folder)
@@ -149,4 +182,4 @@ def unknown_names(it, body, functions, path):
                          "message": f"« {name} » n'est ni une variable ni une fonction connue."
                                     + (f" Vouliez-vous dire : {', '.join(close)} ?" if close else ""),
                          "fix": (name, close) if close else None})
-    return problems
+    return sorted(problems + extra, key=lambda p: p["line"])[:40]

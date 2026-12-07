@@ -29,7 +29,14 @@ if os.path.exists(archive_path):
     data = open(archive_path, "rb").read()
     verifier(hashlib.sha256(data).hexdigest() == info["sha256"].lower(), "empreinte SHA-256 conforme au manifest.json")
     z = zipfile.ZipFile(archive_path)
-    ecarts = [n for n in z.namelist() if open(os.path.join(RACINE, n), "rb").read() != z.read(n)]
+    ecarts = [n for n in z.namelist() if n != "version.json" and open(os.path.join(RACINE, n), "rb").read() != z.read(n)]
+    fiche = json.loads(z.read("version.json"))
+    if "fichiers" in fiche:          # versions 1.2.9 et suivantes : la liste d'empreintes doit correspondre au contenu
+        ecarts += [n for n in z.namelist() if n != "version.json" and fiche["fichiers"].get(n) != hashlib.sha256(z.read(n)).hexdigest()]
+        source = json.load(open(os.path.join(RACINE, "version.json"), encoding="utf-8"))
+        ecarts += [k for k in ("version", "changes", "notes") if fiche.get(k) != source.get(k)]
+    else:
+        ecarts += [n for n in ["version.json"] if open(os.path.join(RACINE, n), "rb").read() != z.read(n)]
     verifier(not ecarts, "contenu de l'archive identique aux sources" + (f" (différences : {ecarts})" if ecarts else ""))
     motif = re.compile(rb"[\w.+-]+@[\w-]+\.[a-z]{2,}|ghp_\w+|github_pat_|/home/claude|claude\.ai/code|session_0")
     fuites = [n for n in z.namelist() if motif.search(z.read(n))]

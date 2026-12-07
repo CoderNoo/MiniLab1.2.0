@@ -23,12 +23,15 @@ ALLOWED = re.compile(r"^(version\.json|minilab/\w+\.py|ui/\w+\.(html|js|css|png|
 
 
 # avancement de l'installation en cours, lu par la fenêtre
-PROGRESS = {"step": "", "done": 0, "total": 0}
+PROGRESS = {"step": "", "done": 0, "total": 0, "notes": {}}
 BUSY = threading.Lock()
 
 
-def report_step(step, done=0, total=0):
+def report_step(step, done=0, total=0, note=None, of=None):
+    """Étape en cours ; « note » est le résultat d'un contrôle réussi, affiché à l'utilisateur (« of » : l'étape contrôlée)."""
     PROGRESS.update(step=step, done=done, total=total)
+    if note:
+        PROGRESS["notes"][of or step] = note
 
 
 def exclusive(action, *args):
@@ -36,6 +39,7 @@ def exclusive(action, *args):
     if not BUSY.acquire(blocking=False):
         raise ValueError("Une mise à jour est déjà en cours.")
     try:
+        PROGRESS["notes"] = {}
         report_step("recherche")
         return action(*args)
     finally:
@@ -137,6 +141,7 @@ def fetch_manifest(url):
         url = backup
         info = json.loads(download(url).decode("utf-8-sig"))
     signature.check_manifest(info)
+    info["_signee"] = signature.enabled()
     return url, info
 
 
@@ -154,16 +159,20 @@ def install_online(url):
     address = urljoin(url, info["url"])
     if not official_file(url, address):
         raise ValueError("Cette mise à jour ne vient pas du dépôt officiel : elle est refusée.")
+    report_step("recherche", note="Adresse officielle vérifiée" + (" · signature de l'auteur valide" if info.get("_signee") else ""))
     data = download(address, "telechargement")
-    report_step("verification", len(data), len(data))
-    if hashlib.sha256(data).hexdigest() != info["sha256"].lower():
+    report_step("telechargement", len(data), len(data), note=f"{len(data) // 1024} Ko reçus en entier")
+    report_step("empreinte")
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != info["sha256"].lower():
         raise ValueError("Archive endommagée ou modifiée (empreinte incorrecte). Rien n'a été installé.")
+    report_step("empreinte", note="SHA-256 identique à celui annoncé : " + digest[:16] + "…")
     return install(data, str(info["version"]))
 
 
 def install(data, expected=None):
     """Vérifie puis installe une archive de mise à jour.  Active au prochain démarrage."""
-    report_step("verification")
+    report_step("contenu")
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
         names = [n for n in archive.namelist() if not n.endswith("/")]
@@ -181,6 +190,12 @@ def install(data, expected=None):
     for name in names:
         if name.endswith(".py"):
             compile(archive.read(name).decode("utf-8-sig"), name, "exec")
+    listed = json.loads(archive.read("version.json").decode("utf-8-sig")).get("fichiers")
+    if isinstance(listed, dict):                       # 1.2.9 et suivantes : chaque fichier doit avoir l'empreinte annoncée
+        wrong = [n for n in names if n != "version.json" and listed.get(n) != hashlib.sha256(archive.read(n)).hexdigest()]
+        if wrong or set(listed) != set(names) - {"version.json"}:
+            raise ValueError("Archive refusée : le contenu ne correspond pas à sa liste d'empreintes. Rien n'a été installé.")
+    report_step("contenu", note=f"{len(names)} fichiers conformes, code Python valide" + (", empreintes de chaque fichier exactes" if isinstance(listed, dict) else ""))
     report_step("installation")
     root = os.path.join(donnees.folder(), "maj")
     target = os.path.join(root, version)
@@ -191,6 +206,7 @@ def install(data, expected=None):
     os.replace(temp, target)
     from . import garde
     garde.forget(version)
+    report_step("installation", note="Installée à côté de l'ancienne version ; retour automatique si elle ne démarre pas")
     report_step("termine")
     return version
 

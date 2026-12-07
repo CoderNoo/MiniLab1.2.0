@@ -2,4 +2,5 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 <url><loc>{{URL}}/</loc><xhtml:link rel="alternate" hreflang="fr" href="{{URL}}/"/><xhtml:link rel="alternate" hreflang="en" href="{{URL}}/en/"/></url>
 <url><loc>{{URL}}/en/</loc><xhtml:link rel="alternate" hreflang="fr" href="{{URL}}/"/><xhtml:link rel="alternate" hreflang="en" href="{{URL}}/en/"/></url>
+<url><loc>{{URL}}/verifier.html</loc></url>
 </urlset>
