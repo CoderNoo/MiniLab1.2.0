@@ -5,6 +5,10 @@ on:
   push:
     tags: ["linux-*"]
   workflow_dispatch:
+    inputs:
+      etiquette:
+        description: "Nom de la release où déposer les fichiers (ex. linux-1.2.8-2)"
+        required: false
 
 permissions:
   contents: write
@@ -74,11 +78,16 @@ jobs:
       - name: Empreintes SHA-256
         run: |
           cd dist && sha256sum *.deb *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Publier (seulement sur une étiquette linux-*)
-        if: startsWith(github.ref, 'refs/tags/linux-')
+      - name: Publier (étiquette linux-* ou lancement manuel avec une étiquette)
+        if: startsWith(github.ref, 'refs/tags/linux-') || inputs.etiquette != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          ETIQUETTE: ${{ inputs.etiquette || github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt \
-            --title "MiniLab pour Linux ($GITHUB_REF_NAME)" \
-            --notes "Paquet .deb (Debian, Ubuntu, Mint…) et archive .tar.gz. Le fichier SHA256SUMS.txt permet de vérifier votre téléchargement : sha256sum -c SHA256SUMS.txt"
+          NOTES="Paquet .deb (Debian, Ubuntu, Mint…) et archive .tar.gz. Le fichier SHA256SUMS.txt permet de vérifier votre téléchargement : sha256sum -c SHA256SUMS.txt"
+          if gh release view "$ETIQUETTE" >/dev/null 2>&1; then
+            gh release upload "$ETIQUETTE" dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt --clobber
+            gh release edit "$ETIQUETTE" --title "MiniLab pour Linux ($ETIQUETTE)" --notes "$NOTES"
+          else
+            gh release create "$ETIQUETTE" dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt --title "MiniLab pour Linux ($ETIQUETTE)" --notes "$NOTES" --target main
+          fi
