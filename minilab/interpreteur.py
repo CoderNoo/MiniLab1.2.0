@@ -71,6 +71,8 @@ class Interpreter:
         self.scopes = [self.base]
         self.global_vars = {}
         self.local_functions = {}      # fonctions du fichier en cours
+        self.debug = None              # débogueur actif (minilab.debogueur.Debugger)
+        self.file_depth = 0            # >0 : on exécute le code d'un autre fichier que celui qui est déboggué
         self.loaded_functions = {}     # fonctions de fichiers déjà exécutés ou ouverts dans l'éditeur : appelables partout
         self.cwd = os.getcwd()
         self.long = "short"           # format d'affichage (format long, short e, bank…)
@@ -130,6 +132,8 @@ class Interpreter:
         if self.stop:
             raise KeyboardInterrupt
         kind, line = st[0], st[1]
+        if self.debug is not None:
+            self.debug.before(self, line)
         try:
             getattr(self, "st_" + kind)(*st[2:])
         except MError as e:
@@ -816,6 +820,7 @@ class Interpreter:
             e.file = e.file or name + ".m"
             raise
         saved = self.local_functions
+        self.file_depth += 1
         try:
             if functions and not body:
                 self.local_functions = functions
@@ -834,6 +839,7 @@ class Interpreter:
             raise
         finally:
             self.local_functions = saved
+            self.file_depth -= 1
 
     def call_user(self, f, args, nargout):
         if len(args) > len(f["params"]) and "varargin" not in f["params"]:
@@ -854,6 +860,8 @@ class Interpreter:
             elif k < len(args):
                 scope.vars[p] = args[k]
         self.scopes.append(scope)
+        foreign = self.local_functions.get(f["name"]) is not f
+        self.file_depth += foreign
         try:
             try:
                 self.exec_block(f["body"])
@@ -887,6 +895,7 @@ class Interpreter:
             raise
         finally:
             self.scopes.pop()
+            self.file_depth -= foreign
 
     def call(self, func, args, nargout=1):
         """Appelle une valeur de type fonction."""

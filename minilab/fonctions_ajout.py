@@ -113,3 +113,113 @@ def _cast(it, a, n):
 def _fdisp(it, a, n):
     it.call_name("disp", [a[1]], 0)
     return None
+
+
+# ------------------------------------------------------------------ lecture de fichiers de données
+import csv
+import os
+
+from .valeurs import Struct
+from .fonctions_plus import path_of, write_numbers, read_numbers
+
+
+def read_rows(it, name, delimiter=None, limit=5_000_000):
+    path = path_of(it, name)
+    if not os.path.isfile(path):
+        raise MError(f"Fichier introuvable : {path}")
+    if os.path.getsize(path) > limit:
+        raise MError("Fichier trop gros (plus de 5 Mo).")
+    with open(path, encoding="utf-8-sig", errors="replace", newline="") as f:
+        text = f.read()
+    lines = [l for l in text.splitlines() if l.strip()]
+    if delimiter is None:
+        first = lines[0] if lines else ""
+        delimiter = max(",;\t|", key=lambda c: first.count(c)) if any(c in first for c in ",;\t|") else (" " if " " in first.strip() else ",")
+    rows = [[c.strip() for c in r] for r in csv.reader(lines, delimiter=delimiter)]
+    return rows, delimiter
+
+
+def to_value(cell, decimal_comma):
+    try:
+        return num(np.array(float(cell.replace(",", ".") if decimal_comma else cell)))
+    except ValueError:
+        return Char.of(cell)
+
+
+def rows_to_cell(rows, delimiter):
+    width = max((len(r) for r in rows), default=0)
+    out = Cell.empty(len(rows), width)
+    for i, r in enumerate(rows):
+        for j in range(width):
+            out.a[i, j] = to_value(r[j], delimiter == ";") if j < len(r) else num(np.array(np.nan))
+    return out
+
+
+@builtin("readcell", "C = readcell('donnees.csv')")
+def _readcell(it, a, n):
+    rows, delimiter = read_rows(it, a[0])
+    return rows_to_cell(rows, delimiter)
+
+
+@builtin("dlmread", "A = dlmread('donnees.txt', ';')")
+def _dlmread(it, a, n):
+    delimiter = text_of(a[1]).replace("\\t", "\t") if len(a) > 1 else None
+    rows, delimiter = read_rows(it, a[0], delimiter)
+    width = max((len(r) for r in rows), default=0)
+    def one(c):
+        try:
+            return float(c.replace(",", ".") if delimiter == ";" else c)
+        except ValueError:
+            return 0.0
+    return num(np.array([[one(r[j]) if j < len(r) else 0.0 for j in range(width)] for r in rows]).reshape(len(rows), width))
+
+
+@builtin("dlmwrite", "dlmwrite('donnees.txt', A, ';')")
+def _dlmwrite(it, a, n):
+    delimiter = text_of(a[2]).replace("\\t", "\t") if len(a) > 2 else ","
+    path = path_of(it, a[0])
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            for r in numeric(a[1]):
+                f.write(delimiter.join(f"{v.real:.15g}" for v in r) + "\n")
+    except OSError as e:
+        raise MError(f"Enregistrement impossible : {e.strerror}")
+
+
+@builtin("writecell", "writecell(C, 'donnees.csv')")
+def _writecell(it, a, n):
+    path = path_of(it, a[1])
+    try:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            for r in a[0].a:
+                w.writerow([x.text() if isinstance(x, Char) else f"{float(numeric(x).flat[0].real):.15g}" for x in r])
+    except OSError as e:
+        raise MError(f"Enregistrement impossible : {e.strerror}")
+
+
+@builtin("importdata", "A = importdata('donnees.csv')")
+def _importdata(it, a, n):
+    """Nombres seuls : une matrice. Avec une ligne d'en-têtes : une structure (data, textdata, colheaders)."""
+    rows, delimiter = read_rows(it, a[0])
+    if not rows:
+        return np.zeros((0, 0))
+    head = rows[0]
+    header = all(not _is_number(c, delimiter) for c in head) and len(rows) > 1
+    body = rows[1:] if header else rows
+    data = num(np.array([[float(c.replace(",", ".") if delimiter == ";" else c) if _is_number(c, delimiter) else np.nan
+                          for c in r] + [np.nan] * (len(head) - len(r)) for r in body]).reshape(len(body), len(head)))
+    if not header:
+        return data
+    names = Cell.empty(1, len(head))
+    for j, c in enumerate(head):
+        names.a[0, j] = Char.of(c)
+    return Struct({"data": data, "textdata": names, "colheaders": names})
+
+
+def _is_number(cell, delimiter):
+    try:
+        float(cell.replace(",", ".") if delimiter == ";" else cell)
+        return True
+    except ValueError:
+        return False

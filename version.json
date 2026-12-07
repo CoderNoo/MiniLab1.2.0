@@ -1,15 +1,16 @@
 {
- "version": "1.2.8",
- "notes": "Mises à jour signées ; Mode fantôme ; Documentation détaillée ; Nouvelle page de bienvenue",
+ "version": "1.2.9",
+ "notes": "Onglets Données, Exercices et Déboguer ; Fichiers .m (icône, double-clic, glisser-déposer) ; Détection d'erreurs renforcée",
  "changes": [
-  "[nouveau] Mode fantôme : Un interrupteur (Paramètres > Confidentialité) coupe tout contact avec Internet, même connecté. MiniLab n'envoie jamais vos données.",
-  "[nouveau] Langue automatique : MiniLab suit la langue de votre système (français ou anglais). Vous pouvez toujours en choisir une autre.",
-  "[nouveau] Documentation détaillée : À quoi sert chaque fonction, toutes ses façons de l'appeler, exemples commentés avec résultats et erreurs fréquentes (sort, fprintf, disp, find, max, sum, plot…).",
-  "[nouveau] Mises à jour signées : MiniLab vérifie la signature de l'auteur avant d'installer et refuse tout fichier modifié. Une clé de secours permet de la remplacer en cas de perte.",
-  "[nouveau] Page de bienvenue et « Quoi de neuf » : Grande image d'en-tête et présentation harmonisée des nouveautés.",
-  "[amélioré] Plus proche de Matlab : Tri de listes de mots, NaN dans sort décroissant, petits nombres dans un vecteur, cellules affichées comme dans Matlab.",
-  "[amélioré] Calculs plus rapides : Les boucles (nombres, affectations, cellules) s'exécutent plus vite ; les messages d'erreur sont clairs au lieu d'être techniques.",
-  "[amélioré] Installateurs plus fiables : Sans compression UPX, avec empreinte SHA-256 publiée et liens permanents dans « Releases ».",
-  "[corrigé] Fin de ligne : L'invite >> ne se colle plus au texte d'un fprintf écrit sans \\n."
+  "[nouveau] Onglet Déboguer : Points d'arrêt (clic sur le numéro de ligne), exécution pas à pas, entrer et sortir des fonctions, variables locales affichées pendant la pause.",
+  "[nouveau] Onglet Exercices : 13 exercices guidés, du premier calcul à Fibonacci, corrigés automatiquement avec indices et progression.",
+  "[nouveau] Onglet Données : Importer un fichier CSV avec aperçu, voir et modifier une variable dans une grille, saisir une matrice, exporter, résumé statistique.",
+  "[nouveau] Fichiers .m : Icône dédiée, double-clic pour ouvrir, glisser-déposer dans la fenêtre, et choix entre cette fenêtre, une nouvelle fenêtre ou une question à chaque fois (Paramètres > Séance).",
+  "[nouveau] Nouvelles fonctions : strvcat, readcell, writecell, importdata, dlmread, dlmwrite, permute, iqr, zscore, rescale, toeplitz, vander, hilb, cast, erfc et d'autres.",
+  "[amélioré] Détection d'erreurs : Avertit des appels avec trop d'arguments, des sorties jamais définies et des variables qui écrasent une fonction (max = 3).",
+  "[amélioré] Vos propres fonctions : Une fonction écrite dans un autre onglet ou déjà exécutée reste utilisable ; fonctions imbriquées acceptées.",
+  "[amélioré] Plus proche de Matlab : arrayfun avec UniformOutput, 'omitnan', find(x,1,'last'), ismember avec 'rows', str2num de vecteurs, transposée de cellules.",
+  "[amélioré] Mise à jour et démarrage : Fenêtre de mise à jour avec contrôles visibles, nouvel écran de démarrage et vérificateur d'intégrité (Aide).",
+  "[corrigé] Suggestions trompeuses : MiniLab ne propose plus « max » à la place d'une fonction que vous avez écrite vous-même."
  ]
 }

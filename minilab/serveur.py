@@ -23,6 +23,7 @@ from . import donnees, maj, seance
 from .conseils import advice, check
 from .analyse import MError, KEYWORDS, parse
 from .interpreteur import Interpreter
+from . import exercices, debogueur
 from .fonctions import HELP
 from .valeurs import display, summary, size_of, class_of
 
@@ -191,6 +192,7 @@ class Session:
         return True
 
     def _work(self, code, filename):
+        debugging = self.it.debug is not None
         try:
             self.it.run(code, filename)
         except MError as e:
@@ -202,6 +204,9 @@ class Session:
             seance.note(traceback.format_exc())
             self.emit("error", message=f"Erreur interne : {e}", file=None, line=None)
         finally:
+            if debugging:
+                self.it.debug = None
+                self.emit("debug_end")
             try:
                 for n, png in self.it.figures.render():
                     self.emit("figure", number=n, png=png)
@@ -307,6 +312,37 @@ class Session:
                     "operators": LANGUAGE_HELP, "results": SORTIES, "notes": CATEGORY_NOTES}
         if name == "events":
             return self.since(int(d.get("since", 0)))
+        if name == "debug_run":
+            self.load_libs(d.get("libs"))
+            self.it.debug = debogueur.Debugger(self.emit, d.get("breaks", []), bool(d.get("first")), self.it.long)
+            started = self.run(d["code"], d.get("file"), False)
+            if not started:
+                self.it.debug = None
+            return {"ok": started}
+        if name == "debug_cmd":
+            if self.it.debug is not None:
+                self.it.debug.send(str(d.get("cmd", "continue")))
+            return {"ok": True}
+        if name == "debug_breaks":
+            if self.it.debug is not None:
+                self.it.debug.breaks = set(int(b) for b in d.get("breaks", []))
+            return {"ok": True}
+        if name == "exlist":
+            done = donnees.load("exercices.json", {}).get("done", [])
+            return {"exercises": exercices.listing(done if isinstance(done, list) else [])}
+        if name == "excheck":
+            result = exercices.check(str(d["id"]), str(d["code"])[:50_000])
+            if result["ok"]:
+                done = donnees.load("exercices.json", {}).get("done", [])
+                if d["id"] not in done:
+                    donnees.save("exercices.json", {"done": done + [d["id"]]})
+            return result
+        if name == "exheader":
+            return {"header": exercices.header(exercices.BY_ID[str(d["id"])], d.get("lang", "fr"))}
+        if name == "dataprev":
+            return data_preview(self.it, str(d["path"]))
+        if name == "vartable":
+            return var_table(self.it, str(d["name"]))
         if name == "run":
             self.load_libs(d.get("libs"))
             return {"ok": self.run(d["code"], d.get("file"), d.get("record", False))}
@@ -322,6 +358,8 @@ class Session:
             if not os.path.isdir(folder):
                 raise ValueError(f"Dossier introuvable : {folder}")
             dirs, files = [], []
+            ext = d.get("ext")
+            exts = tuple(x.strip().lower() for x in str(ext).split(",") if x.strip().startswith(".")) if ext else (".m",)
             try:
                 with os.scandir(folder) as entries:
                     for e in entries:
@@ -330,7 +368,7 @@ class Session:
                         try:
                             if e.is_dir():
                                 dirs.append(e.name)
-                            elif e.name.lower().endswith(".m"):
+                            elif e.name.lower().endswith(exts):
                                 files.append(e.name)
                         except OSError:
                             pass
@@ -459,6 +497,38 @@ def places():
     return result
 
 
+def data_preview(it, path):
+    """Aperçu d'un fichier de données (CSV, TXT…) avant de l'importer."""
+    from .fonctions_ajout import read_rows, _is_number
+    from .valeurs import Char
+    full = os.path.abspath(os.path.join(it.cwd, os.path.expanduser(path)))
+    rows, delimiter = read_rows(it, Char.of(full))
+    width = max((len(r) for r in rows), default=0)
+    header = len(rows) > 1 and all(not _is_number(c, delimiter) for c in rows[0]) and any(_is_number(c, delimiter) for c in rows[1])
+    body = rows[1:] if header else rows
+    numeric_only = bool(body) and all(_is_number(c, delimiter) for r in body for c in r)
+    return {"path": full, "delimiter": delimiter, "rows": rows[:25], "nrows": len(rows), "ncols": width,
+            "header": header, "numeric": numeric_only}
+
+
+def var_table(it, name):
+    """Contenu d'une variable sous forme de grille (200 lignes et 40 colonnes au plus)."""
+    import numpy as np
+    from .valeurs import Char, Cell, numeric, fmt_scalar
+    v = it.base.vars.get(name)
+    if v is None:
+        raise ValueError(f"La variable « {name} » n'existe pas.")
+    if isinstance(v, Cell):
+        grid = [[summary(c, it.long)[:30] for c in r] for r in v.a[:200, :40]]
+        return {"rows": grid, "size": list(v.a.shape), "editable": False, "class": "cell"}
+    if isinstance(v, Char):
+        return {"rows": [[x] for x in v.lines()[:200]], "size": list(v.a.shape), "editable": False, "class": "char"}
+    a = numeric(v)
+    editable = a.ndim == 2 and a.dtype.kind == "f" and a.shape[0] <= 200 and a.shape[1] <= 40
+    grid = [[(f"{x:.15g}" if editable else fmt_scalar(x, True)) for x in r] for r in a[:200, :40]]
+    return {"rows": grid, "size": list(a.shape), "editable": editable, "class": class_of(v)}
+
+
 def spawn_window(files):
     """Ouvre une nouvelle fenêtre MiniLab indépendante (autre processus) avec ces fichiers."""
     command = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(sys.argv[0])]
@@ -469,7 +539,7 @@ def spawn_window(files):
 
 def file_icon():
     """Icône des fichiers .m (différente de celle de l'application)."""
-    path = os.path.join(UI, "fichier-m.ico")
+    path = os.path.join(UI, "fichier_m.ico")
     return path if os.path.isfile(path) else os.path.join(UI, "icone.ico")
 
 
@@ -609,7 +679,7 @@ def make_server(files=(), port=0):
     static = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
               "/style.css": ("style.css", "text/css"), "/icone.png": ("icone.png", "image/png"), "/accueil.png": ("accueil.png", "image/png"),
               "/anglais.js": ("anglais.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"),
-              "/docs.js": ("docs.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
+              "/docs.js": ("docs.js", "text/javascript"), "/onglets.js": ("onglets.js", "text/javascript"), "/plus.js": ("plus.js", "text/javascript"),
               "/favicon.ico": ("icone.ico", "image/x-icon")}
 
     class Handler(BaseHTTPRequestHandler):

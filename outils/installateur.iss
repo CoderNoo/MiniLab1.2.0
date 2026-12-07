@@ -46,7 +46,7 @@ Name: "{autodesktop}\MiniLab"; Filename: "{app}\MiniLab.exe"; Tasks: desktopicon
 
 [Registry]
 Root: HKA; Subkey: "Software\Classes\MiniLab.m"; ValueType: string; ValueData: "Fichier MiniLab (.m)"; Flags: uninsdeletekey; Tasks: assocm
-Root: HKA; Subkey: "Software\Classes\MiniLab.m\DefaultIcon"; ValueType: string; ValueData: "{app}\fichier-m.ico,0"; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\MiniLab.m\DefaultIcon"; ValueType: string; ValueData: "{app}\fichier_m.ico,0"; Tasks: assocm
 Root: HKA; Subkey: "Software\Classes\MiniLab.m\shell\open"; ValueType: string; ValueData: "Ouvrir avec MiniLab"; Tasks: assocm
 Root: HKA; Subkey: "Software\Classes\MiniLab.m\shell\open\command"; ValueType: string; ValueData: """{app}\MiniLab.exe"" ""%1"""; Tasks: assocm
 Root: HKA; Subkey: "Software\Classes\.m\OpenWithProgids"; ValueType: string; ValueName: "MiniLab.m"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assocm
@@ -59,7 +59,7 @@ Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe\shell\open\command
 Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe\SupportedTypes"; ValueType: string; ValueName: ".m"; ValueData: ""; Tasks: assocm
 
 [Files]
-Source: "..\ui\fichier-m.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\ui\fichier_m.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 Filename: "{app}\MiniLab.exe"; Description: "{cm:LaunchProgram,MiniLab}"; Flags: nowait postinstall skipifsilent

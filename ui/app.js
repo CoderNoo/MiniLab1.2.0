@@ -99,7 +99,7 @@ async function closeDoc(i) {
   if (!docs.length) return newDoc();
   show(Math.min(i < cur ? cur - 1 : cur, docs.length - 1));
 }
-let renderFrame = 0, lastGutter = "";
+let renderFrame = 0, lastGutter = "", debugLine = 0, debugDoc = null;
 function renderSoon() { renderFrame = renderFrame || requestAnimationFrame(() => { renderFrame = 0; render(); }); }
 function render() {
   const d = doc(), list = problemsOf(d);
@@ -107,11 +107,12 @@ function render() {
   for (const p of list) if (marks.get(p.line) !== "error") marks.set(p.line, p.severity);
   $("hl").innerHTML = highlight(src.value) + "\n\n";
   const n = src.value.split("\n").length;
+  const breaks = (d && d.breaks) || new Set(), paused = d && debugDoc === d ? debugLine : 0;
   const gutter = Array.from({length: n}, (_, i) => {
-    const m = marks.get(i + 1);
-    if (!m) return i + 1;
+    const m = marks.get(i + 1), cls = [m === "error" ? "bad" : m ? "warn" : "", breaks.has(i + 1) ? "bp" : "", paused === i + 1 ? "cur" : ""].filter(Boolean).join(" ");
+    if (!cls) return i + 1;
     const tip = esc(list.filter(p => p.line === i + 1).map(p => p.message).join(" | ")).replace(/"/g, "&quot;");
-    return `<span class="${m === "error" ? "bad" : "warn"}" title="${tip}">${i + 1}</span>`;
+    return `<span class="${cls}" title="${tip}">${i + 1}</span>`;
   }).join("\n");
   if (gutter !== lastGutter) $("gutter").innerHTML = lastGutter = gutter;
   drawProblems(list);
@@ -418,6 +419,7 @@ function handle(ev) {
   else if (ev.type === "out") print(ev.text);
   else if (ev.type === "clc") clearConsole();
   else if (ev.type === "doc") window.openDocs(ev.name);
+  else if (ev.type === "debug" || ev.type === "debug_end") window.onDebugEvent && window.onDebugEvent(ev);
   else if (ev.type === "edit") ev.path ? editPath(ev.path) : newDoc();
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
   else if (ev.type === "error") {
@@ -483,7 +485,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
 }
 const confirmBox = text => modal("Confirmation", el("p", {textContent: text}), [["Annuler", false], ["Oui", true]], "❓");
 
-async function pick(title, saveName) {
+async function pick(title, saveName, ext = null) {
   let at = folder;
   const where = el("input", {spellcheck: false, placeholder: "Collez le chemin d'un dossier ou d'un fichier"});
   const list = el("ul"), error = el("p", {className: "error"});
@@ -491,7 +493,7 @@ async function pick(title, saveName) {
   const fail = e => { error.textContent = e.message; };
   async function fill(path) {
     try {
-      const r = await api("list", {folder: path});
+      const r = await api("list", {folder: path, ext});
       at = where.value = r.folder; error.textContent = "";
       list.replaceChildren(el("li", {textContent: "📁 ..", onclick: () => fill(r.parent)}),
         ...r.dirs.map(d => el("li", {textContent: "📁 " + d, onclick: () => fill(join(at, d))})),
@@ -512,7 +514,7 @@ async function pick(title, saveName) {
     try {
       const probe = await api("resolve", {path: name, base: at});
       if (probe.kind === "dir") { input.value = ""; return fill(probe.path); }
-      const r = await api("resolve", {path: name.replace(/(\.m)?$/i, ".m"), base: at});
+      const r = await api("resolve", {path: ext ? name : name.replace(/(\.m)?$/i, ".m"), base: at});
       if (!saveName && r.kind !== "file") return fail(new Error("Fichier introuvable : " + r.path));
       if (!r.parent_ok) return fail(new Error("Le dossier n'existe pas : " + r.parent));
       $("dlg").finish(r.path);

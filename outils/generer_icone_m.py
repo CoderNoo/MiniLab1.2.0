@@ -1,4 +1,4 @@
-"""Génère ui/fichier-m.ico : l'icône des fichiers .m (page cornée, onde orange, « .m » bleu nuit).
+"""Génère ui/fichier_m.ico : l'icône des fichiers .m (page cornée, onde orange, « .m » bleu nuit).
 Même palette que l'icône de l'application, mais une silhouette de document pour qu'on les distingue."""
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -42,7 +42,7 @@ def draw(size):
 
 SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 images = [draw(s) for s in SIZES]
-dest = os.path.join(ROOT, "ui", "fichier-m.ico")
+dest = os.path.join(ROOT, "ui", "fichier_m.ico")
 images[-1].save(dest, format="ICO", sizes=[(s, s) for s in SIZES], append_images=images[:-1])
-draw(256).save(os.path.join(ROOT, "ui", "fichier-m.png"))
+draw(256).save(os.path.join(ROOT, "ui", "fichier_m.png"))
 print("écrit", dest)

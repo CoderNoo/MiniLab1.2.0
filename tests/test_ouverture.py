@@ -7,10 +7,10 @@ from minilab import serveur, donnees
 
 # icône des fichiers .m : ffichier ICO multi-tailles, différent de l'icône de l'application
 ui = os.path.join(os.path.dirname(__file__), "..", "ui")
-ico = Image.open(os.path.join(ui, "fichier-m.ico"))
+ico = Image.open(os.path.join(ui, "fichier_m.ico"))
 assert {16, 32, 48, 256} <= {s[0] for s in ico.info["sizes"]}, ico.info["sizes"]
-assert open(os.path.join(ui, "fichier-m.ico"), "rb").read() != open(os.path.join(ui, "icone.ico"), "rb").read()
-assert serveur.file_icon().endswith("fichier-m.ico")
+assert open(os.path.join(ui, "fichier_m.ico"), "rb").read() != open(os.path.join(ui, "icone.ico"), "rb").read()
+assert serveur.file_icon().endswith("fichier_m.ico")
 
 # réglage
 assert donnees.settings()["ouverture"] == "meme"

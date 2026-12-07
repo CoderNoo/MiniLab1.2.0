@@ -155,6 +155,13 @@ fdisp§fdisp(fid, x)§Comme disp, mais vers un fichier ouvert (fid 1 = fenêtre 
 erfc§y = erfc(x)§Fonction d'erreur complémentaire 1 - erf(x), précise pour les grands x.§Complementary error function 1 - erf(x), accurate for large x.§erfc(1)
 exp2§y = exp2(x)§Calcule 2 puissance x.§Computes 2 to the power x.§exp2(10)
 
+# fichiers
+readcell§C = readcell('donnees.csv')§Lit un fichier CSV contenant du texte et des nombres ; donne un tableau de cellules (nombres et textes mélangés).§Reads a CSV file holding text and numbers; gives a cell array (numbers and texts mixed).§writecell({'x', 1; 'y', 2}, 'essai_cellules.csv'); C = readcell('essai_cellules.csv')
+writecell§writecell(C, 'donnees.csv')§Écrit un tableau de cellules (textes et nombres) dans un fichier CSV.§Writes a cell array (texts and numbers) to a CSV file.§writecell({'a', 1; 'b', 2}, 'essai_cellules.csv'); disp(fileread('essai_cellules.csv'))
+dlmread§A = dlmread('donnees.txt', ';')§Lit des nombres séparés par le séparateur donné (virgule, point-virgule, tabulation « \\t »).§Reads numbers separated by the given delimiter (comma, semicolon, tab “\\t”).§dlmwrite('essai_dlm.txt', [1 2; 3 4], ';'); dlmread('essai_dlm.txt', ';')
+dlmwrite§dlmwrite('donnees.txt', A, ';')§Écrit une matrice dans un fichier texte avec le séparateur choisi.§Writes a matrix to a text file with the chosen delimiter.§dlmwrite('essai_dlm.txt', [1 2; 3 4], ';'); disp(fileread('essai_dlm.txt'))
+importdata§A = importdata('donnees.csv')§Importe un fichier : une matrice si ce sont des nombres, sinon une structure avec data, textdata et colheaders (en-têtes de colonnes).§Imports a file: a matrix if all numbers, otherwise a structure with data, textdata and colheaders (column headings).§writecell({'x', 'y'; 1, 2; 3, 4}, 'essai_import.csv'); s = importdata('essai_import.csv'); disp(s.data)
+
 """
 
 # Détails : noms§entrées fr§entrées en§sorties fr§sorties en§erreurs fréquentes fr§en§exemples supplémentaires (séparés par @@)
