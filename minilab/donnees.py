@@ -21,7 +21,8 @@ def folder():
 DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": True,
             "historique": True, "maj_url": UPDATE_URL, "maj_auto": True, "dossier": "",
             "verification": True, "rouvrir": True, "variables": True, "schema": 2,
-            "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False}
+            "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False,
+            "ouverture": "meme"}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
 
 
 def load(name, default):
@@ -82,6 +83,8 @@ def settings(changes=None):
     # source officielle imposée ; seul un serveur d'essai sur ce PC peut la remplacer
     test = os.environ.get("MINILAB_UPDATE_URL", "")
     result["maj_url"] = test if test.startswith("http://127.0.0.1:") else UPDATE_URL
+    if result["ouverture"] not in ("meme", "nouvelle", "demander"):
+        result["ouverture"] = "meme"
     result["police"] = min(24, max(11, result["police"]))
     if changes is not None:
         save("reglages.json", result)

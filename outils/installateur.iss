@@ -35,7 +35,7 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "assocm"; Description: "Proposer MiniLab pour ouvrir les fichiers .m"; Flags: unchecked
+Name: "assocm"; Description: "Associer les fichiers .m à MiniLab (double-clic, icône dédiée, Ouvrir avec)"; GroupDescription: "Fichiers .m :"
 
 [Files]
 Source: "..\dist\MiniLab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -45,10 +45,21 @@ Name: "{autoprograms}\MiniLab"; Filename: "{app}\MiniLab.exe"
 Name: "{autodesktop}\MiniLab"; Filename: "{app}\MiniLab.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKA; Subkey: "Software\Classes\MiniLab.m"; ValueType: string; ValueData: "Fichier MiniLab"; Flags: uninsdeletekey; Tasks: assocm
-Root: HKA; Subkey: "Software\Classes\MiniLab.m\DefaultIcon"; ValueType: string; ValueData: "{app}\MiniLab.exe,0"; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\MiniLab.m"; ValueType: string; ValueData: "Fichier MiniLab (.m)"; Flags: uninsdeletekey; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\MiniLab.m\DefaultIcon"; ValueType: string; ValueData: "{app}\fichier-m.ico,0"; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\MiniLab.m\shell\open"; ValueType: string; ValueData: "Ouvrir avec MiniLab"; Tasks: assocm
 Root: HKA; Subkey: "Software\Classes\MiniLab.m\shell\open\command"; ValueType: string; ValueData: """{app}\MiniLab.exe"" ""%1"""; Tasks: assocm
 Root: HKA; Subkey: "Software\Classes\.m\OpenWithProgids"; ValueType: string; ValueName: "MiniLab.m"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assocm
+; .m devient « MiniLab » seulement si aucun autre programme (MATLAB…) ne le possède déjà
+Root: HKA; Subkey: "Software\Classes\.m"; ValueType: string; ValueData: "MiniLab.m"; Flags: createvalueifdoesntexist uninsdeletevalue; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\.m"; ValueType: string; ValueName: "Content Type"; ValueData: "text/plain"; Flags: createvalueifdoesntexist uninsdeletevalue; Tasks: assocm
+; liste « Ouvrir avec »
+Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "MiniLab"; Flags: uninsdeletekey; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe\shell\open\command"; ValueType: string; ValueData: """{app}\MiniLab.exe"" ""%1"""; Tasks: assocm
+Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe\SupportedTypes"; ValueType: string; ValueName: ".m"; ValueData: ""; Tasks: assocm
+
+[Files]
+Source: "..\ui\fichier-m.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 Filename: "{app}\MiniLab.exe"; Description: "{cm:LaunchProgram,MiniLab}"; Flags: nowait postinstall skipifsilent

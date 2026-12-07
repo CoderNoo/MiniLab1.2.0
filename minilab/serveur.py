@@ -43,6 +43,8 @@ class Session:
     def __init__(self, folder):
         self.events, self.cond = [], threading.Condition()
         self.files_to_open = []
+        self.secondary = False                  # fenêtre supplémentaire (ouverture dans une nouvelle fenêtre)
+        self.activity = {"last": time.monotonic()}
         self.answers = queue.Queue()
         self.busy = False
         self.lock = threading.Lock()
@@ -205,10 +207,24 @@ class Session:
         if name == "ping":
             return {"minilab": True}
         if name == "openfiles":                 # second clic sur l'icône avec un fichier
-            for f in d["files"]:
-                self.files_to_open.append(str(f))
+            files = [str(f) for f in d["files"]]
+            alive = time.monotonic() - self.activity["last"] < 30      # une fenêtre est bien ouverte
+            mode = self.settings["ouverture"]
+            if mode == "nouvelle":
+                spawn_window(files)
+                return {"ok": True, "alive": True}      # la nouvelle fenêtre s'ouvre toute seule
+            if mode == "demander" and alive:
+                self.emit("askopen", files=files)
+            else:
+                self.files_to_open.extend(files)
+                self.emit("wake")                 # réveille la fenêtre pour qu'elle ouvre le fichier tout de suite
+            return {"ok": True, "alive": alive}
+        if name == "newwindow":                 # choisi dans la question « Ouvrir dans… »
+            spawn_window([str(f) for f in d.get("files", [])])
             return {"ok": True}
         if name == "session":
+            if self.secondary:                  # une fenêtre supplémentaire ne remplace pas la séance principale
+                return {"ok": True}
             if not self.settings["historique"] and isinstance(d["session"], dict):
                 d["session"]["console"] = []
             donnees.save("seance.json", d["session"])
@@ -267,7 +283,8 @@ class Session:
                     "data": donnees.folder(), "drafts": donnees.load("brouillons.json", []),
                     "tabs": donnees.load("onglets.json", {}), "windows": os.name == "nt",
                     "files": list(self.files_to_open), "places": places(),
-                    "session": donnees.load("seance.json", None), "news": seance.news(maj.current()),
+                    "secondary": self.secondary,
+                    "session": None if self.secondary else donnees.load("seance.json", None), "news": seance.news(maj.current()),
                     "changes": seance.changes(), "categories": CATEGORIES,
                     "operators": LANGUAGE_HELP, "results": SORTIES, "notes": CATEGORY_NOTES}
         if name == "events":
@@ -348,7 +365,10 @@ class Session:
             donnees.save("onglets.json", {"open": d["open"], "recent": d["recent"]})
             return {"ok": True}
         if name == "associate":
-            associate()
+            return {"ok": True, "default": associate()}
+        if name == "defaultapps":
+            if os.name == "nt":
+                os.startfile("ms-settings:defaultapps")
             return {"ok": True}
         if name == "drafts":
             donnees.save("brouillons.json", d["drafts"])
@@ -420,23 +440,75 @@ def places():
     return result
 
 
+def spawn_window(files):
+    """Ouvre une nouvelle fenêtre MiniLab indépendante (autre processus) avec ces fichiers."""
+    command = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(sys.argv[0])]
+    env = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
+    subprocess.Popen(command + ["--nouvelle-fenetre"] + list(files), env=env,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def file_icon():
+    """Icône des fichiers .m (différente de celle de l'application)."""
+    path = os.path.join(UI, "fichier-m.ico")
+    return path if os.path.isfile(path) else os.path.join(UI, "icone.ico")
+
+
 def associate():
-    """Propose MiniLab pour ouvrir les fichiers .m (utilisateur Windows courant seulement)."""
+    """Déclare MiniLab pour les fichiers .m (utilisateur Windows courant seulement, sans droits d'administrateur).
+    Renvoie True si MiniLab est maintenant le programme par défaut ; sinon Windows demande une confirmation."""
     if os.name != "nt":
         raise ValueError("Disponible uniquement sous Windows.")
     import winreg
+    import ctypes
     if getattr(sys, "frozen", False):
         command = f'"{sys.executable}" "%1"'
+        exe = os.path.basename(sys.executable)
     else:
         command = f'"{sys.executable}" "{os.path.abspath(sys.argv[0])}" "%1"'
-    icon = os.path.join(UI, "icone.ico")
+        exe = "MiniLab.exe"
     root = r"Software\Classes"
-    for key, value in ((r"MiniLab.m", "Fichier MiniLab"), (r"MiniLab.m\DefaultIcon", icon),
-                       (r"MiniLab.m\shell\open\command", command)):
+
+    def put(key, value, name=None):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, root + "\\" + key) as k:
-            winreg.SetValueEx(k, None, 0, winreg.REG_SZ, value)
-    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, root + r"\.m\OpenWithProgids") as k:
-        winreg.SetValueEx(k, "MiniLab.m", 0, winreg.REG_SZ, "")
+            winreg.SetValueEx(k, name, 0, winreg.REG_SZ, value)
+
+    put("MiniLab.m", "Fichier MiniLab (.m)")
+    put("MiniLab.m\\DefaultIcon", file_icon() + ",0")
+    put("MiniLab.m\\shell\\open", "Ouvrir avec MiniLab")
+    put("MiniLab.m\\shell\\open\\command", command)
+    put(".m\\OpenWithProgids", "", "MiniLab.m")
+    put("Applications\\" + exe + "\\shell\\open\\command", command)      # apparaît dans « Ouvrir avec »
+    put("Applications\\" + exe + "\\SupportedTypes", "", ".m")
+    put("Applications\\" + exe, "MiniLab", "FriendlyAppName")
+    try:                                                          # .m libre : MiniLab devient le programme par défaut
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root + r"\.m") as k:
+            owner = winreg.QueryValueEx(k, None)[0]
+    except OSError:
+        owner = ""
+    if owner in ("", "MiniLab.m"):
+        put(".m", "MiniLab.m")
+        put(".m", "text/plain", "Content Type")
+    ctypes.windll.shell32.SHChangeNotify(0x08000000, 0, None, None)      # l'Explorateur rafraîchit les icônes
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.m\UserChoice") as k:
+            return winreg.QueryValueEx(k, "ProgId")[0] == "MiniLab.m"
+    except OSError:
+        return owner in ("", "MiniLab.m")                    # pas de choix explicite de l'utilisateur
+
+
+def refresh_association():
+    """Au démarrage : si l'association existe déjà pour cet utilisateur, la remet à jour (nouvelle icône, nouveau chemin)."""
+    if os.name != "nt":
+        return
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\MiniLab.m\DefaultIcon") as k:
+            current = winreg.QueryValueEx(k, None)[0]
+        if current != file_icon() + ",0":
+            associate()
+    except Exception:
+        pass
 
 
 def work_folder(settings):
@@ -460,18 +532,21 @@ class Server(ThreadingHTTPServer):
 
 
 class AlreadyRunning:
+    def __init__(self, alive=False):
+        self.alive = alive                      # une fenêtre répond déjà : inutile d'en ouvrir une autre
+
     def serve_forever(self):
         pass
 
 
 def running_instance(files):
-    """Adresse du MiniLab déjà lancé, ou None."""
+    """(adresse du MiniLab déjà lancé, fenêtre ouverte ?) ou (None, False)."""
     info = donnees.load("instance.json", None)
     try:
         url, token = info["url"], info["url"].split("#")[1]
         base = url.split("#")[0]
         if not base.startswith("http://127.0.0.1:"):
-            return None
+            return None, False
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
         def call(name, data):
@@ -480,12 +555,13 @@ def running_instance(files):
                 return json.loads(r.read())
 
         if call("ping", {}).get("minilab") is not True:
-            return None
+            return None, False
+        alive = False
         if files:
-            call("openfiles", {"files": files})
-        return url
+            alive = bool(call("openfiles", {"files": files}).get("alive"))
+        return url, alive
     except Exception:
-        return None
+        return None, False
 
 
 def make_server(files=(), port=0):
@@ -493,16 +569,21 @@ def make_server(files=(), port=0):
     threading.stack_size(64 * 1024 * 1024)
     files = [os.path.abspath(f) for f in files if f.lower().endswith(".m")]
     again = os.environ.pop("MINILAB_RESTART", "")
-    if not again:
-        url = running_instance(files)
+    secondary = "--nouvelle-fenetre" in sys.argv
+    if not again and not secondary:
+        url, alive = running_instance(files)
         if url:
-            return AlreadyRunning(), url
+            return AlreadyRunning(alive), url
     session = Session(work_folder(donnees.settings()))
+    session.secondary = secondary
+    refresh_association()
     session.files_to_open = files
+    session.activity = activity_box = {"last": time.monotonic()}
     if files:
         session.it.cwd = os.path.dirname(files[0])
     # arrêt automatique quand la fenêtre est fermée (il n'y a pas de console)
-    activity = {"last": time.monotonic(), "seen": False, "bye": False}
+    activity = activity_box
+    activity.update(seen=False, bye=False)
     token = secrets.token_urlsafe(24)
     if again:                                    # redémarrage : même adresse, la fenêtre reste ouverte
         port, token = int(again.split(":")[0]), again.split(":")[1]
@@ -587,7 +668,8 @@ def make_server(files=(), port=0):
                 time.sleep(0.2)
     url = f"http://127.0.0.1:{server.server_port}/#{token}"
 
-    donnees.save("instance.json", {"url": url})
+    if not secondary:                            # la fenêtre principale reste celle que les doubles-clics trouvent
+        donnees.save("instance.json", {"url": url})
 
     def relaunch():
         time.sleep(0.4)                          # laisser partir la réponse
@@ -613,7 +695,8 @@ def make_server(files=(), port=0):
             silent = silent + 1 if now - activity["last"] > limit and not session.busy else 0
             if silent >= 3:
                 session.it.stop = True
-                donnees.remove("instance.json")
+                if not secondary:
+                    donnees.remove("instance.json")
                 server.shutdown()
                 return
 

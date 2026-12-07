@@ -412,6 +412,7 @@ function showError(ev, restored = false) {
 }
 function handle(ev) {
   if (ev.type === "takeover") { if (ev.client !== windowId) superseded(); }
+  else if (ev.type === "askopen") askOpen(ev.files);
   else if (ev.type === "out") print(ev.text);
   else if (ev.type === "clc") clearConsole();
   else if (ev.type === "doc") window.openDocs(ev.name);
@@ -544,6 +545,35 @@ async function openPath(path) {
     remember(r.path);
   } catch (e) { print(e.message + "\n", "err"); }
 }
+// Glisser-déposer : le navigateur ne donne pas le chemin du fichier, seulement son contenu ; il s'ouvre donc comme copie à enregistrer.
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+function dropHint(on) {
+  let h = $("dropHint");
+  if (on && !h) document.body.append(el("div", {id: "dropHint", className: "drop-hint"}, el("div", {}, el("b", {textContent: "📄 Déposez vos fichiers .m ici"}), el("small", {textContent: "Ils s'ouvrent dans des onglets de cette fenêtre"}))));
+  if (!on && h) h.remove();
+}
+document.addEventListener("dragenter", e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; dropHint(true); } }, true);
+document.addEventListener("dragover", e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } }, true);
+document.addEventListener("dragleave", e => { if (hasFiles(e) && --dragDepth <= 0) { dragDepth = 0; dropHint(false); } }, true);
+document.addEventListener("drop", async e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  dragDepth = 0; dropHint(false);
+  const all = Array.from(e.dataTransfer.files), ok = all.filter(f => /\.m$/i.test(f.name)), other = all.length - ok.length;
+  for (const f of ok.slice(0, 20)) {
+    if (f.size > 5_000_000) { print(`« ${f.name} » est trop volumineux pour un fichier .m (5 Mo maximum).\n`, "err"); continue; }
+    const content = (await f.text()).replace(/\r\n/g, "\n").replace(/^\uFEFF/, "");
+    const same = docs.findIndex(d => d.name === f.name && !d.path && d.content === content);
+    if (same >= 0) { show(same); continue; }
+    if (docs.length === 1 && !doc().path && !doc().content) docs = [];
+    docs.push({path: null, name: f.name, content, saved: ""});
+    show(docs.length - 1);
+  }
+  if (ok.length) toast("📄", ok.length === 1 ? `« ${ok[0].name} » ouvert. Enregistrez-le pour l'écrire sur le disque.` : `${ok.length} fichiers ouverts. Enregistrez-les pour les écrire sur le disque.`);
+  if (other) print(other === 1 ? "Un fichier ignoré : seuls les fichiers .m sont acceptés.\n" : `${other} fichiers ignorés : seuls les fichiers .m sont acceptés.\n`, "err");
+  tabs(); saveDrafts();
+}, true);
 async function open() { const p = await pick("Ouvrir un fichier .m"); if (p) openPath(p); }
 async function save(as = false) {
   const d = doc();
@@ -867,6 +897,14 @@ async function restart() {
   }
   overlay("⚠", "Relancez MiniLab", "Fermez cette fenêtre puis rouvrez MiniLab avec son icône. Votre séance est enregistrée.");
 }
+async function askOpen(paths) {
+  const names = paths.map(base).join(", ");
+  const where = await sheet("📄", "Ouvrir " + names + " ?", "Choisissez où ouvrir le fichier.",
+    el("p", {textContent: "Vous pourrez changer ce choix dans Paramètres > Séance."}),
+    [["Annuler", null], ["Nouvelle fenêtre", "new"], ["Cette fenêtre", "here"]]);
+  if (where === "here") for (const p of paths) await openPath(p);
+  else if (where === "new") api("newwindow", {files: paths}).catch(e => print(e.message + "\n", "err"));
+}
 function superseded() {
   if (quitting) return;
   quitting = true;
@@ -937,6 +975,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
     propositions: check("propositions"), verification: check("verification"),
     rouvrir: check("rouvrir"), variables: check("variables"), historique: check("historique"),
     dossier: el("input", {value: settings.dossier, placeholder: "Documents/MiniLab", spellcheck: false}),
@@ -977,7 +1016,13 @@ function openSettings(startTab = 0) {
     ["💾 Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
       row("Dossier de travail par défaut", f.dossier),
-      isWindows ? button("Proposer MiniLab pour ouvrir les fichiers .m", async () => { await api("associate"); info.textContent = "Fait. Clic droit sur un fichier .m > Ouvrir avec > MiniLab."; }) : ""]],
+      row("Fichier .m ouvert depuis l'Explorateur", f.ouverture, "Double-clic, « Ouvrir avec », glisser sur l'icône"),
+      isWindows ? button("Associer les fichiers .m à MiniLab (double-clic + icône)", async () => {
+        const r = await api("associate");
+        info.textContent = r.default ? "✔ Fait : un double-clic sur un fichier .m l'ouvre dans MiniLab."
+          : "Presque : Windows demande de confirmer. Clic droit sur un fichier .m > Ouvrir avec > MiniLab > Toujours.";
+      }) : "",
+      isWindows ? button("Ouvrir les applications par défaut de Windows", async () => { await api("defaultapps"); info.textContent = "Cherchez « .m » et choisissez MiniLab."; }) : ""]],
     ["⬇ Mises à jour", [el("p", {className: "badge", textContent: "Version installée : " + version}),
       row("Vérifier automatiquement", f.maj_auto, "Au démarrage et au retour d'Internet"), row("Source officielle", f.maj_url, "Non modifiable"),
       el("div", {className: "buttons"}, button("Vérifier maintenant", async () => { await apply(); if (settings.fantome) { info.textContent = "👻 Mode fantôme actif : aucune connexion."; return; } const r = await checkUpdate(false); if (r.available) offerUpdate(r); else info.textContent = "✔ MiniLab est à jour."; }),

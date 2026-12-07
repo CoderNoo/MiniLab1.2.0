@@ -392,3 +392,8 @@ dialog.hero .actions{padding:14px 24px}
 #overlay .upd ul.steps li small{display:block;opacity:.8;font-size:12.5px;word-break:break-all}
 #overlay .upd ul.steps li.ok,#overlay .upd ul.steps li.now{opacity:1}
 #overlay .upd .reassure{margin:12px 0 0;font-size:12.5px;opacity:.8}
+
+/* glisser-déposer */
+.drop-hint { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
+.drop-hint > div { background: var(--card); color: var(--ink); padding: 28px 44px; border-radius: var(--r-lg, 14px); box-shadow: var(--shadow-lg, 0 10px 40px #0005); border: 3px dashed var(--c-new, #ffb333); text-align: center; font-size: 1.2em; }
+.drop-hint small { display: block; margin-top: 6px; opacity: .7; font-size: .7em; }

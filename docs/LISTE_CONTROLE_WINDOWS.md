@@ -24,3 +24,13 @@
 13. Antivirus : analyser l'installateur sur virustotal.com (envoyer le fichier tel quel) et noter les moteurs qui le signalent. Si un moteur le signale, déclarer un faux positif auprès de son éditeur.
 
 Noter tout écart (capture d'écran sans information personnelle) pour la version suivante.
+
+## Fichiers .m (1.2.9)
+- [ ] Après l'installation (case « Associer les fichiers .m » cochée), les fichiers .m ont l'icône « page cornée avec .m » (et non celle de MiniLab) dans l'Explorateur, le Bureau et la boîte Ouvrir.
+- [ ] Double-clic sur un .m : MiniLab s'ouvre avec le fichier dans un onglet ; si MiniLab est déjà ouvert, le fichier arrive dans la fenêtre existante sans nouvelle fenêtre.
+- [ ] Clic droit > Ouvrir avec : MiniLab figure dans la liste.
+- [ ] Paramètres > Séance > « Fichier .m ouvert depuis l'Explorateur » : essayer « Dans une nouvelle fenêtre » et « Me demander à chaque fois ».
+- [ ] Glisser un ou plusieurs .m depuis l'Explorateur dans la fenêtre : un cadre « Déposez » apparaît, les fichiers s'ouvrent en onglets.
+- [ ] Glisser un .m sur l'icône MiniLab (Bureau / barre des tâches) : il s'ouvre.
+- [ ] Chemin avec accents, espaces et OneDrive : mêmes résultats.
+- [ ] Désinstallation : les icônes des .m reviennent à l'icône par défaut.
