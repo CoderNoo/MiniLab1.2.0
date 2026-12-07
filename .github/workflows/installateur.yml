@@ -1,14 +1,11 @@
 name: Installateur Windows
 
 on:
-  # lancement à la demande seulement : une publication de mise à jour ne fabrique rien
+  # lancement à la demande : étiquette setup-*, envoi sur la branche construire-installateurs, ou bouton « Run workflow »
   push:
     tags: ["setup-*"]
+    branches: ["construire-installateurs"]
   workflow_dispatch:
-    inputs:
-      etiquette:
-        description: "Nom de la release où déposer le fichier (ex. setup-1.2.8-2)"
-        required: false
 
 permissions:
   contents: write
@@ -72,21 +69,19 @@ jobs:
           path: |
             dist/MiniLab-Setup-*.exe
             dist/MiniLab-Setup-*.sha256
-      - name: Publier (seulement sur une étiquette setup-*)
-        if: startsWith(github.ref, 'refs/tags/setup-') || inputs.etiquette != ''
+      - name: Publier sur la release « telechargement » (adresse fixe)
         env:
           GH_TOKEN: ${{ github.token }}
-          ETIQUETTE: ${{ inputs.etiquette || github.ref_name }}
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Continue"
           $v = Get-Content build\version.txt
-          $h = (Get-Content "dist\MiniLab-Setup-$v.sha256").Split(" ")[0]
-          $notes = "Téléchargez MiniLab-Setup-$v.exe puis ouvrez-le. Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires » puis « Exécuter quand même ». Cet avertissement apparaît pour tout programme récent non signé par un éditeur payant ; le code de MiniLab est public et l'installateur est fabriqué automatiquement par GitHub à partir de ce code. Pour vérifier votre téléchargement, comparez son empreinte SHA-256 : $h"
-          gh release view "$env:ETIQUETTE" 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            # la release existe déjà (créée à la main) : on y dépose les fichiers
-            gh release upload "$env:ETIQUETTE" "dist\MiniLab-Setup-$v.exe" "dist\MiniLab-Setup-$v.sha256" --clobber
-            gh release edit "$env:ETIQUETTE" --title "MiniLab $v pour Windows" --notes $notes
-          } else {
-            gh release create "$env:ETIQUETTE" "dist\MiniLab-Setup-$v.exe" "dist\MiniLab-Setup-$v.sha256" --title "MiniLab $v pour Windows" --notes $notes --target main
-          }
+          Copy-Item "dist\MiniLab-Setup-$v.exe" "dist\MiniLab-Setup.exe"
+          $h = (Get-FileHash "dist\MiniLab-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+          "$h *MiniLab-Setup.exe" | Out-File -Encoding ascii "dist\MiniLab-Setup.exe.sha256"
+          $notes = "Fichiers de téléchargement de MiniLab, toujours à la même adresse. Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires » puis « Exécuter quand même » (avertissement normal pour un programme récent sans certificat payant). Le code est public et les fichiers sont fabriqués automatiquement par GitHub."
+          gh release create telechargement --title "Téléchargements MiniLab" --notes $notes --target main 2>&1 | Out-Null
+          $global:LASTEXITCODE = 0
+          gh release upload telechargement dist\MiniLab-Setup.exe dist\MiniLab-Setup.exe.sha256 --clobber
+          if ($LASTEXITCODE) { throw "dépôt des fichiers impossible" }
+          "Version $v publiée : MiniLab-Setup.exe ($h)"

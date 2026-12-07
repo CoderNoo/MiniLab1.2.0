@@ -1,14 +1,11 @@
 name: Paquet Linux
 
 on:
-  # lancement à la demande seulement : une publication de mise à jour ne fabrique rien
+  # lancement à la demande : étiquette linux-*, envoi sur la branche construire-installateurs, ou bouton « Run workflow »
   push:
     tags: ["linux-*"]
+    branches: ["construire-installateurs"]
   workflow_dispatch:
-    inputs:
-      etiquette:
-        description: "Nom de la release où déposer les fichiers (ex. linux-1.2.8-2)"
-        required: false
 
 permissions:
   contents: write
@@ -78,16 +75,11 @@ jobs:
       - name: Empreintes SHA-256
         run: |
           cd dist && sha256sum *.deb *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Publier (étiquette linux-* ou lancement manuel avec une étiquette)
-        if: startsWith(github.ref, 'refs/tags/linux-') || inputs.etiquette != ''
+      - name: Publier sur la release « telechargement » (adresse fixe)
         env:
           GH_TOKEN: ${{ github.token }}
-          ETIQUETTE: ${{ inputs.etiquette || github.ref_name }}
         run: |
-          NOTES="Paquet .deb (Debian, Ubuntu, Mint…) et archive .tar.gz. Le fichier SHA256SUMS.txt permet de vérifier votre téléchargement : sha256sum -c SHA256SUMS.txt"
-          if gh release view "$ETIQUETTE" >/dev/null 2>&1; then
-            gh release upload "$ETIQUETTE" dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt --clobber
-            gh release edit "$ETIQUETTE" --title "MiniLab pour Linux ($ETIQUETTE)" --notes "$NOTES"
-          else
-            gh release create "$ETIQUETTE" dist/*.deb dist/*.tar.gz dist/SHA256SUMS.txt --title "MiniLab pour Linux ($ETIQUETTE)" --notes "$NOTES" --target main
-          fi
+          mkdir -p pub && cp dist/*.deb pub/minilab.deb && cp dist/*.tar.gz pub/minilab.tar.gz
+          (cd pub && sha256sum minilab.deb minilab.tar.gz > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+          gh release create telechargement --title "Téléchargements MiniLab" --notes "Fichiers de téléchargement de MiniLab, toujours à la même adresse. Linux : minilab.deb (Debian, Ubuntu, Mint) ou minilab.tar.gz (autres distributions). Vérification : sha256sum -c SHA256SUMS-linux.txt" --target main >/dev/null 2>&1 || true
+          gh release upload telechargement pub/minilab.deb pub/minilab.tar.gz pub/SHA256SUMS-linux.txt --clobber

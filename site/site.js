@@ -1,24 +1,17 @@
 /* Cherche les derniers fichiers publiés et met leurs liens directs dans la page (aucune donnée n'est envoyée). */
+/* Empreinte du fichier Windows (les liens de téléchargement sont fixes et directs). */
 (async () => {
-  const $ = id => document.getElementById(id), L = window.MINILAB_L || {};
-  if (!$("dl-win") && !$("dl-deb")) return;
+  const el = document.getElementById("sha-win"), L = window.MINILAB_L || {};
+  if (!el) return;
   try {
-    const list = await (await fetch(`https://api.github.com/repos/${window.MINILAB_REPO}/releases?per_page=12`, {headers: {Accept: "application/vnd.github+json"}})).json();
-    const assets = list.filter(r => !r.draft).flatMap(r => r.assets || []);
-    const find = re => assets.find(a => re.test(a.name));
-    const set = (id, a, label) => { if (a && $(id)) { $(id).href = a.browser_download_url; $(id).hidden = false; if (label) $(id).textContent = label; } };
-    const exe = find(/Setup.*\.exe$/i), deb = find(/\.deb$/i), tgz = find(/\.tar\.gz$/i);
-    const ver = a => (a && (/(\d+\.\d+\.\d+)/.exec(a.name) || [])[1]) || "";
-    set("dl-win", exe, "⬇ MiniLab " + ver(exe));
-    set("dl-deb", deb || tgz, "⬇ " + (deb ? ".deb " : ".tar.gz ") + ver(deb || tgz));
-    if (deb && tgz) set("dl-tgz", tgz, ".tar.gz");
-    const sha = find(/Setup.*\.sha256$/i);
-    if (sha && $("sha-win")) {
-      const text = (await (await fetch(sha.browser_download_url)).text()).trim().split(/\s+/)[0];
-      if (/^[0-9a-f]{64}$/i.test(text)) $("sha-win").textContent = `${L.sha} ${text}`;
-    }
-  } catch (e) { /* hors ligne ou limite atteinte : les boutons mènent à la page des versions */ }
+    const r = await (await fetch(`https://api.github.com/repos/${window.MINILAB_REPO}/releases/tags/telechargement`)).json();
+    const a = (r.assets || []).find(x => /\.exe\.sha256$/i.test(x.name));
+    if (!a) return;
+    const h = (await (await fetch(a.browser_download_url)).text()).trim().split(/\s+/)[0];
+    if (/^[0-9a-f]{64}$/i.test(h)) el.textContent = `${L.sha} ${h}`;
+  } catch (e) { /* hors ligne ou limite atteinte : le lien de téléchargement fonctionne quand même */ }
 })();
+
 /* Navigation mobile, système recommandé, recherche dans la documentation. */
 (() => {
   const b = document.querySelector(".burger"), nav = document.getElementById("nav");
@@ -35,4 +28,13 @@
       cnt.textContent = s ? n + " / " + links.length : ""; };
     q.addEventListener("input", run);
   }
+})();
+
+/* ?auto=1 : le téléchargement démarre tout seul pour le système détecté. */
+(() => {
+  if (!/[?&]auto=1/.test(location.search)) return;
+  const ua = navigator.userAgent, id = /Windows/.test(ua) ? "dl-win" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "dl-deb" : "", a = id && document.getElementById(id), m = document.getElementById("auto-msg");
+  if (!a) return;
+  if (m) { m.hidden = false; m.innerHTML = (window.MINILAB_L || {}).auto + ' <a href="' + a.href + '">' + (window.MINILAB_L || {}).autoLink + "</a>"; }
+  setTimeout(() => { const f = document.createElement("a"); f.href = a.href; f.download = ""; document.body.appendChild(f); f.click(); f.remove(); }, 700);
 })();

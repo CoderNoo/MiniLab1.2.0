@@ -34,7 +34,7 @@ Comment=Écrire et exécuter des fichiers .m
 Exec=/usr/bin/minilab %F
 Icon=minilab
 Terminal=false
-Categories=Education;Science;Math;
+Categories=Science;Math;
 MimeType=text/x-matlab;
 """)
     size = sum(os.path.getsize(os.path.join(d, n)) for d, _, names in os.walk(PACKAGE) for n in names

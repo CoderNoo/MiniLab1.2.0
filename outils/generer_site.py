@@ -58,7 +58,7 @@ def top(c):
     return f'''<body><a class="skip" href="#main">{c.t("Aller au contenu", "Skip to content")}</a>
 <header class="top"><div class="wrap bar"><a class="brand" href="{c.link("home")}"><img src="{c.asset("img/icone.png")}" alt="" width="32" height="32"><strong>MiniLab</strong></a>
 <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav id="nav">{items}<a class="dl-link" href="{c.link("dl")}">⬇ {c.t("Télécharger", "Download")}</a><a class="lang" href="{c.alt("en" if c.L == "fr" else "fr")}" hreflang="{"en" if c.L == "fr" else "fr"}">{"English" if c.L == "fr" else "Français"}</a></nav></div></header>
+<nav id="nav">{items}<a class="dl-link" href="{c.link("dl")}?auto=1">⬇ {c.t("Télécharger", "Download")}</a><a class="lang" href="{c.alt("en" if c.L == "fr" else "fr")}" hreflang="{"en" if c.L == "fr" else "fr"}">{"English" if c.L == "fr" else "Français"}</a></nav></div></header>
 <main id="main">'''
 
 
@@ -72,7 +72,7 @@ def foot(c):
 {col(c.t("Utiliser", "Use"), [(c.link("dl"), c.t("Télécharger", "Download")), (c.link("learn"), c.t("Apprendre", "Learn")), (c.link("doc"), "Documentation"), (c.link("news"), c.t("Nouveautés", "What's new"))])}
 {col(c.t("Projet", "Project"), [(c.link("sec"), c.t("Sécurité et vie privée", "Security and privacy")), (c.asset("verifier.html") + ("?lang=en" if c.L == "en" else ""), c.t("Vérifier un fichier", "Check a file")), (g, "GitHub"), (g + "/issues", c.t("Signaler un problème", "Report an issue"))])}
 </div><p class="legal">{c.t("MiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc.", "MiniLab is independent software, not affiliated with The MathWorks, Inc. Matlab is a registered trademark of The MathWorks, Inc.")}</p></div></footer>
-<script>window.MINILAB_REPO="{REPO}";window.MINILAB_L={json.dumps({"sha": c.t("Empreinte SHA-256 :", "SHA-256 fingerprint:"), "reco": c.t("Recommandé pour votre système", "Recommended for your system")}, ensure_ascii=False)};</script>
+<script>window.MINILAB_REPO="{REPO}";window.MINILAB_L={json.dumps({"sha": c.t("Empreinte SHA-256 :", "SHA-256 fingerprint:"), "reco": c.t("Recommandé pour votre système", "Recommended for your system"), "auto": c.t("Votre téléchargement démarre… sinon,", "Your download is starting… if not,"), "autoLink": c.t("cliquez ici.", "click here.")}, ensure_ascii=False)};</script>
 <script src="{c.asset("site.js")}" defer></script></body></html>'''
 
 
@@ -99,13 +99,17 @@ def faq_items(c):
         (c.t("Comment signaler un problème ?", "How do I report a problem?"), c.t("Dans MiniLab : Aide > Rapport d'erreur (un texte anonyme à copier), puis ouvrez une discussion sur GitHub.", "In MiniLab: Help > Error report (an anonymous text to copy), then open an issue on GitHub."))]
 
 
+DL = f"https://github.com/{REPO}/releases/download/telechargement/"
+
+
 def dl_cards(c, full=False):
     return f'''<div class="dl">
 <div class="card" data-os="win"><div class="os">🪟</div><h3>Windows</h3><p>{c.t("Installateur (.exe) · Windows 10 et 11", "Installer (.exe) · Windows 10 and 11")}</p>
-<a class="btn primary" id="dl-win" href="https://github.com/{REPO}/releases">⬇ {c.t("Télécharger pour Windows", "Download for Windows")}</a><small id="sha-win"></small></div>
+<a class="btn primary" id="dl-win" href="{DL}MiniLab-Setup.exe" download>⬇ {c.t("Télécharger pour Windows", "Download for Windows")}</a><small id="sha-win"></small></div>
 <div class="card" data-os="linux"><div class="os">🐧</div><h3>Linux</h3><p>{c.t(".deb (Debian, Ubuntu, Mint) ou archive .tar.gz", ".deb (Debian, Ubuntu, Mint) or .tar.gz archive")}</p>
-<a class="btn primary" id="dl-deb" href="https://github.com/{REPO}/releases">⬇ {c.t("Télécharger pour Linux", "Download for Linux")}</a> <a class="btn outline" id="dl-tgz" href="https://github.com/{REPO}/releases" hidden>.tar.gz</a></div></div>
-<p class="muted small center"><a href="https://github.com/{REPO}/releases">{c.t("Toutes les versions et empreintes", "All versions and fingerprints")}</a> · <a href="{c.asset("verifier.html")}{"?lang=en" if c.L == "en" else ""}">{c.t("Vérifier le fichier téléchargé", "Check the downloaded file")}</a></p>'''
+<a class="btn primary" id="dl-deb" href="{DL}minilab.deb" download>⬇ {c.t("Paquet .deb", ".deb package")}</a> <a class="btn outline" id="dl-tgz" href="{DL}minilab.tar.gz" download>⬇ .tar.gz</a></div></div>
+<p class="center" id="auto-msg" hidden></p>
+<p class="muted small center"><a href="https://github.com/{REPO}/releases/tag/telechargement">{c.t("Page des fichiers et empreintes", "Files and fingerprints page")}</a> · <a href="{c.asset("verifier.html")}{"?lang=en" if c.L == "en" else ""}">{c.t("Vérifier le fichier téléchargé", "Check the downloaded file")}</a></p>'''
 
 
 def home(c):
@@ -164,7 +168,7 @@ def home(c):
 <section class="hero"><div class="wrap"><div><span class="pill">{c.t("Version", "Version")} {VERSION} · {c.t("gratuit", "free")}</span>
 <h1>{c.t("Le calcul scientifique à la Matlab, gratuit et hors ligne", "Matlab-style scientific computing, free and offline")}</h1>
 <p class="lead">{c.t("MiniLab exécute vos programmes écrits en syntaxe Matlab (.m) : éditeur, débogueur, console, variables, graphiques et une documentation qui explique chaque fonction. Sans compte, sans abonnement, sans connexion.", "MiniLab runs programs written in Matlab syntax (.m): editor, debugger, console, workspace, plots and documentation that explains every function. No account, no subscription, no connection.")}</p>
-<p class="buttons"><a class="btn orange" href="{c.link("dl")}">⬇ {c.t("Télécharger gratuitement", "Download for free")}</a><a class="btn ghost" href="#visite">{c.t("Visite guidée", "Guided tour")}</a></p>
+<p class="buttons"><a class="btn orange" href="{c.link("dl")}?auto=1">⬇ {c.t("Télécharger gratuitement", "Download for free")}</a><a class="btn ghost" href="#visite">{c.t("Visite guidée", "Guided tour")}</a></p>
 <div class="badges"><span>Windows 10/11</span><span>Linux</span><span>{c.t("Hors ligne", "Offline")}</span><span>{c.t("Sans compte", "No account")}</span></div></div>
 <img class="shotf" src="{c.asset("img/capture-editeur.png")}" alt="{c.t("Capture de MiniLab : éditeur de script, fenêtre de commande et graphique", "MiniLab screenshot: script editor, command window and plot")}" width="1280" height="772"></div></section>
 <section class="stats"><div class="wrap"><div class="stat"><b>{NFUNC}</b><span>{c.t("fonctions documentées", "documented functions")}</span></div><div class="stat"><b>{D["exercises"]}</b><span>{c.t("exercices corrigés", "graded exercises")}</span></div><div class="stat"><b>0</b><span>{c.t("donnée envoyée", "data sent")}</span></div><div class="stat"><b>FR · EN</b><span>{c.t("interface bilingue", "bilingual interface")}</span></div></div></section>
@@ -175,7 +179,7 @@ def home(c):
 <div class="tablewrap"><table class="cmp"><thead><tr><th></th><th class="us">MiniLab</th><th>Matlab</th><th>GNU Octave</th></tr></thead><tbody>{tbl}</tbody></table></div>
 <div class="note"><b>{c.t("Vous cherchez à télécharger Matlab gratuitement ?", "Looking to download Matlab for free?")}</b><p>{c.t("Matlab est un logiciel commercial : il n'existe pas de version gratuite légale, et les copies piratées exposent à des virus et à des poursuites. MiniLab est une alternative gratuite et légale pour exécuter des .m, apprendre et faire des travaux pratiques. Pour une compatibilité très large, GNU Octave est aussi une excellente solution libre.", "Matlab is commercial software: there is no legal free version, and pirated copies expose you to malware and legal risk. MiniLab is a free, legal alternative to run .m files, learn and do lab work. For very broad compatibility, GNU Octave is also an excellent free option.")}</p></div></div></section>
 <section id="faq"><div class="wrap narrow"><div class="sec-head"><h2>{c.t("Questions fréquentes", "Frequently asked questions")}</h2></div>{faqh}</div></section>
-<section class="cta-band"><div class="wrap"><h2>{c.t("Prêt à essayer ?", "Ready to try it?")}</h2><p>{c.t("Téléchargez MiniLab : gratuit, sans inscription, sans connexion.", "Download MiniLab: free, no sign-up, no connection.")}</p><p class="buttons" style="justify-content:center"><a class="btn orange" href="{c.link("dl")}">⬇ {c.t("Télécharger", "Download")}</a><a class="btn ghost" href="{c.link("learn")}">{c.t("Premiers pas", "First steps")}</a></p></div></section>''' + foot(c)
+<section class="cta-band"><div class="wrap"><h2>{c.t("Prêt à essayer ?", "Ready to try it?")}</h2><p>{c.t("Téléchargez MiniLab : gratuit, sans inscription, sans connexion.", "Download MiniLab: free, no sign-up, no connection.")}</p><p class="buttons" style="justify-content:center"><a class="btn orange" href="{c.link("dl")}?auto=1">⬇ {c.t("Télécharger", "Download")}</a><a class="btn ghost" href="{c.link("learn")}">{c.t("Premiers pas", "First steps")}</a></p></div></section>''' + foot(c)
 
 
 def download(c):
@@ -191,11 +195,10 @@ def download(c):
 <li><b>{t("Ouvrez MiniLab", "Open MiniLab")}</b>{t("Depuis le menu Démarrer ou le raccourci du bureau. La première ouverture affiche une page de bienvenue.", "From the Start menu or the desktop shortcut. The first launch shows a welcome page.")}</li></ol>
 <div class="note warn"><b>{t("Windows affiche un avertissement ?", "Windows shows a warning?")}</b><p>{t("MiniLab est un logiciel jeune et indépendant, sans certificat commercial payant : Windows SmartScreen peut demander confirmation. Cliquez sur « Informations complémentaires » puis « Exécuter quand même ». Vérifiez d'abord l'empreinte SHA-256 si vous voulez être certain du fichier.", "MiniLab is young, independent software without a paid commercial certificate, so Windows SmartScreen may ask for confirmation. Click “More info” then “Run anyway”. Check the SHA-256 fingerprint first if you want to be certain about the file.")}</p></div>
 <h2>{t("Installer sous Linux", "Install on Linux")}</h2>
-<p>{t("Paquet .deb (Debian, Ubuntu, Mint) :", ".deb package (Debian, Ubuntu, Mint):")}</p><pre class="code">sudo apt install ./minilab_{VERSION}_all.deb</pre>
-<p>{t("Archive .tar.gz (autres distributions, Python 3.9+ et numpy / matplotlib requis) :", ".tar.gz archive (other distributions, Python 3.9+ with numpy / matplotlib required):")}</p><pre class="code">tar xzf minilab-{VERSION}.tar.gz\ncd minilab-{VERSION}\npython3 minilab.py</pre>
-<p class="muted small">{t("Les noms exacts des fichiers sont indiqués sur la page des versions GitHub.", "Exact file names are listed on the GitHub releases page.")}</p>
+<p>{t("Paquet .deb (Debian, Ubuntu, Mint) :", ".deb package (Debian, Ubuntu, Mint):")}</p><pre class="code">sudo apt install ./minilab.deb</pre>
+<p>{t("Archive .tar.gz (Fedora, Arch, openSUSE… : tout est inclus) :", ".tar.gz archive (Fedora, Arch, openSUSE…: everything included):")}</p><pre class="code">tar xzf minilab.tar.gz\nsh MiniLab-*/installer.sh</pre>
 <h2>{t("Vérifier le fichier", "Verify the file")}</h2><p>{t("Chaque installateur est publié avec son empreinte SHA-256. Calculez celle de votre fichier dans le navigateur (rien n'est envoyé) et comparez :", "Every installer is published with its SHA-256 fingerprint. Compute your file's in the browser (nothing is uploaded) and compare:")} <a href="{c.asset("verifier.html")}{"?lang=en" if c.L == "en" else ""}">{t("vérificateur d'empreinte", "fingerprint checker")}</a>.</p>
-<pre class="code"># Windows (PowerShell)\nGet-FileHash .\\MiniLab_Setup.exe -Algorithm SHA256\n# Linux\nsha256sum minilab_{VERSION}_all.deb</pre>
+<pre class="code"># Windows (PowerShell)\nGet-FileHash .\\MiniLab-Setup.exe -Algorithm SHA256\n# Linux\nsha256sum minilab.deb</pre>
 <h2>{t("Configuration requise", "System requirements")}</h2><ul class="checks"><li>{t("Windows 10 ou 11, ou Linux récent", "Windows 10 or 11, or a recent Linux")}</li><li>{t("Navigateur Edge ou Chrome (déjà présent sur Windows)", "Edge or Chrome browser (already on Windows)")}</li><li>{t("Environ 300 Mo d'espace disque, 2 Go de mémoire", "About 300 MB of disk space, 2 GB of memory")}</li><li>{t("Aucune connexion Internet requise", "No Internet connection required")}</li></ul>
 <h2>{t("Mises à jour", "Updates")}</h2><p>{t("MiniLab vérifie les mises à jour au démarrage et propose de les installer. Chaque mise à jour est signée numériquement : un fichier modifié est refusé. Le mode fantôme (Paramètres > Confidentialité) désactive toute vérification.", "MiniLab checks for updates at start-up and offers to install them. Each update is digitally signed: a modified file is refused. Ghost mode (Settings > Privacy) disables any check.")} <a href="{c.link("sec")}">{t("En savoir plus", "Learn more")}</a>.</p>
 <h2>{t("Désinstaller", "Uninstall")}</h2><p>{t("Windows : Paramètres > Applications > MiniLab > Désinstaller. Linux : sudo apt remove minilab. Vos fichiers .m ne sont jamais supprimés.", "Windows: Settings > Apps > MiniLab > Uninstall. Linux: sudo apt remove minilab. Your .m files are never deleted.")}</p></div></article>'''
