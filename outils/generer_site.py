@@ -138,7 +138,7 @@ def home(c):
              ("🔒", c.t("Privé et hors ligne", "Private and offline"), c.t("Aucune donnée envoyée. Un mode fantôme coupe tout contact avec Internet.", "No data sent. A ghost mode cuts all Internet contact.")),
              ("🔁", c.t("Mises à jour signées", "Signed updates"), c.t("Chaque mise à jour est vérifiée avant installation et ne peut pas être falsifiée.", "Every update is verified before installation and cannot be forged.")),
              ("🌐", c.t("Français et anglais", "French and English"), c.t("La langue suit celle de votre système, modifiable à tout moment.", "The language follows your system's, changeable at any time.")),
-             ("⚡", c.t("Léger", "Lightweight"), c.t("Démarre vite, tourne sur un PC modeste, s'installe en quelques secondes.", "Starts fast, runs on a modest PC, installs in seconds."))]
+             ("⚡", c.t("Simple à installer", "Easy to install"), c.t("Un installateur, aucune dépendance à installer vous-même, mises à jour intégrées.", "One installer, nothing to install yourself, built-in updates."))]
     featg = "".join(f'<article class="feat"><div class="ic">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i, t, d in feats)
     Y, N, M = '<span class="yes">✔</span>', '<span class="no">✘</span>', '<span class="mid">≈</span>'
     rows = [(c.t("Prix", "Price"), c.t("Gratuit", "Free"), c.t("Payant (licence)", "Paid (licence)"), c.t("Gratuit", "Free")),
@@ -149,7 +149,7 @@ def home(c):
             (c.t("Débogueur intégré", "Built-in debugger"), Y, Y, Y),
             (c.t("Exercices corrigés intégrés", "Built-in graded exercises"), c.t(f"{Y} {D['exercises']}", f"{Y} {D['exercises']}"), N, N),
             (c.t("Documentation et erreurs en français", "Docs and errors in French"), Y, M, M),
-            (c.t("Taille et rapidité de démarrage", "Size and start-up speed"), c.t(f"{Y} très léger", f"{Y} very light"), c.t(f"{N} lourd", f"{N} heavy"), M),
+            (c.t("Installation", "Installation"), c.t(f"{Y} simple et rapide", f"{Y} simple and quick"), c.t(f"{N} volumineuse", f"{N} large"), M),
             (c.t("Aucune donnée envoyée", "No data sent"), Y, M, Y)]
     tbl = "".join(f'<tr><th scope="row">{a}</th><td class="us">{b}</td><td>{m}</td><td>{o}</td></tr>' for a, b, m, o in rows)
     faq = faq_items(c)
