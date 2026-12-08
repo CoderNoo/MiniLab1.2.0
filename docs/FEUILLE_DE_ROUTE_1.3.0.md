@@ -97,6 +97,44 @@ Fenêtre propre à MiniLab (matplotlib intégré, pas de fenêtre séparée « �
 
 Barre d'état (ligne/colonne, dossier, état d'exécution) · barre d'outils rapide personnalisable · palette de commandes (Ctrl+Maj+P) · aide contextuelle sur le mot sous le curseur · sauvegarde automatique et récupération après plantage · onglets de figures · export de la documentation en PDF · mode projection pour les cours · nouvelle icône et système de design unique (1.3.0 final).
 
+## 6 bis. Taille et position de la fenêtre au lancement
+
+Aujourd'hui MiniLab ne s'en occupe pas : la taille dépend d'Edge (donc du hasard). Comportement prévu :
+1. **Première ouverture** : fenêtre centrée sur l'écran, environ 85 % de la zone de travail (sans recouvrir la barre des tâches) ; si l'écran est petit (< 1280 × 720), fenêtre **maximisée**.
+2. **Ensuite** : MiniLab **retrouve la dernière taille, la dernière position et l'état maximisé**, mémorisés à la fermeture (et pendant les changements, sans ralentir).
+3. **Sécurité** : si l'écran de la dernière fois n'existe plus (écran externe débranché, résolution changée) ou si la fenêtre sortirait de l'écran, retour automatique à la disposition par défaut ; taille minimale imposée (rien d'illisible).
+4. **Plusieurs fenêtres** : les suivantes sont décalées en cascade, jamais l'une exactement sur l'autre.
+5. Réglage « Au lancement » : retrouver la dernière taille (défaut) / toujours maximisée / toujours taille standard. Mise à l'échelle écran (125 %, 150 %) respectée.
+6. Mise en œuvre : avec Edge allégé (étape A) par les options de position et de taille ; avec la fenêtre native (C) directement.
+
+## 6 ter. Paramètres prévus (réorganisés par catégories, avec recherche et « Rétablir »)
+
+| Catégorie | Réglages |
+|---|---|
+| Général | Langue (automatique/FR/EN) · Au lancement : taille de fenêtre, rouvrir les fichiers et la séance, écran de démarrage · Dossier de travail par défaut · Confirmer avant de quitter avec des fichiers non enregistrés |
+| Apparence | Thème (clair, sombre, contraste élevé, automatique) · Taille et police du texte (éditeur, console) · Densité de l'interface · Couleurs de la syntaxe · Mode projection · Animations réduites |
+| Éditeur | Indentation (taille, espaces/tabulations) · Numéros de ligne · Retour à la ligne · Coloration des parenthèses · Complétion et suggestions (activer, délai) · Enregistrement automatique (délai) · Fin de ligne · Règle de colonne |
+| Exécution | Format d'affichage par défaut (short, long…) · Limite de temps d'un programme · Limite de mémoire · Nombre maximal de lignes de sortie · Afficher le temps d'exécution · Effacer la console avant chaque exécution |
+| Graphiques | Thème, taille, résolution d'export, ouverture en onglet ou fenêtre, police, grille par défaut |
+| Fichiers | Ouverture des .m par double-clic (même fenêtre/nouvelle/demander) · Associations (.m, .mat) · Dossiers favoris · Fichiers récents (nombre, vider) · Sauvegardes automatiques |
+| Aide et apprentissage | Mode examen (aide, suggestions et exemples masqués) · Niveau d'explications des erreurs · Astuces au démarrage |
+| Confidentialité et mises à jour | Mode fantôme · Mises à jour (automatique, notifier seulement, jamais) · Rapport d'erreur · Effacer les données locales |
+| Avancé | Dossier des données · Journal de diagnostic · Export/import de tous les réglages · Tout réinitialiser · Options d'expérimentation |
+
+## 6 quater. Principe « filet de sécurité » : prévoir l'imprévu
+
+Règle de conception : **aucune situation inconnue ne doit détruire le travail de l'utilisateur ni laisser MiniLab figé ou muet.** Pour tout cas non prévu, le comportement par défaut est : *limiter les dégâts, garder le travail, expliquer, permettre de continuer.*
+
+1. **Isolation** : chaque programme tourne dans son propre fil avec limite de temps, de mémoire et de taille de sortie (réglables). Dépassement → arrêt propre + message clair, jamais un blocage.
+2. **Aucune erreur interne ne remonte brute** : tout « bug MiniLab » est attrapé à la frontière (exécution, fenêtre, serveur) et devient un message lisible « Ceci est une erreur de MiniLab, pas de votre programme » + rapport anonyme à copier ; l'application continue.
+3. **Le travail est protégé avant tout** : enregistrement automatique des fichiers modifiés (copie de récupération, jamais à la place de l'original), séance restaurée après plantage, écriture de fichiers toujours « atomique » (fichier temporaire puis remplacement), corbeille plutôt que suppression définitive.
+4. **Actions dangereuses = confirmation** : `delete`, `rmdir`, `system`, écrasement d'un fichier existant, `clear all` avec variables non enregistrées.
+5. **Dégradation douce** : si un composant manque (WebView2/Qt, police, imprimante, écran, droits d'écriture, réseau), MiniLab bascule sur une solution de repli et le dit ; il ne s'arrête pas.
+6. **Entrées hostiles ou absurdes** : fichiers énormes, binaires, encodages inconnus, noms interdits, chemins très longs, tableaux démesurés, récursion infinie, sorties infinies → limites et messages ; testés par fuzzing.
+7. **Mise à jour** : toujours retour à la version qui marche si quelque chose échoue (déjà en place) ; jamais de mise à jour pendant un calcul.
+8. **Journal local lisible** (aucune donnée envoyée) et **mode sans échec** (`--securise`) : démarre sans séance, sans réglages, sans extensions, pour dépanner.
+9. **Relecture à chaque version** : une liste « et si… ? » (disque plein, fichier verrouillé, deux fenêtres qui écrivent le même fichier, horloge fausse, nom de dossier accentué, profil Windows avec espace…) transformée en tests automatiques.
+
 ## 7. Ce qui manque encore (liste franche)
 
 Annuler/rétablir fiable partout · sauvegarde automatique et récupération après plantage · arrêt d'un calcul long (bouton Stop toujours efficace, délai maximal) · saisies `input`/`keyboard` · dossier courant, `addpath`, explorateur de fichiers intégré · `save`/`load` .mat compatibles · impression et export PDF/HTML d'un script avec ses résultats (« publier ») · raccourcis clavier personnalisables + aide-mémoire · accessibilité (navigation au clavier, contraste, mise à l'échelle écran) · confirmation avant les commandes dangereuses (`delete`, `system`, `rmdir`) · protection contre la mémoire saturée (tableaux démesurés) · console qui reste fluide avec de très longues sorties · diagnostic et journal local · installateurs plus dignes de confiance (signature de code gratuite pour logiciels ouverts, à étudier ; déclaration des faux positifs aux antivirus) · mode d'emploi PDF et guide de démarrage.
