@@ -4,18 +4,29 @@ Objectif : une version **complète, optimisée et fiable**, qui reste la référ
 Elle sera livrée en **plusieurs étapes** (1.3.0-A … E), chacune testée et publiée comme une mise à jour normale ; le numéro 1.3.0 est annoncé quand la dernière étape est terminée.
 Règle de cohérence : un même vocabulaire, les mêmes icônes, les mêmes boutons et les mêmes boîtes de dialogue partout ; **aucun onglet n'existe s'il n'apporte pas de vrais outils**.
 
-## 1. Le problème Edge (poids et « natif »)
+## 0. Rappel des directives déjà données (à ne pas perdre)
 
-**Constat honnête.** MiniLab affiche son interface dans Edge/Chrome (`--app=`). Le gestionnaire des tâches voit donc plusieurs processus « Microsoft Edge » (≈ 6 à 8, 300 à 600 Mo en tout) en plus de MiniLab. Aujourd'hui MiniLab ne passe **aucune option** à Edge : il charge le profil habituel de l'utilisateur (extensions, synchronisation, mises à jour en tâche de fond). Le mot « léger » du site doit donc être nuancé (corrigé dans le site dès maintenant).
+Tout ce qui suit fait partie de 1.3.0, en plus de la feuille de route : **grand changement de style (système de design unique)** · **nouvelle icône** · **onglet Applications** (mini-applications : régression, ajustement, équations différentielles, statistiques…) · **modes projection et examen** · **export de la documentation en PDF** · barre d'état · barre d'outils rapide · plan du fichier · aide contextuelle · figures en onglets · réglages améliorés · tables/datetime/categorical · tableaux N-D · fenêtres et boîtes de dialogue toutes harmonisées (accueil, « Quoi de neuf », mises à jour, démarrage) · mise à jour fiable, vérifiée, avec retour automatique à la version qui marche · aucune donnée envoyée, mode fantôme · installateurs de confiance · « TOUT DOIT ÊTRE COHÉRENT » · résultat **professionnel**.
 
-| Étape | Action | Gain attendu | Risque |
-|---|---|---|---|
-| A. Rapide (1.3.0-A) | Lancer Edge avec un **profil dédié** (`--user-data-dir`), `--disable-extensions`, `--disable-sync`, `--disable-background-networking`, `--disable-component-update`, `--no-first-run`, limite de processus de rendu | Moins de processus et de mémoire, démarrage plus rapide, aucune extension ni pub, fenêtre vraiment à part | Faible |
-| B. Natif (1.3.0-B) | Fenêtre **WebView2** intégrée (module `pywebview` ou appel direct par ctypes) : vraie fenêtre MiniLab, sans barre d'adresse ni profil Edge visible, icône et titre à nous, **boîtes Ouvrir/Enregistrer natives**, glisser-déposer qui donne le **chemin réel** du fichier, menu natif | Aspect et comportement d'un vrai logiciel Windows ; Edge n'est plus « ouvert », seul le composant WebView2 (déjà installé sur Windows 11 et la plupart des Windows 10) tourne | Moyen : à tester sur Windows ; repli automatique sur l'étape A si WebView2 manque |
-| C. Mesure (1.3.0-B) | Écran « Diagnostic » : mémoire, processus, temps de démarrage, objectifs chiffrés | On mesure au lieu de deviner | Nul |
-| D. Plus tard (post-1.3) | Interface réellement native (Qt) : très lourd (fichiers ≈ 100 Mo de plus) et réécriture complète. **Non retenu** : l'étape B donne l'essentiel du « natif » sans ce coût. | – | – |
+## 1. La RAM : sortir d'Edge
 
-Objectifs : démarrage < 2 s, mémoire au repos < 250 Mo (A) puis < 200 Mo (B), installateur ≤ taille actuelle.
+**Constat.** MiniLab affiche son interface dans Edge/Chrome. Edge démarre plusieurs processus (navigateur, rendu, GPU, réseau, utilitaires) : en général plusieurs centaines de Mo (estimation 400–700 Mo ; à mesurer sur votre PC), sans aucune option de MiniLab pour l'alléger. De plus, tous les appareils n'ont pas le même navigateur.
+
+**Décision proposée : une interface native Qt (PySide6), livrée avec MiniLab.**
+- Une application Qt ordinaire consomme environ 80–150 Mo (estimation), **un seul processus**, aucune dépendance à Edge ni à un navigateur : même rendu sur tous les PC Windows et Linux.
+- Vrai logiciel : fenêtre, menus, clic droit, boîtes Ouvrir/Enregistrer, glisser-déposer des vrais fichiers, barre des tâches, raccourcis, fermeture et confirmations **de MiniLab** (plus rien venant d'Edge), éditeur de code natif rapide (grands fichiers), graphiques matplotlib intégrés dans la fenêtre.
+- On **garde tout le moteur** (interpréteur, fonctions, documentation, exercices, mise à jour signée) ; seule la couche d'affichage est réécrite.
+- Coût : installateur plus gros (≈ +60 à 90 Mo une fois les modules Qt inutiles retirés) mais **moins de mémoire en fonctionnement**. Interface à réécrire entièrement (c'est le gros du travail de 1.3.0).
+
+**Contrainte importante : les mises à jour par .zip ne peuvent pas apporter Qt** (liste blanche : seulement des .py et fichiers d'interface). Donc :
+1. **Un nouvel installateur** (avec Qt) est publié d'abord, **encore avec l'interface actuelle** : les utilisateurs le réinstallent une fois.
+2. L'interface Qt arrive ensuite **par mise à jour normale** ; si Qt est absent (ancienne installation), MiniLab reste sur l'interface actuelle et propose le nouvel installateur. Jamais de blocage.
+
+**Pont immédiat (1.3.0-A) :** en attendant, Edge est lancé avec un profil dédié et sans extensions/synchronisation/tâches de fond (gain de RAM réel, sans risque).
+
+**Comment je teste sans Windows :** ici je n'ai pas d'écran ni de Qt ; je construis donc sur GitHub (Windows et Linux, Qt en mode « offscreen ») : tests automatiques de chaque fenêtre, captures d'écran de chaque écran, vérification des menus clic droit. Le comportement réel sous Windows reste vérifié par votre liste de contrôle, par blocs.
+
+**Objectifs mesurés :** démarrage < 2 s · RAM au repos < 150 Mo · un seul processus visible · fermeture propre sans interaction Edge.
 
 ## 2. Ouverture des fichiers .m (double-clic)
 
@@ -42,7 +53,25 @@ Principe : **chaque onglet = une catégorie de travail**, avec au moins 5 groupe
 | **Graphiques** | Galerie de types (plot, barres, histogramme, surface, contour, polaire, boîte…) · Style (couleurs, lignes, marqueurs, axes, légende) · **Figures en onglets** · Export PNG/SVG/PDF · Barre d'outils zoom/mesure |
 | **Calcul** | **Assistants qui écrivent le code** : équations (fzero/fsolve), systèmes linéaires, optimisation (fminsearch/fminunc/linprog), intégrales, équations différentielles (ode45), interpolation et ajustement de courbes, polynômes, transformées de Fourier |
 | **Apprendre** | Exercices (étendus à ≥ 60, par niveau et thème) · Parcours guidés · Défis chronométrés · Mode examen · Cours courts intégrés avec exemples exécutables |
-| **Affichage** | Thèmes (clair, sombre, contraste), taille du texte, disposition des panneaux, mode projection, plein écran |
+| **Applications** | Mini-applications à formulaire : régression/ajustement de courbes, résolution d'équations, équations différentielles, statistiques descriptives et tests, analyse de signal, conversions d'unités, calculatrice matricielle · chacune affiche le résultat, le graphique **et le code .m équivalent** |
+| **Affichage** | Thèmes (clair, sombre, contraste élevé), taille du texte, disposition des panneaux, **mode projection**, **mode examen** (aide et suggestions masquées), plein écran |
+
+### Clic droit (menus contextuels) à compléter partout
+
+| Zone | Entrées prévues |
+|---|---|
+| Éditeur | Couper/Copier/Coller · Annuler/Rétablir · Exécuter la sélection · Aide sur « mot » · Aller à la définition · Commenter/Décommenter · Indenter · Point d'arrêt · Mettre en majuscules/minuscules · Insérer un extrait |
+| Fenêtre de commande | Copier · Sélectionner tout · Effacer · Ré-exécuter la commande · Enregistrer la séance en texte |
+| Historique | Exécuter · Copier · Insérer dans l'éditeur · Supprimer |
+| Variables | Afficher · Modifier · Renommer · Dupliquer · Tracer · Copier le nom · Enregistrer en .mat · Supprimer |
+| Onglets de fichiers | Fermer · Fermer les autres · Copier le chemin · Ouvrir le dossier · Ouvrir dans une nouvelle fenêtre |
+| Dossiers/fichiers | Ouvrir · Exécuter · Renommer · Nouveau fichier/dossier · Supprimer (avec corbeille) · Copier le chemin · Définir comme dossier courant |
+| Figures | Copier l'image · Enregistrer · Zoom · Grille · Légende · Propriétés |
+| Documentation | Copier l'exemple · Exécuter l'exemple · Insérer dans l'éditeur |
+
+### Fenêtre des graphiques (refonte)
+
+Fenêtre propre à MiniLab (matplotlib intégré, pas de fenêtre séparée « étrangère ») : barre d'outils MiniLab (zoom, déplacement, mesure, grille, légende), **figures en onglets**, éditeur de propriétés (titres, axes, couleurs, épaisseur, marqueurs), export PNG/SVG/PDF, copie dans le presse-papiers, thème clair/sombre assorti, rotation 3D à la souris.
 
 ## 4. Le moteur : plus complet, plus proche de Matlab
 
@@ -68,14 +97,19 @@ Principe : **chaque onglet = une catégorie de travail**, avec au moins 5 groupe
 
 Barre d'état (ligne/colonne, dossier, état d'exécution) · barre d'outils rapide personnalisable · palette de commandes (Ctrl+Maj+P) · aide contextuelle sur le mot sous le curseur · sauvegarde automatique et récupération après plantage · onglets de figures · export de la documentation en PDF · mode projection pour les cours · nouvelle icône et système de design unique (1.3.0 final).
 
-## 7. Découpage proposé
+## 7. Ce qui manque encore (liste franche)
 
-| Étape | Contenu | Se publie par mise à jour ? |
+Annuler/rétablir fiable partout · sauvegarde automatique et récupération après plantage · arrêt d'un calcul long (bouton Stop toujours efficace, délai maximal) · saisies `input`/`keyboard` · dossier courant, `addpath`, explorateur de fichiers intégré · `save`/`load` .mat compatibles · impression et export PDF/HTML d'un script avec ses résultats (« publier ») · raccourcis clavier personnalisables + aide-mémoire · accessibilité (navigation au clavier, contraste, mise à l'échelle écran) · confirmation avant les commandes dangereuses (`delete`, `system`, `rmdir`) · protection contre la mémoire saturée (tableaux démesurés) · console qui reste fluide avec de très longues sorties · diagnostic et journal local · installateurs plus dignes de confiance (signature de code gratuite pour logiciels ouverts, à étudier ; déclaration des faux positifs aux antivirus) · mode d'emploi PDF et guide de démarrage.
+
+## 8. Découpage et ordre
+
+| Étape | Contenu | Livraison |
 |---|---|---|
-| **1.3.0-A** | Qualité (corpus, test de chaque onglet, CI Windows) · Edge allégé · double-clic complet (instance unique, choix, Maj) | oui (le lanceur : nouvel installateur) |
-| **1.3.0-B** | Fenêtre native WebView2 · Diagnostic · Affichage (thèmes, plan, barre d'état) | oui + installateur |
-| **1.3.0-C** | Onglets Éditeur, Déboguer, Données, Graphiques refaits avec leurs vrais outils | oui |
-| **1.3.0-D** | Moteur : N-D, types, table/datetime, fonctions manquantes, performance | oui |
-| **1.3.0-E** | Calcul (assistants), Apprendre (60 exercices, parcours, examen), design final, documentation PDF | oui → **1.3.0** |
+| **1.3.0-A** | Qualité (corpus, tests de chaque bouton, CI Windows) · Edge allégé · double-clic complet (instance unique, choix, Maj) · correctifs | mise à jour ; lanceur seulement avec nouvel installateur |
+| **1.3.0-B** | **Installateurs avec Qt** (interface encore actuelle) · système de design (jetons, icônes, nouvelle icône) · Diagnostic | **nouvel installateur** |
+| **1.3.0-C** | Interface native : fenêtre principale, éditeur, console, variables, historique, dossiers, menus, clic droit, barre d'état, raccourcis, démarrage et fermeture | mise à jour |
+| **1.3.0-D** | Graphiques (fenêtre refaite), onglets Données, Déboguer, Éditeur, Exercices, Affichage (thèmes, projection, examen) | mise à jour |
+| **1.3.0-E** | Moteur (N-D, types, table/datetime, fonctions manquantes, performance) · Applications · Calcul · documentation PDF | mise à jour |
+| **1.3.0** | Passe finale : cohérence, essais Windows complets, éventuelles corrections, publication | annonce 1.3.0 |
 
 Chaque étape : tests verts → paquet signé par vous → publication → vérification sur une copie neuve.
