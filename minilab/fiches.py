@@ -322,7 +322,7 @@ switch,case,otherwise§switch x, case v ... otherwise ... end§Choisit un bloc s
 break,continue,return§break // continue // return§Quitte la boucle, passe au tour suivant, ou sort de la fonction.§Leaves the loop, skips to the next pass, or leaves the function.§for k = 1:5, if k == 3, break, end, disp(k), end
 function§function [s1, s2] = nom(e1, e2) ... end§Définit une fonction, dans un fichier nom.m.§Defines a function, in a file name.m.§
 try,catch§try ... catch err ... end§Récupère une erreur sans arrêter le programme.§Handles an error without stopping the program.§try, x = [1 2]; x(5), catch err, disp(err.message), end
-global§global x y§Partage une variable entre la session et des fonctions.§Shares a variable between the session and functions.§global G; G = 9.81
+global,persistent§global x y // persistent n§global partage une variable entre la session et des fonctions ; persistent garde une valeur entre deux appels d'une fonction.§global shares a variable between the session and functions; persistent keeps a value between calls of a function.§global G; G = 9.81
 end§end§Termine un bloc ; dans un indice, désigne le dernier élément.§Closes a block; inside an index, means the last element.§x = 1:5; x(end)
 +,-§a + b // a - b§Addition et soustraction.§Addition and subtraction.§[1 2] + 10
 *,.*§A * B // a .* b§* produit matriciel ; .* produit élément par élément.§* is the matrix product; .* is element-wise.§[1 2; 3 4] .* [2 2; 2 2]
@@ -380,6 +380,12 @@ def _parse():
                 functions[target]["guide"] = guide
                 extra = [c for c, _, _ in guide.get("pas", []) if c not in functions[target].get("examples", [])]
                 functions[target]["guide_codes"] = extra
+    from .guides_langage import GUIDES_LANGAGE
+    for name, guide in GUIDES_LANGAGE.items():
+        for target in name.split(","):
+            if target in language:
+                language[target]["guide"] = guide
+                language[target]["guide_codes"] = [c for c, _, _ in guide["pas"]]
     return functions, categories, language
 
 
