@@ -69,6 +69,7 @@ class Session:
                     history = json.load(f)
             except (OSError, ValueError):
                 history = []
+        self.timed_out, self.run_id = False, 0
         self.history = [str(x) for x in history][-500:] if isinstance(history, list) else []
         donnees.drop_obsolete()
         if not self.settings["historique"]:
@@ -188,6 +189,17 @@ class Session:
         while not self.answers.empty():
             self.answers.get()
         self.output_size = 0
+        self.timed_out = False
+        limit = self.settings.get("limite_temps", 0)
+        self.run_id += 1
+        if limit:                                # filet de sécurité : durée maximale d'un programme (réglable, 0 = aucune)
+            def too_long(mine=self.run_id):
+                if self.busy and self.run_id == mine:
+                    self.timed_out = True
+                    self.it.stop = True
+            timer = threading.Timer(limit, too_long)
+            timer.daemon = True
+            timer.start()
         threading.Thread(target=self._work, args=(code, filename), daemon=True).start()
         return True
 
@@ -198,11 +210,16 @@ class Session:
         except MError as e:
             self.emit("error", **self.describe(e, code, filename))
         except KeyboardInterrupt:
-            self.emit("error", message="Exécution interrompue par l'utilisateur.", file=None, line=None)
+            if self.timed_out:
+                self.emit("error", message=f"Temps maximal dépassé ({self.settings.get('limite_temps')} s) : exécution arrêtée. "
+                          "Vous pouvez changer cette limite dans les Paramètres.", file=None, line=None)
+            else:
+                self.emit("error", message="Exécution interrompue par l'utilisateur.", file=None, line=None)
         except Exception as e:
             traceback.print_exc()
             seance.note(traceback.format_exc())
-            self.emit("error", message=f"Erreur interne : {e}", file=None, line=None)
+            self.emit("error", message=f"Erreur interne de MiniLab (ce n'est pas une faute de votre programme) : {type(e).__name__}: {e}. "
+                      "Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).", file=None, line=None)
         finally:
             if debugging:
                 self.it.debug = None
@@ -674,6 +691,10 @@ def make_server(files=(), port=0):
     sys.setrecursionlimit(12000)                 # récursion .m jusqu'à 500 appels
     threading.stack_size(64 * 1024 * 1024)
     files = [os.path.abspath(f) for f in files if f.lower().endswith(".m")]
+    if "--securise" in sys.argv and not os.environ.get("MINILAB_RESTART"):
+        # mode sans échec : données temporaires et vides (ni séance, ni réglages, ni historique) ; vos fichiers ne sont pas touchés
+        import tempfile
+        os.environ["MINILAB_DATA"] = tempfile.mkdtemp(prefix="minilab_securise_")
     again = os.environ.pop("MINILAB_RESTART", "")
     secondary = "--nouvelle-fenetre" in sys.argv
     if not again and not secondary:

@@ -1,6 +1,11 @@
 /* Traductions : texte français affiché -> anglais. « {} » = partie variable. */
 "use strict";
 window.ENGLISH = {
+"Erreur interne de MiniLab (ce n'est pas une faute de votre programme) : {}: {}. Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).": "Internal MiniLab error (not a fault in your program): {}: {}. Your work is kept. You can carry on; if it happens again, copy the error report (Help).",
+"Ouvrir dans une nouvelle fenêtre MiniLab": "Open in a new MiniLab window",
+"Temps maximal dépassé ({} s) : exécution arrêtée. Vous pouvez changer cette limite dans les Paramètres.": "Time limit exceeded ({} s): execution stopped. You can change this limit in Settings.",
+"Durée maximale d'un programme (secondes)": "Maximum program duration (seconds)",
+"0 = aucune limite ; le bouton Stop reste toujours disponible": "0 = no limit; the Stop button is always available",
 "Retrouver la dernière taille et position": "Restore the last size and position",
 "Toujours maximisée": "Always maximized",
 "Toujours à la taille standard": "Always standard size",

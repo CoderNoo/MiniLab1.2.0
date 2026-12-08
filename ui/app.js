@@ -979,6 +979,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    limite_temps: el("input", {type: "number", min: 0, max: 86400, value: settings.limite_temps || 0}),
     fenetre_lancement: select(settings.fenetre_lancement, [["derniere", "Retrouver la dernière taille et position"], ["maximisee", "Toujours maximisée"], ["standard", "Toujours à la taille standard"]]),
     ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
     propositions: check("propositions"), verification: check("verification"),
@@ -988,7 +989,7 @@ function openSettings(startTab = 0) {
     maj_auto: check("maj_auto")};
   const row = (text, control, help) => el("label", {className: "row"}, el("span", {}, text, help ? el("small", {textContent: help}) : ""), control);
   const info = el("p", {className: "error"});
-  const read = () => Object.fromEntries(Object.entries(f).map(([k, c]) => [k, c.type === "checkbox" ? c.checked : k === "police" ? parseInt(c.value, 10) || 14 : c.value.trim()]));
+  const read = () => Object.fromEntries(Object.entries(f).map(([k, c]) => [k, c.type === "checkbox" ? c.checked : k === "police" ? parseInt(c.value, 10) || 14 : k === "limite_temps" ? Math.max(0, parseInt(c.value, 10) || 0) : c.value.trim()]));
   const apply = async () => { settings = (await api("settings", {settings: read()})).settings; applySettings(); scheduleCheck(50); };
   const guard = fn => async () => { info.textContent = "Patientez…"; try { await fn(); } catch (e) { info.textContent = e.message; } };
   const button = (text, fn) => el("button", {textContent: text, onclick: guard(fn)});
@@ -1021,6 +1022,7 @@ function openSettings(startTab = 0) {
     ["💾 Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
       row("Dossier de travail par défaut", f.dossier),
+      row("Durée maximale d'un programme (secondes)", f.limite_temps, "0 = aucune limite ; le bouton Stop reste toujours disponible"),
       row("Fenêtre au lancement", f.fenetre_lancement, "Taille et position de MiniLab à l'ouverture"),
       row("Fichier .m ouvert depuis l'Explorateur", f.ouverture, "Double-clic, « Ouvrir avec », glisser sur l'icône"),
       isWindows ? button("Associer les fichiers .m à MiniLab (double-clic + icône)", async () => {
