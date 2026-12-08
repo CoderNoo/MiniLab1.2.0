@@ -1,6 +1,11 @@
 /* Traductions : texte français affiché -> anglais. « {} » = partie variable. */
 "use strict";
 window.ENGLISH = {
+"Retrouver la dernière taille et position": "Restore the last size and position",
+"Toujours maximisée": "Always maximized",
+"Toujours à la taille standard": "Always standard size",
+"Fenêtre au lancement": "Window at launch",
+"Taille et position de MiniLab à l'ouverture": "Size and position of MiniLab when it opens",
 "SHA-256 identique à celui annoncé :": "SHA-256 identical to the announced one:",
 "Adresse officielle vérifiée": "Official address verified",
 "Adresse officielle vérifiée · signature de l'auteur valide": "Official address verified · author's signature valid",

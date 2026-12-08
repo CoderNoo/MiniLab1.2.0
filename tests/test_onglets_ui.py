@@ -6,6 +6,7 @@ except ImportError:
     print("Playwright absent : test ignoré"); raise SystemExit(0)
 os.environ["MINILAB_DATA"]=tempfile.mkdtemp()
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),".."))
+os.environ["MINILAB_SANS_FENETRE"] = "1"
 from minilab.serveur import make_server
 srv,url=make_server([]); threading.Thread(target=srv.serve_forever,daemon=True).start()
 from playwright.sync_api import sync_playwright

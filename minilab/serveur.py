@@ -19,7 +19,7 @@ from .fiches import CATEGORIES, FUNCTIONS, LANGUAGE_HELP
 from .fiches_plus import CATEGORY_NOTES
 from .sorties import SORTIES
 from . import garde, icone_windows
-from . import donnees, maj, seance
+from . import donnees, fenetre, maj, seance
 from .conseils import advice, check
 from .analyse import MError, KEYWORDS, parse
 from .interpreteur import Interpreter
@@ -229,6 +229,9 @@ class Session:
         it = self.it
         if name == "ping":
             return {"minilab": True}
+        if name == "geometry":                  # taille et position de la fenêtre, pour la prochaine ouverture
+            fenetre.remember(d)
+            return {"ok": True}
         if name == "openfiles":                 # second clic sur l'icône avec un fichier
             files = [str(f) for f in d["files"]]
             alive = time.monotonic() - self.activity["last"] < 30      # une fenêtre est bien ouverte
@@ -653,6 +656,18 @@ def running_instance(files):
         return None, False
 
 
+def start_window(url, extra):
+    """Ouvre la fenêtre depuis ce module (donc améliorable par mise à jour). False en cas d'échec : le lanceur prend le relais."""
+    if os.environ.get("MINILAB_SANS_FENETRE") == "1":       # essais automatiques
+        return False
+    try:
+        threading.Timer(0.2, fenetre.open_window, (url, extra)).start()
+        return True
+    except Exception:
+        seance.note(traceback.format_exc())
+        return False
+
+
 def make_server(files=(), port=0):
     sys.setrecursionlimit(12000)                 # récursion .m jusqu'à 500 appels
     threading.stack_size(64 * 1024 * 1024)
@@ -662,6 +677,8 @@ def make_server(files=(), port=0):
     if not again and not secondary:
         url, alive = running_instance(files)
         if url:
+            if not alive and "--sans-fenetre" not in sys.argv:       # aucune fenêtre ouverte : on en ouvre une (position mémorisée)
+                alive = start_window(url, 0)
             return AlreadyRunning(alive), url
     session = Session(work_folder(donnees.settings()))
     session.secondary = secondary
@@ -790,4 +807,6 @@ def make_server(files=(), port=0):
                 return
 
     threading.Thread(target=watch, daemon=True).start()
+    if not again and "--sans-fenetre" not in sys.argv:
+        server.alive = start_window(url, 1 if secondary else 0)      # True : le lanceur n'ouvre rien lui-même
     return server, url

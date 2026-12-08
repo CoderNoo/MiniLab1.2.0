@@ -979,6 +979,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    fenetre_lancement: select(settings.fenetre_lancement, [["derniere", "Retrouver la dernière taille et position"], ["maximisee", "Toujours maximisée"], ["standard", "Toujours à la taille standard"]]),
     ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
     propositions: check("propositions"), verification: check("verification"),
     rouvrir: check("rouvrir"), variables: check("variables"), historique: check("historique"),
@@ -1020,6 +1021,7 @@ function openSettings(startTab = 0) {
     ["💾 Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
       row("Dossier de travail par défaut", f.dossier),
+      row("Fenêtre au lancement", f.fenetre_lancement, "Taille et position de MiniLab à l'ouverture"),
       row("Fichier .m ouvert depuis l'Explorateur", f.ouverture, "Double-clic, « Ouvrir avec », glisser sur l'icône"),
       isWindows ? button("Associer les fichiers .m à MiniLab (double-clic + icône)", async () => {
         const r = await api("associate");
@@ -1428,6 +1430,17 @@ addEventListener("keydown", e => {
   else if (ctrl && k === "l") clearConsole();
   else if (ctrl && k === "r" && t === src) src.dispatchEvent(new KeyboardEvent("keydown", {key: "/", ctrlKey: true}));
 });
+// taille et position de la fenêtre : mémorisées pour la prochaine ouverture (envoyées seulement si elles changent)
+let geoLast = "", geoTimer = 0;
+function reportGeometry() {
+  if (quitting || document.hidden) return;
+  const max = outerWidth >= screen.availWidth - 4 && outerHeight >= screen.availHeight - 4;
+  const g = {w: outerWidth, h: outerHeight, x: screenX, y: screenY, max};
+  const key = JSON.stringify(g);
+  if (key !== geoLast) { geoLast = key; api("geometry", g).catch(() => {}); }
+}
+addEventListener("resize", () => { clearTimeout(geoTimer); geoTimer = setTimeout(reportGeometry, 700); });
+setInterval(reportGeometry, 4000);      // un déplacement ne déclenche aucun événement
 addEventListener("beforeunload", e => { if (!quitting && docs.some(d => d.content !== d.saved)) e.preventDefault(); });
 addEventListener("pagehide", () => {
   if (quitting) return;
