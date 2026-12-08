@@ -236,7 +236,7 @@ class Session:
             files = [str(f) for f in d["files"]]
             alive = time.monotonic() - self.activity["last"] < 30      # une fenêtre est bien ouverte
             mode = self.settings["ouverture"]
-            if mode == "nouvelle":
+            if mode == "nouvelle" and alive:                 # sans fenêtre ouverte, le fichier s'ouvre simplement
                 spawn_window(files)
                 return {"ok": True, "alive": True}      # la nouvelle fenêtre s'ouvre toute seule
             if mode == "demander" and alive:
@@ -569,6 +569,8 @@ def associate():
     put("MiniLab.m\\DefaultIcon", file_icon() + ",0")
     put("MiniLab.m\\shell\\open", "Ouvrir avec MiniLab")
     put("MiniLab.m\\shell\\open\\command", command)
+    put("MiniLab.m\\shell\\opennew", "Ouvrir dans une nouvelle fenêtre MiniLab")        # clic droit sur un fichier .m
+    put("MiniLab.m\\shell\\opennew\\command", command.replace(' "%1"', ' --nouvelle-fenetre "%1"'))
     put(".m\\OpenWithProgids", "", "MiniLab.m")
     put("Applications\\" + exe + "\\shell\\open\\command", command)      # apparaît dans « Ouvrir avec »
     put("Applications\\" + exe + "\\SupportedTypes", "", ".m")

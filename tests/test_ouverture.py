@@ -32,6 +32,10 @@ assert s.api("openfiles", {"files": [f]})["alive"] is False and s.files_to_open 
 s.files_to_open = []
 
 s.settings = donnees.settings({"ouverture": "nouvelle"})
+s.activity["last"] = time.monotonic() - 600          # pas de fenêtre ouverte : pas de fenêtre « de plus », le lanceur ouvre la principale
+assert not s.api("openfiles", {"files": [f]})["alive"] and spawned == [] and s.files_to_open == [f]
+s.files_to_open = []
+s.activity["last"] = time.monotonic()                # une fenêtre est ouverte : nouvelle fenêtre
 assert s.api("openfiles", {"files": [f]})["alive"] and spawned == [[f]] and s.files_to_open == []
 
 s.settings = donnees.settings({"ouverture": "demander"})
