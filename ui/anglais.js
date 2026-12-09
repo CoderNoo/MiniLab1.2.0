@@ -1228,5 +1228,12 @@ window.ENGLISH = {
 "Suggestions trompeuses": "Misleading suggestions",
 "MiniLab ne propose plus « max » à la place d'une fonction que vous avez écrite vous-même.": "MiniLab no longer suggests “max” in place of a function you wrote yourself.",
 "Onglets Données": "Data tabs",
-"Données, Exercices et Déboguer": "Data, Exercises and Debug"
+"Données, Exercices et Déboguer": "Data, Exercises and Debug",
+"Chercher une fonction par mot-clé": "Search a function by keyword",
+"Console à côté": "Console beside",
+"Console à droite ou en bas": "Console on the right or at the bottom",
+"Désactive l'aide, les suggestions et les propositions": "Turns off help, suggestions and proposals",
+"Gros texte, panneaux masqués : pour projeter": "Large text, panels hidden: for projecting",
+"Plein écran": "Full screen",
+"Taille du texte d'origine": "Original text size"
 };

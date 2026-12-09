@@ -84,6 +84,7 @@ class Interpreter:
         self.on_edit = lambda path: None
         self.on_doc = None             # ouvre la documentation de l'interface
         self.lang = "fr"
+        self.exam = False             # mode examen : ni aide ni suggestions
         self.tic_time = None
 
     @property
@@ -802,7 +803,7 @@ class Interpreter:
             pass
         habits = {"print": ["fprintf", "disp"], "printf": ["fprintf"], "len": ["length"], "range": ["colon", "linspace"],
                   "average": ["mean"], "arcsin": ["asin"], "arccos": ["acos"], "arctan": ["atan"], "ln": ["log"]}
-        close = habits.get(name) or suggestions(name, known)
+        close = [] if self.exam else (habits.get(name) or suggestions(name, known))
         msg = f"Fonction ou variable « {name} » non reconnue."
         if close:
             msg += " Vouliez-vous dire : " + ", ".join(close) + " ?"

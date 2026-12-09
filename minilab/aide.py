@@ -87,6 +87,8 @@ def category_list(it, key):
 
 @builtin("help", "help nom", "Aide sur une fonction")
 def _help(it, a, n):
+    if getattr(it, "exam", False):
+        raise MError(say(it, "Mode examen : l\'aide est désactivée.", "Exam mode: help is disabled."))
     if not a:
         it.write(overview(it))
         return
@@ -113,6 +115,8 @@ def _help(it, a, n):
 
 @builtin("doc", "doc nom")
 def _doc(it, a, n):
+    if getattr(it, "exam", False):
+        raise MError(say(it, "Mode examen : l\'aide est désactivée.", "Exam mode: help is disabled."))
     name = text_of(a[0]).strip() if a else ""
     if name and name not in FUNCTIONS:
         _help(it, a, n)
@@ -127,6 +131,8 @@ def _doc(it, a, n):
 
 @builtin("lookfor", "lookfor mot")
 def _lookfor(it, a, n):
+    if getattr(it, "exam", False):
+        raise MError(say(it, "Mode examen : l\'aide est désactivée.", "Exam mode: help is disabled."))
     if not a:
         raise MError("lookfor attend un mot à chercher.")
     word = " ".join(text_of(v) for v in a).lower()

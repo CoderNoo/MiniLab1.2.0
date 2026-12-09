@@ -429,3 +429,5 @@ dialog.hero .actions{padding:14px 24px}
 .ex-item small { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
 .ex-list { padding: 2px; }
 #dlg button.wide{display:block;width:100%;margin:4px 0;text-align:left;padding:9px 14px}
+
+body.examen #bDocs, body.examen #bFunctions, body.examen #bTour, body.examen #bLookfor { display: none; }

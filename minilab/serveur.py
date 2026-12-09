@@ -59,7 +59,7 @@ class Session:
         self.dropped = 0
         self.settings = donnees.settings()
         self.it.long = self.settings["format"]
-        self.it.lang = self.settings["langue_effective"]
+        self.it.lang = self.settings["langue_effective"]; self.it.exam = self.settings["examen"]
         maj.GHOST = self.settings["fantome"]
         history = donnees.load("historique.json", None)
         if history is None:                       # reprise de l'historique de la version 1.0
@@ -291,7 +291,7 @@ class Session:
                 donnees.remove("reglages.json")
                 self.settings = donnees.settings()
                 it.long = "short"
-                it.lang = self.settings["langue_effective"]
+                it.lang = self.settings["langue_effective"]; it.exam = self.settings["examen"]
                 maj.GHOST = self.settings["fantome"]
                 stored = donnees.load("seance.json", None)
                 if isinstance(stored, dict):
@@ -475,7 +475,7 @@ class Session:
         if name == "settings":
             self.settings = donnees.settings(d["settings"])
             it.long = self.settings["format"]
-            it.lang = self.settings["langue_effective"]
+            it.lang = self.settings["langue_effective"]; it.exam = self.settings["examen"]
             maj.GHOST = self.settings["fantome"]
             if not self.settings["historique"]:
                 donnees.remove("historique.json")

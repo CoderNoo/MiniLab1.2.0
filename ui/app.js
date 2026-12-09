@@ -817,7 +817,16 @@ async function quit() {
 let quitting = false;
 
 /* ---------------------------------------------------------------- paramètres et mises à jour */
+let beforeProjection = null;
+function toggleProjection() {
+  if (beforeProjection) { const [old, size] = beforeProjection; beforeProjection = null; useLayout(old, splitRatio || .6); quickSetting({police: size}); return; }
+  beforeProjection = [{...layout}, settings.police];
+  useLayout({hideLeft: true, hideRight: true}, .55); quickSetting({police: 22});
+}
 function applySettings() {
+  document.body.classList.toggle("examen", !!settings.examen);
+  if ($("vExam")) $("vExam").classList.toggle("on", !!settings.examen);
+  if ($("vProject")) $("vProject").classList.toggle("on", !!beforeProjection);
   document.body.classList.toggle("sombre", settings.theme === "sombre");
   lineHeight = Math.round(settings.police * 1.45);
   document.documentElement.style.setProperty("--fs", settings.police + "px");
@@ -1352,6 +1361,14 @@ const actions = {
   gClose: () => run("close all", {}), vLeft: () => toggle("hideLeft"), vRight: () => toggle("hideRight"), vConsole: () => toggle("hideConsole"),
   vReset: () => useLayout({left: 200, right: 330}, .6), vLayout: chooseLayout, vEditor: () => toggle("hideEditor"),
   vTheme: () => quickSetting({theme: settings.theme === "sombre" ? "clair" : "sombre"}),
+  bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie."),
+  bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
+  vFontReset: () => quickSetting({police: 14}),
+  vSide: () => { layout.side = !layout.side; applyLayout(); saveSession(); },
+  vFocus: () => zoom({hideConsole: true}),
+  vProject: toggleProjection,
+  vFull: () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { toast("Plein écran indisponible"); } },
+  vExam: () => quickSetting(settings.examen ? {examen: false, propositions: true, verification: true} : {examen: true, propositions: false, verification: false}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
   bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
   bCheck: () => openSettings(2)};
