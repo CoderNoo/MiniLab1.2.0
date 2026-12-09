@@ -133,6 +133,47 @@ function exerciseHint() {
   if (!e) return message("💡", "Pas d'exercice dans cet onglet", "Ouvrez un exercice avec le bouton « Exercices ».");
   message("💡", e.title[lang()], e.hint[lang()]);
 }
+async function openExercise(e) {
+  const head = (await api("exheader", {id: e.id, lang: settings.langue_effective})).header;
+  const name = `exercice_${e.id}.m`, i = docs.findIndex(d => d.name === name);
+  if (i >= 0) return show(i);
+  newDoc(null, head + e.start);
+  doc().name = name; tabs(); saveDrafts();
+}
+async function nextExercise(random) {
+  await loadExercises();
+  const left = exercises.filter(x => !x.done);
+  if (!left.length) return message("🏆", "Tout est réussi", "Vous avez terminé tous les exercices. Bravo !");
+  openExercise(random ? left[Math.floor(Math.random() * left.length)] : left[0]);
+}
+async function exerciseExpected() {
+  if (!exercises.length) await loadExercises();
+  const e = exOf(doc());
+  if (!e) return message("🎯", "Pas d'exercice dans cet onglet", "Ouvrez un exercice avec le bouton « Exercices ».");
+  const r = await api("exexpected", {id: e.id});
+  const lines = r.kind === "vars" ? r.items.map(([k, v]) => `${k} = ${v}`) : r.kind === "fn" ? [`Fonction : ${r.name}`, ...r.items.map(([c, v]) => `${c}  →  ${v}`)] : [`Le programme doit afficher : ${r.items[0][1]}`];
+  message("🎯", e.title[lang()], lines.join("\n"));
+}
+async function restartExercise() {
+  if (!exercises.length) await loadExercises();
+  const d = doc(), e = exOf(d);
+  if (!e) return message("🎓", "Pas d'exercice dans cet onglet", "Ouvrez un exercice avec le bouton « Exercices ».");
+  if (!await confirmBox("Remettre le code de départ ? Ce que vous avez écrit dans cet exercice sera remplacé.")) return;
+  const head = (await api("exheader", {id: e.id, lang: settings.langue_effective})).header;
+  d.content = head + e.start; src.value = d.content; tabs(); saveDrafts();
+}
+async function exerciseStats() {
+  await loadExercises();
+  const rows = [1, 2, 3].map(l => { const all = exercises.filter(e => e.level === l), ok = all.filter(e => e.done).length;
+    return el("li", {textContent: `${["Débutant", "Intermédiaire", "Avancé"][l - 1]} ${"★".repeat(l)} : ${ok} / ${all.length}`}); });
+  await modal("Bilan des exercices", el("ul", {}, ...rows), [["Fermer", null]], "📊");
+}
+async function resetExercises() {
+  if (!await confirmBox("Effacer la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.")) return;
+  await api("exreset"); await loadExercises();
+}
+Object.entries({xNext: () => nextExercise(false), xRandom: () => nextExercise(true), xExpected: exerciseExpected, xRestart: restartExercise, xStats: exerciseStats, xReset: resetExercises})
+  .forEach(([id, f]) => { $(id).onclick = () => f().catch(e => message("⚠", "Erreur", e.message)); });
 $("xList").onclick = () => chooseExercise().catch(e => message("⚠", "Erreur", e.message));
 $("xCheck").onclick = () => checkExercise().catch(e => message("⚠", "Erreur", e.message));
 $("xHint").onclick = () => { (exercises.length ? Promise.resolve() : loadExercises()).then(exerciseHint); };

@@ -166,3 +166,16 @@ def check(exercise_id, code):
         ok = text == rule[1]
         results.append({"ok": ok, "text": "Le message affiché est correct." if ok else f"Affiché : « {text} » ; attendu : « {rule[1]} »."})
     return {"ok": all(r["ok"] for r in results), "results": results}
+
+
+def expected(exercise_id):
+    """Ce que la correction attend, sans donner le programme : variables et valeurs, appels et résultats, ou texte affiché."""
+    e = BY_ID.get(exercise_id)
+    if e is None:
+        raise ValueError("Exercice inconnu.")
+    rule = e[6]
+    if rule[0] == "vars":
+        return {"kind": "vars", "items": [[k, str(v)] for k, v in rule[1].items()]}
+    if rule[0] == "fn":
+        return {"kind": "fn", "name": rule[1], "items": [[c, str(v)] for c, v in rule[2]]}
+    return {"kind": "out", "items": [["", rule[1]]]}

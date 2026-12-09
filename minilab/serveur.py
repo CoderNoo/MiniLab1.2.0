@@ -357,6 +357,11 @@ class Session:
                 if d["id"] not in done:
                     donnees.save("exercices.json", {"done": done + [d["id"]]})
             return result
+        if name == "exexpected":
+            return exercices.expected(str(d["id"]))
+        if name == "exreset":                   # recommencer : efface seulement la progression des exercices
+            donnees.save("exercices.json", {"done": []})
+            return {"ok": True}
         if name == "exheader":
             return {"header": exercices.header(exercices.BY_ID[str(d["id"])], d.get("lang", "fr"))}
         if name == "dataprev":
