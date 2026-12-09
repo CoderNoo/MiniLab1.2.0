@@ -224,9 +224,19 @@ def _round(it, a, n):
     return num(np.sign(x) * np.floor(np.abs(x) * f + 0.5) / f)
 
 
+_SCALAR_TWO = {"mod": lambda p, q: p if q == 0 else p % q,
+               "rem": lambda p, q: p if q == 0 else math.fmod(p, q)}
+
+
 def two(name, func, doc):
     @builtin(name, f"{name}(a, b)", doc)
     def f(it, args, nargout):
+        x, y = args[0], args[1]
+        if name in _SCALAR_TWO and type(x) is np.ndarray and type(y) is np.ndarray and x.shape == y.shape == (1, 1) \
+                and x.dtype == y.dtype == np.float64:                      # deux nombres ordinaires : sans passer par numpy
+            p, q = float(x[0, 0]), float(y[0, 0])
+            if p == p and q == q and abs(p) != float("inf") and abs(q) != float("inf"):
+                return np.array([[_SCALAR_TWO[name](p, q)]])
         a, b = numeric(args[0]), numeric(args[1])
         compatible(a, b, name)
         with np.errstate(all="ignore"):

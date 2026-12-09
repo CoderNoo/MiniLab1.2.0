@@ -102,6 +102,8 @@ class MapObj:
 
 
 def num(x):
+    if type(x) is float:                       # chemin rapide : un nombre Python ordinaire
+        return np.array([[x]])
     a = np.asanyarray(x)
     if not (is_int(a) or a.dtype.kind in "bc"):
         a = np.asarray(a).astype(float)

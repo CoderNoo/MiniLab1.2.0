@@ -1,6 +1,7 @@
 """Évaluation de l'arbre syntaxique."""
 import difflib
 import os
+import sys
 import numpy as np
 
 from .analyse import MError, parse
@@ -297,8 +298,77 @@ class Interpreter:
         name, chain = target
         if not chain:
             self.store(name, value)
+        elif len(chain) == 1 and chain[0][0] == "()" and self.assign_in_place(name, chain[0][1], value):
+            return
+        elif len(chain) == 1 and chain[0][0] == "{}" and self.append_cell(name, chain[0][1], value):
+            return
         else:
             self.store(name, self.assign_into(self.lookup(name), chain, value))
+
+    def assign_in_place(self, name, exprs, value):
+        """A(i) = x ou A(i, j) = x sur un tableau de réels que personne d'autre ne détient : on écrit dans
+        le tableau lui-même au lieu de le recopier (la copie rendait les boucles de remplissage quadratiques).
+        Le comptage de références garantit qu'aucune autre variable, cellule ou fonction ne le voit."""
+        if name in self.scope.globals or type(value) is not np.ndarray or value.shape != (1, 1) \
+                or value.dtype != np.float64:
+            return False
+        cur = self.scope.vars.get(name)
+        if type(cur) is not np.ndarray or cur.dtype != np.float64:
+            return False
+        exclusive = cur.base is None and sys.getrefcount(cur) == 3
+        args = self.index_args(cur, exprs)
+        if len(args) in (1, 2) and all(type(k) is np.ndarray and k.shape == (1, 1) and k.dtype == np.float64 for k in args):
+            try:
+                pos = [float(k[0, 0]) for k in args]
+                if all(x == int(x) and x >= 1 for x in pos):
+                    rows, cols = cur.shape
+                    if exclusive and len(pos) == 1 and pos[0] <= cur.size:
+                        n = int(pos[0]) - 1
+                        cur[n % rows, n // rows] = value[0, 0]
+                        return True
+                    if exclusive and len(pos) == 2 and pos[0] <= rows and pos[1] <= cols:
+                        cur[int(pos[0]) - 1, int(pos[1]) - 1] = value[0, 0]
+                        return True
+                    if len(pos) == 1 and pos[0] == cur.size + 1 and cur.ndim == 2:        # v(end+1) = x : nouveau tableau, l'ancien reste intact
+                        if cur.size == 0 and cur.shape == (0, 0):
+                            grown = np.empty((1, 1))
+                        elif rows == 1 or cols == 1:
+                            grown = np.empty((1, cur.size + 1) if rows == 1 else (cur.size + 1, 1))
+                        else:
+                            grown = None
+                        if grown is not None:
+                            flat = grown.reshape(-1)
+                            flat[:cur.size] = cur.reshape(-1)
+                            flat[cur.size] = value[0, 0]
+                            self.store(name, grown)
+                            return True
+            except (TypeError, ValueError, IndexError):
+                pass
+        self.store(name, self.set_elements(cur, args, value))      # même chemin que l'affectation ordinaire
+        return True
+
+    def append_cell(self, name, exprs, value):
+        """c{end+1} = x : construit directement le nouveau tableau de cellules (même résultat que le chemin ordinaire)."""
+        if name in self.scope.globals or len(exprs) != 1:
+            return False
+        cur = self.scope.vars.get(name)
+        if type(cur) is not Cell or cur.a.ndim != 2 or not (cur.a.shape[0] == 1 or cur.a.shape == (0, 0)):
+            return False
+        args = self.index_args(cur, exprs)
+        k = args[0] if len(args) == 1 else None
+        if type(k) is not np.ndarray or k.shape != (1, 1) or k.dtype != np.float64 or float(k[0, 0]) != cur.a.size + 1:
+            return self._assign_cell_args(name, cur, args, value)
+        grown = np.empty((1, cur.a.size + 1), dtype=object)
+        grown[0, :cur.a.size] = cur.a[0] if cur.a.size else []
+        grown[0, cur.a.size] = value
+        self.store(name, Cell(grown))
+        return True
+
+    def _assign_cell_args(self, name, cur, args, value):
+        box = np.empty((1, 1), dtype=object)
+        box[0, 0] = value
+        self.store(name, Cell(self.set_array(cur.a, args, box, lambda s: Cell.empty(*s).a)))
+        return True
 
     def field_name(self, arg):
         return text_of(self.eval(arg[1]), "Le nom du champ") if isinstance(arg, tuple) else arg
