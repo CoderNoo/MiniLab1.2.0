@@ -257,7 +257,8 @@ let debugging = false, paused = false, panel = null;
 const dbgButtons = ["dbgContinue", "dbgOver", "dbgInto", "dbgOut", "dbgStop"];
 function setPaused(on) { paused = on; for (const id of dbgButtons) $(id).disabled = !on && id !== "dbgStop" || (id === "dbgStop" && !debugging); }
 function breaksOf(d) { return d.breaks || (d.breaks = new Set()); }
-function syncBreaks() { if (debugging) api("debug_breaks", {breaks: [...breaksOf(debugDoc)]}).catch(() => {}); }
+const activeBreaks = d => d.breaksOff ? [] : [...breaksOf(d)];
+function syncBreaks() { if (debugging) api("debug_breaks", {breaks: activeBreaks(debugDoc)}).catch(() => {}); }
 function toggleBreak(line) {
   const d = doc(), b = breaksOf(d);
   b.has(line) ? b.delete(line) : b.add(line);
@@ -270,7 +271,7 @@ $("gutter").addEventListener("mousedown", e => {
 });
 $("dbgToggle").onclick = () => { const line = src.value.slice(0, src.selectionStart).split("\n").length; toggleBreak(line); };
 $("dbgClear").onclick = () => { breaksOf(doc()).clear(); render(); syncBreaks(); };
-async function startDebug(first) {
+async function startDebug(first, until = 0) {
   if (busy) return message("🐞", "Une exécution est en cours", "Arrêtez-la d'abord (Ctrl+C).");
   const d = doc();
   if (!d.content.trim() || !await save()) return;
@@ -279,10 +280,12 @@ async function startDebug(first) {
   d.runtime = null; debugDoc = d; debugging = true;
   print(">> " + (first ? "pas à pas : " : "débogage : ") + d.name.replace(/\.m$/i, "") + "\n", "echo");
   setBusy(true); setPaused(false);
-  try { if (!(await api("debug_run", {code: d.content, file: d.name, breaks: [...breaksOf(d)], first, libs: otherTabs()})).ok) { debugging = false; setBusy(false); } }
+  try { if (!(await api("debug_run", {code: d.content, file: d.name, breaks: [...new Set([...activeBreaks(d), ...(until ? [until] : [])])], first, libs: otherTabs()})).ok) { debugging = false; setBusy(false); } }
   catch (e) { debugging = false; setBusy(false); print(e.message + "\n", "err"); }
 }
+let lastPause = null;
 function drawPanel(ev) {
+  lastPause = ev;
   if (!panel) { panel = el("div", {id: "debugPanel"}); $("pos").before(panel); }
   panel.hidden = false;
   const rows = ev.vars.map(v => el("tr", {}, el("td", {textContent: v.name}), el("td", {textContent: v.value}), el("td", {textContent: v.size}), el("td", {textContent: v.class})));
@@ -301,6 +304,22 @@ window.onDebugEvent = ev => {
 };
 const dbg = cmd => () => { if (!paused) return; setPaused(false); if (panel) panel.hidden = true; debugLine = 0; render(); $("status").textContent = "Exécution en cours…"; api("debug_cmd", {cmd}).catch(() => {}); };
 $("dbgRun").onclick = () => startDebug(false);
+$("dbgUntil").onclick = () => startDebug(false, src.value.slice(0, src.selectionStart).split("\n").length);
+$("dbgOnOff").onclick = () => {
+  const d = doc(); if (!breaksOf(d).size) return toast("Aucun point d'arrêt dans ce fichier");
+  d.breaksOff = !d.breaksOff; syncBreaks(); render(); toast(d.breaksOff ? "Points d'arrêt suspendus" : "Points d'arrêt actifs");
+};
+$("dbgList").onclick = () => {
+  const d = doc(), lines = [...breaksOf(d)].sort((a, b) => a - b), text = src.value.split("\n");
+  if (!lines.length) return message("☰", "Aucun point d'arrêt", "Cliquez sur un numéro de ligne (ou Ctrl+B) pour en poser un.");
+  modal("Points d'arrêt" + (d.breaksOff ? " (suspendus)" : ""), el("ul", {className: "bullets"}, ...lines.map(n => el("li", {}, el("a", {href: "#", textContent: `Ligne ${n}`, onclick: e => { e.preventDefault(); goLine(n); $("dlg") && $("dlg").close && $("dlg").close(); }}), el("code", {textContent: "  " + (text[n - 1] || "").trim().slice(0, 60)})))), [["Fermer", null]], "☰", d.name);
+};
+$("dbgGoto").onclick = () => { if (debugging && debugLine) goLine(debugLine); else toast("Aucune pause en cours"); };
+$("dbgCopy").onclick = async () => {
+  if (!debugging || !lastPause) return toast("Aucune pause en cours");
+  const tsv = ["Variable\tValeur\tTaille\tClasse", ...lastPause.vars.map(v => [v.name, v.value, v.size, v.class].join("\t"))].join("\n");
+  try { await navigator.clipboard.writeText(tsv); toast("Variables copiées"); } catch (e) { toast("Copie impossible"); }
+};
 $("dbgFirst").onclick = () => startDebug(true);
 $("dbgContinue").onclick = dbg("continue"); $("dbgOver").onclick = dbg("over"); $("dbgInto").onclick = dbg("step"); $("dbgOut").onclick = dbg("out");
 $("dbgStop").onclick = () => { if (debugging) { if (paused) api("debug_cmd", {cmd: "stop"}); else api("stop"); } };
