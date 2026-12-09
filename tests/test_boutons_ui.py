@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from minilab.serveur import make_server
 srv, url = make_server([]); threading.Thread(target=srv.serve_forever, daemon=True).start()
 from playwright.sync_api import sync_playwright
+# vérifiés à la main ou par d'autres tests : l'effet n'est pas visible dans ce test (annuler/rétablir = pile du navigateur, boutons de débogage = seulement en pause, thème/police = attributs)
+QUIET = {"bUndo", "bRedo", "bIndent", "bSel", "bStop2", "dbgContinue", "dbgOver", "dbgInto", "dbgOut", "dbgStop", "vTheme", "vBigger", "vSmaller"}
 SKIP = ("quit", "restart", "update", "window", "close", "reset", "ghost", "install", "bye")   # arrêtent ou relancent l'application
 errors, clicked, silent, thin = [], 0, [], []
 with sync_playwright() as p:
@@ -29,7 +31,7 @@ with sync_playwright() as p:
             before = pg.evaluate("()=>[document.getElementById('dlg')?.open, document.getElementById('console')?.textContent.length, document.querySelectorAll('textarea').length, document.body.innerHTML.length, location.hash]")
             pg.evaluate(f"()=>{{const b=document.getElementById('{i}'); if (b && !b.disabled) b.click();}}"); pg.wait_for_timeout(120); clicked += 1
             after = pg.evaluate("()=>[document.getElementById('dlg')?.open, document.getElementById('console')?.textContent.length, document.querySelectorAll('textarea').length, document.body.innerHTML.length, location.hash]")
-            if before == after: silent.append(f"{tab}/{i}")
+            if before == after and i not in QUIET: silent.append(f"{tab}/{i}")
             pg.evaluate("()=>{const d=document.getElementById('dlg'); if (d && d.open) d.close(); const f=document.getElementById('figWin'); }")
             pg.keyboard.press("Escape")
     b.close()

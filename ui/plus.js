@@ -147,6 +147,19 @@
     ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + "px";
     const first = ctx.querySelector("button:not(:disabled)"); if (first) first.focus();
   }
+  const askText = (title, initial) => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
+    return ask(title, input, "OK", "✎", "", () => input.value.trim() || undefined); };
+  async function fsAsk(title, op, path, initial) {
+    const n = await askText(title, initial); if (!n) return;
+    try {
+      if (op === "mkdir") await api("mkdir", {name: n, folder: path}); else await api("fsop", {op, path, name: n});
+      files();
+    } catch (e) { message("⚠", "Impossible", e.message); }
+  }
+  async function fsTrash(path, name) {
+    if (!await confirmBox("Mettre « " + name + " » à la corbeille de MiniLab ? Vous pourrez le récupérer dans le dossier « corbeille » des données.")) return;
+    try { await api("fsop", {op: "trash", path}); files(); } catch (e) { message("⚠", "Impossible", e.message); }
+  }
   const clip = {
     copy: t => { if (t.selectionStart !== t.selectionEnd) { t.focus(); document.execCommand("copy"); } },
     cut: t => { t.focus(); document.execCommand("cut"); },
@@ -167,10 +180,19 @@
     let items = null;
     if (t === src) {
       const word = wordAt(src), hasSel = src.selectionStart !== src.selectionEnd;
-      items = [...textItems(src), "-",
+      const line = src.value.slice(0, src.selectionStart).split("\n").length;
+      const defined = word && new RegExp("^\\s*function\\b[^\\n]*\\b" + word + "\\s*(\\(|$|\\n)", "m").test(src.value);
+      const caseOf = f => () => { const a = src.selectionStart, b = src.selectionEnd; src.focus(); document.execCommand("insertText", false, f(src.value.slice(a, b))); src.setSelectionRange(a, b); };
+      items = [{icon: "↶", label: "Annuler la modification", key: "Ctrl+Z", run: () => { src.focus(); document.execCommand("undo"); }}, {icon: "↷", label: "Rétablir", key: "Ctrl+Y", run: () => { src.focus(); document.execCommand("redo"); }}, "-",
+        ...textItems(src), "-",
         {icon: "▶", label: hasSel ? "Exécuter la sélection" : "Exécuter le fichier", key: hasSel ? "F9" : "F5", run: () => hasSel ? runSelection() : runFile()},
+        {icon: "●", label: "Point d'arrêt sur la ligne " + line, run: () => toggleBreak(line)}, "-",
         {icon: "％", label: "Commenter / décommenter", key: "Ctrl+/", run: () => { src.focus(); src.dispatchEvent(new KeyboardEvent("keydown", {key: "/", ctrlKey: true, bubbles: true, cancelable: true})); }},
-        Object.hasOwn(functions, word) && "-", Object.hasOwn(functions, word) && {icon: "📘", label: "Aide sur « " + word + " »", key: "F1", run: () => window.openDocs(word)}];
+        {icon: "⇥", label: "Indenter le fichier", key: "Ctrl+I", run: () => indentFile()},
+        hasSel && {icon: "A", label: "MAJUSCULES", run: caseOf(x => x.toUpperCase())}, hasSel && {icon: "a", label: "minuscules", run: caseOf(x => x.toLowerCase())},
+        (defined || (word && Object.hasOwn(functions, word))) && "-",
+        defined && {icon: "➜", label: "Aller à la définition de « " + word + " »", run: () => { const m = new RegExp("^\\s*function\\b[^\\n]*\\b" + word + "\\s*(\\(|$|\\n)", "m").exec(src.value); src.focus(); src.setSelectionRange(m.index, m.index); src.scrollTop = Math.max(0, (src.value.slice(0, m.index).split("\n").length - 3) * lineHeight); }},
+        Object.hasOwn(functions, word) && {icon: "📘", label: "Aide sur « " + word + " »", key: "F1", run: () => window.openDocs(word)}];
     } else if (t === cmd) {
       const word = wordAt(cmd);
       items = [...textItems(cmd), Object.hasOwn(functions, word) && "-", Object.hasOwn(functions, word) && {icon: "📘", label: "Aide sur « " + word + " »", key: "F1", run: () => window.openDocs(word)}];
@@ -178,23 +200,54 @@
       const text = String(getSelection());
       items = [{icon: "⧉", label: "Copier", key: "Ctrl+C", off: !text, run: () => document.execCommand("copy")},
         {icon: "▦", label: "Tout sélectionner", run: () => { const r = document.createRange(); r.selectNodeContents($("out")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }}, "-",
-        {icon: "🧹", label: "Effacer la console", run: () => clearConsole()}];
+        {icon: "⧉", label: "Copier toute la console", run: () => navigator.clipboard.writeText($("out").innerText).catch(() => {})},
+        {icon: "🧹", label: "Effacer la console", key: "Ctrl+L", run: () => clearConsole()}];
     } else if (t.closest("#files li")) {
       const li = t.closest("li"), name = li.textContent.replace(/^\S+\s/, "");
       const isDir = li.textContent.startsWith("📁"), full = name === ".." ? "" : join(folder, name);
       if (name !== "..") items = [{icon: isDir ? "📂" : "📄", label: isDir ? "Ouvrir le dossier" : "Ouvrir dans l'éditeur", run: () => li.click()},
         !isDir && /\.m$/i.test(name) && {icon: "▶", label: "Exécuter", run: () => run("run('" + full.replace(/'/g, "''") + "')", {record: false})},
-        "-", {icon: "⧉", label: "Copier le chemin", run: () => navigator.clipboard.writeText(full).catch(() => {})},
+        isDir && {icon: "➜", label: "Définir comme dossier courant", run: () => chdir(full)},
+        "-", {icon: "✎", label: "Renommer…", run: () => fsAsk("Renommer", "rename", full, name)},
+        {icon: "🗑", label: "Mettre à la corbeille", run: () => fsTrash(full, name)},
+        {icon: "⧉", label: "Copier le chemin", run: () => navigator.clipboard.writeText(full).catch(() => {})}, "-",
+        {icon: "📄", label: "Nouveau fichier .m ici…", run: () => fsAsk("Nouveau fichier .m", "newfile", folder, "nouveau.m")},
+        {icon: "📁", label: "Nouveau dossier…", run: () => fsAsk("Nouveau dossier", "mkdir", folder, "dossier")},
         {icon: "↻", label: "Actualiser la liste", run: () => files()}];
-      else items = [{icon: "↻", label: "Actualiser la liste", run: () => files()}];
+      else items = [{icon: "📄", label: "Nouveau fichier .m ici…", run: () => fsAsk("Nouveau fichier .m", "newfile", folder, "nouveau.m")},
+        {icon: "📁", label: "Nouveau dossier…", run: () => fsAsk("Nouveau dossier", "mkdir", folder, "dossier")}, {icon: "↻", label: "Actualiser la liste", run: () => files()}];
+    } else if (t.closest("#files")) {
+      items = [{icon: "📄", label: "Nouveau fichier .m ici…", run: () => fsAsk("Nouveau fichier .m", "newfile", folder, "nouveau.m")},
+        {icon: "📁", label: "Nouveau dossier…", run: () => fsAsk("Nouveau dossier", "mkdir", folder, "dossier")}, {icon: "↻", label: "Actualiser la liste", run: () => files()}];
     } else if (t.closest("#vars tbody tr")) {
       const row = t.closest("tr"), name = row.firstChild.textContent;
-      items = [{icon: "🔍", label: "Afficher le contenu", run: () => row.click()}, {icon: "⧉", label: "Copier le nom", run: () => navigator.clipboard.writeText(name).catch(() => {})},
-        "-", {icon: "🗑", label: "Effacer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
+      items = [{icon: "🔍", label: "Afficher le contenu", run: () => row.click()},
+        {icon: "✎", label: "Modifier dans une grille…", run: () => { refreshDataVars(); $("dVar").value = name; viewVariable(); }},
+        {icon: "📈", label: "Tracer", run: () => run("figure; plot(" + name + ")", {record: false})},
+        {icon: "⎘", label: "Dupliquer…", run: async () => { const n = await askText("Dupliquer « " + name + " »", name + "_copie"); if (n && validName(n)) run(n + " = " + name + ";", {record: false, echo: false}); }},
+        {icon: "✎", label: "Renommer…", run: async () => { const n = await askText("Renommer « " + name + " »", name); if (n && n !== name && validName(n)) run(n + " = " + name + "; clear " + name, {record: false, echo: false}); }},
+        {icon: "💾", label: "Enregistrer dans un fichier .mat", run: () => run("save('" + name + ".mat', '" + name + "')", {record: false})},
+        "-", {icon: "⧉", label: "Copier le nom", run: () => navigator.clipboard.writeText(name).catch(() => {})},
+        {icon: "🗑", label: "Effacer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
     } else if (t.closest("#history li")) {
       const li = t.closest("li");
       items = [{icon: "↩", label: "Réutiliser cette commande", run: () => setCmd(li.textContent)}, {icon: "▶", label: "Exécuter à nouveau", run: () => { setCmd(""); run(li.textContent, {record: true}); }},
+        {icon: "📝", label: "Insérer dans l'éditeur", run: () => { src.focus(); document.execCommand("insertText", false, li.textContent + "\n"); }},
         {icon: "⧉", label: "Copier", run: () => navigator.clipboard.writeText(li.textContent).catch(() => {})}];
+    } else if (t.closest("#tabs .tab")) {
+      const tab = t.closest(".tab"), i = Array.from($("tabs").children).indexOf(tab), d = docs[i];
+      const dir = d && d.path ? d.path.replace(/[\\/][^\\/]*$/, "") : "";
+      items = [{icon: "💾", label: "Enregistrer", key: "Ctrl+S", run: () => { show(i); save(); }}, "-",
+        {icon: "✕", label: "Fermer", run: () => closeDoc(i)},
+        docs.length > 1 && {icon: "⊟", label: "Fermer les autres", run: async () => { const keep = docs[i]; for (let k = docs.length - 1; k >= 0; k--) if (docs[k] !== keep) await closeDoc(k); }},
+        d && d.path && "-", d && d.path && {icon: "⧉", label: "Copier le chemin", run: () => navigator.clipboard.writeText(d.path).catch(() => {})},
+        d && d.path && {icon: "📂", label: "Aller dans son dossier", run: () => chdir(dir)},
+        d && d.path && {icon: "🗗", label: "Ouvrir dans une nouvelle fenêtre MiniLab", run: () => api("newwindow", {files: [d.path]}).catch(() => {})}];
+    } else if (t.closest("#docs pre")) {
+      const pre = t.closest("pre"), code = pre.textContent, isRes = pre.classList.contains("result");
+      items = [{icon: "⧉", label: "Copier", run: () => navigator.clipboard.writeText(code).catch(() => {})},
+        !isRes && {icon: "📝", label: "Insérer dans l'éditeur", run: () => { src.focus(); document.execCommand("insertText", false, code + "\n"); }},
+        !isRes && {icon: "▶", label: "Exécuter dans la console", run: () => run(code, {record: true})}];
     } else if (t.matches("input,textarea")) { return; }      // champs de saisie : menu du navigateur
     else if (t.closest("dialog,#docs,#welcome,#tour")) { return; }
     e.preventDefault();

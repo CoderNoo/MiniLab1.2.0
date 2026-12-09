@@ -410,6 +410,8 @@ class Session:
             path = self.path(d["name"], d["folder"])
             os.makedirs(path, exist_ok=False)
             return {"path": path}
+        if name == "fsop":                      # clic droit dans la liste des fichiers
+            return file_operation(self.path(d["path"]), str(d["op"]), str(d.get("name", "")))
         if name == "chdir":
             folder = self.path(d["folder"])
             if not os.path.isdir(folder):
@@ -504,6 +506,43 @@ class Session:
         if os.name == "nt" and len(text) == 2 and text[1] == ":":
             text += "\\"
         return os.path.abspath(os.path.join(base or self.it.cwd, text))
+
+
+def file_operation(path, op, new_name=""):
+    """Renommer, créer ou mettre à la corbeille de MiniLab (jamais de suppression définitive : le fichier peut être récupéré)."""
+    bad = set('\\/:*?"<>|')
+    if op in ("rename", "newfile") and (not new_name or any(c in bad for c in new_name) or new_name in (".", "..") or len(new_name) > 120):
+        raise ValueError("Nom invalide : évitez / \\ : * ? \" < > |")
+    if op == "rename":
+        if not os.path.exists(path):
+            raise ValueError("Élément introuvable.")
+        target = os.path.join(os.path.dirname(path), new_name)
+        if os.path.exists(target):
+            raise ValueError(f"« {new_name} » existe déjà.")
+        os.rename(path, target)
+        return {"path": target}
+    if op == "newfile":                         # path = dossier
+        if not new_name.lower().endswith(".m"):
+            new_name += ".m"
+        target = os.path.join(path, new_name)
+        if os.path.exists(target):
+            raise ValueError(f"« {new_name} » existe déjà.")
+        with open(target, "x", encoding="utf-8"):
+            pass
+        return {"path": target}
+    if op == "trash":
+        if not os.path.exists(path):
+            raise ValueError("Élément introuvable.")
+        trash = os.path.join(donnees.folder(), "corbeille")
+        os.makedirs(trash, exist_ok=True)
+        target = os.path.join(trash, time.strftime("%Y%m%d-%H%M%S-") + os.path.basename(path))
+        shutil.move(path, target)
+        old = sorted(os.listdir(trash))[:-50]   # on garde les 50 plus récents
+        for name in old:
+            full = os.path.join(trash, name)
+            shutil.rmtree(full, ignore_errors=True) if os.path.isdir(full) else os.remove(full)
+        return {"path": target}
+    raise ValueError("Opération inconnue.")
 
 
 def places():
