@@ -310,7 +310,8 @@ function fit() { cmd.rows = cmd.value.split("\n").length; }
 function setCmd(v) { cmd.value = v; fit(); cmd.focus(); cmd.setSelectionRange(v.length, v.length); }
 function setBusy(b) {
   busy = b;
-  for (const id of ["bRun", "bRun2", "bSel", "bRunSection", "bNextSection", "bClearVars", "gPlot", "gBar", "gHist", "gScatter", "gClose"]) $(id).disabled = b;
+  for (const id of ["bRun", "bRun2", "bSel", "bRunSection", "bNextSection", "bClearVars"]) $(id).disabled = b;
+  for (const x of document.querySelectorAll('.ribbon[data-panel="graphiques"] button:not(#gShow):not(#gCopy):not(#gPng):not(#gSvg):not(#gPdf)')) x.disabled = b;
   $("bStop").disabled = $("bStop2").disabled = !b;
   trackBusy(b);
   $("status").textContent = b ? "Exécution en cours…" : "Prêt";
@@ -620,13 +621,55 @@ function runSelection() {
 /* ---------------------------------------------------------------- figures */
 const figures = new Map();
 let figCurrent = 0;
+let figZoom = 0;                                  // 0 = ajusté à la fenêtre
+function applyZoom() {
+  const img = $("figImg"), view = $("figView");
+  if (!img.naturalWidth) return;
+  if (figZoom === 0) { const k = Math.min(view.clientWidth / img.naturalWidth, view.clientHeight / img.naturalHeight, 1); img.style.width = Math.max(40, img.naturalWidth * k) + "px"; $("figZoom").textContent = Math.round(k * 100) + " %"; }
+  else { img.style.width = img.naturalWidth * figZoom + "px"; $("figZoom").textContent = Math.round(figZoom * 100) + " %"; }
+}
+function zoomFig(step) {
+  const img = $("figImg"); let z = figZoom || (img.naturalWidth ? img.clientWidth / img.naturalWidth : 1);
+  figZoom = Math.min(8, Math.max(.1, step === 1 ? z : z * step)); applyZoom();
+}
 function showFigure(n) {
   figCurrent = n;
-  $("figImg").src = $("figSave").href = "data:image/png;base64," + figures.get(n);
-  $("figSave").download = `figure${n}.png`;
-  $("figTabs").replaceChildren(...[...figures.keys()].map(k => el("button", {textContent: "Figure " + k, className: k === n ? "on" : "", onclick: () => showFigure(k)})));
+  $("figImg").onload = applyZoom;
+  $("figImg").src = "data:image/png;base64," + figures.get(n);
+  $("figTabs").replaceChildren(...[...figures.keys()].map(k => el("button", {className: k === n ? "on" : "", onclick: () => showFigure(k)},
+    "Figure " + k, el("span", {className: "fx", textContent: "✕", title: "Fermer cette figure", onclick: e => { e.stopPropagation(); api("figclose", {number: k}).catch(() => {}); }}))));
   $("figures").hidden = false;
 }
+const b64Blob = (b64, mime) => { const bin = atob(b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], {type: mime}); };
+async function figureFile(format) {
+  const r = await api("figexport", {number: figCurrent, format});
+  const url = URL.createObjectURL(b64Blob(r.data, r.mime));
+  const a = el("a", {href: url, download: `figure${figCurrent}.${format}`}); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+async function copyFigure() {
+  try {
+    const r = await api("figexport", {number: figCurrent, format: "png", dpi: 200});
+    const blob = b64Blob(r.data, "image/png");
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    toast("⧉", "Figure copiée : collez-la dans Word ou un autre programme.");
+  } catch (e) { message("⚠", "Copie impossible", e.message || "Le navigateur a refusé l'accès au presse-papiers."); }
+}
+window.figureActions = {copy: copyFigure, file: figureFile, zoom: zoomFig, fit: () => { figZoom = 0; applyZoom(); }};
+$("figOut").onclick = () => zoomFig(1 / 1.25); $("figIn").onclick = () => zoomFig(1.25);
+$("figZoom").onclick = () => { figZoom = 0; applyZoom(); };
+$("figCopy").onclick = copyFigure;
+$("figSave").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); window.showFigMenu ? window.showFigMenu(r.left, r.bottom) : figureFile("png"); };
+$("figView").addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomFig(e.deltaY < 0 ? 1.1 : 1 / 1.1); } }, {passive: false});
+$("figView").addEventListener("dblclick", () => { figZoom = figZoom === 0 ? 1 : 0; applyZoom(); });
+$("figView").onpointerdown = e => {
+  if (e.button !== 0) return;
+  const v = $("figView"), x = e.clientX, y = e.clientY, sl = v.scrollLeft, st = v.scrollTop; v.classList.add("pan");
+  const move = ev => { v.scrollLeft = sl - (ev.clientX - x); v.scrollTop = st - (ev.clientY - y); };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", () => { removeEventListener("pointermove", move); v.classList.remove("pan"); }, {once: true});
+};
+new ResizeObserver(() => { if (!figZoom) applyZoom(); }).observe($("figView"));
 $("figClose").onclick = () => $("figures").hidden = true;
 $("figures").querySelector(".bar").onpointerdown = e => {
   if (e.target.closest("button,a")) return;
@@ -1198,8 +1241,9 @@ for (const type of ["mouseleave", "mousedown", "keydown", "scroll"]) src.addEven
 function plotVariable(kind) {
   const name = $("gVar").value;
   if (!name) return message("📈", "Aucun tableau à tracer", "Créez d'abord un vecteur, par exemple : y = (1:10).^2");
-  const call = {plot: `plot(${name})`, bar: `bar(${name})`, hist: `hist(${name})`, scatter: `scatter(1:numel(${name}), ${name})`}[kind];
-  run(`figure; ${call}; title('${name}'); grid on`, {record: true});
+  const call = {plot: `plot(${name})`, bar: `bar(${name})`, hist: `hist(${name})`, scatter: `scatter(1:numel(${name}), ${name})`,
+    pie: `pie(abs(${name}(:)))`, area: `area(${name})`, surf: `surf(${name})`, contour: `contour(${name})`}[kind];
+  run(`figure; ${call}; title('${name}')${kind === "pie" || kind === "surf" ? "" : "; grid on"}`, {record: true});
 }
 
 /* ---------------------------------------------------------------- aide des fonctions */
@@ -1302,6 +1346,7 @@ const actions = {
   bRun2: runFile, bStop2: () => api("stop"), bClearVars: () => run("clear", {}), bUndo: () => { src.focus(); document.execCommand("undo"); },
   bRedo: () => { src.focus(); document.execCommand("redo"); }, bGoto: gotoLine, bComment: () => comment(true), bUncomment: () => comment(false),
   bIndent: indentFile, bSection: newSection, bRunSection: () => runSection(false), bNextSection: () => runSection(true),
+  gPie: () => plotVariable("pie"), gArea: () => plotVariable("area"), gSurf: () => plotVariable("surf"), gContour: () => plotVariable("contour"),
   gPlot: () => plotVariable("plot"), gBar: () => plotVariable("bar"), gHist: () => plotVariable("hist"), gScatter: () => plotVariable("scatter"),
   gShow: () => figures.size ? showFigure(figures.has(figCurrent) ? figCurrent : [...figures.keys()][0]) : message("🖼", "Aucune figure", "Tracez d'abord un graphique."),
   gClose: () => run("close all", {}), vLeft: () => toggle("hideLeft"), vRight: () => toggle("hideRight"), vConsole: () => toggle("hideConsole"),

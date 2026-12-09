@@ -53,7 +53,14 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#e3effd}
 #figures .bar{display:flex;gap:8px;align-items:center;padding:4px 6px;background:#dde3ec;cursor:move}
 #figTabs{display:flex;gap:4px;flex:1}
 #figTabs button.on{background:#1f6fd0;color:#fff}
-#figImg{display:block;max-width:100%;max-height:75vh}
+#figures{width:640px;height:520px;min-width:360px;min-height:260px;resize:both;display:flex;flex-direction:column}
+#figures[hidden]{display:none}
+#figView{flex:1;overflow:auto;background:#f3f5f9;cursor:grab;min-height:0}
+#figView.pan{cursor:grabbing}
+#figImg{display:block;margin:auto;user-select:none}
+#figures .bar button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:6px;padding:2px 8px;cursor:pointer}
+#figTabs button{white-space:nowrap}
+#figTabs .fx{opacity:.7;margin-left:6px}
 dialog ul{height:240px;border:1px solid #ccd;margin:8px 0}
 dialog input{width:100%;font:inherit;padding:5px}
 dialog pre{max-height:55vh;overflow:auto;font:13px Consolas,Menlo,monospace}
@@ -421,3 +428,4 @@ dialog.hero .actions{padding:14px 24px}
 .row.choice { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 10px; }
 .ex-item small { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
 .ex-list { padding: 2px; }
+#dlg button.wide{display:block;width:100%;margin:4px 0;text-align:left;padding:9px 14px}

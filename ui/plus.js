@@ -160,6 +160,8 @@
     if (!await confirmBox("Mettre « " + name + " » à la corbeille de MiniLab ? Vous pourrez le récupérer dans le dossier « corbeille » des données.")) return;
     try { await api("fsop", {op: "trash", path}); files(); } catch (e) { message("⚠", "Impossible", e.message); }
   }
+  window.showFigMenu = (x, y) => showCtx(x, y, [{icon: "💾", label: "Enregistrer en PNG", run: () => window.figureActions.file("png")},
+    {icon: "💾", label: "Enregistrer en SVG (vectoriel)", run: () => window.figureActions.file("svg")}, {icon: "💾", label: "Enregistrer en PDF", run: () => window.figureActions.file("pdf")}]);
   const clip = {
     copy: t => { if (t.selectionStart !== t.selectionEnd) { t.focus(); document.execCommand("copy"); } },
     cut: t => { t.focus(); document.execCommand("cut"); },
@@ -234,6 +236,11 @@
       items = [{icon: "↩", label: "Réutiliser cette commande", run: () => setCmd(li.textContent)}, {icon: "▶", label: "Exécuter à nouveau", run: () => { setCmd(""); run(li.textContent, {record: true}); }},
         {icon: "📝", label: "Insérer dans l'éditeur", run: () => { src.focus(); document.execCommand("insertText", false, li.textContent + "\n"); }},
         {icon: "⧉", label: "Copier", run: () => navigator.clipboard.writeText(li.textContent).catch(() => {})}];
+    } else if (t.closest("#figView")) {
+      const fa = window.figureActions;
+      items = [{icon: "⧉", label: "Copier l'image", run: () => fa.copy()}, "-",
+        {icon: "💾", label: "Enregistrer en PNG", run: () => fa.file("png")}, {icon: "💾", label: "Enregistrer en SVG (vectoriel)", run: () => fa.file("svg")}, {icon: "💾", label: "Enregistrer en PDF", run: () => fa.file("pdf")}, "-",
+        {icon: "＋", label: "Zoom avant", run: () => fa.zoom(1.25)}, {icon: "－", label: "Zoom arrière", run: () => fa.zoom(1 / 1.25)}, {icon: "⤢", label: "Ajuster à la fenêtre", run: () => fa.fit()}];
     } else if (t.closest("#tabs .tab")) {
       const tab = t.closest(".tab"), i = Array.from($("tabs").children).indexOf(tab), d = docs[i];
       const dir = d && d.path ? d.path.replace(/[\\/][^\\/]*$/, "") : "";

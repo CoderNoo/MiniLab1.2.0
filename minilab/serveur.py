@@ -410,6 +410,21 @@ class Session:
             path = self.path(d["name"], d["folder"])
             os.makedirs(path, exist_ok=False)
             return {"path": path}
+        if name == "figexport":                 # enregistrer une figure en PNG, SVG ou PDF
+            n, fmt = int(d["number"]), str(d.get("format", "png")).lower()
+            fig = self.it.figures.figs.get(n)
+            if fig is None:
+                raise ValueError("Cette figure n'existe plus.")
+            if fmt not in ("png", "svg", "pdf"):
+                raise ValueError("Format inconnu : choisissez PNG, SVG ou PDF.")
+            import io
+            buf = io.BytesIO()
+            fig.savefig(buf, format=fmt, dpi=max(50, min(600, int(d.get("dpi", 200)))))
+            return {"data": base64.b64encode(buf.getvalue()).decode(), "mime": {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}[fmt]}
+        if name == "figclose":
+            self.it.figures.close(int(d["number"]))
+            self.emit("figures", open=sorted(self.it.figures.figs))
+            return {"ok": True}
         if name == "fsop":                      # clic droit dans la liste des fichiers
             return file_operation(self.path(d["path"]), str(d["op"]), str(d.get("name", "")))
         if name == "chdir":

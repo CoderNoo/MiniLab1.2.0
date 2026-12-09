@@ -236,3 +236,33 @@ document.addEventListener("keydown", e => {
   else if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b" && document.activeElement === src) { e.preventDefault(); $("dbgToggle").click(); }
 }, true);
 for (const id of dbgButtons) $(id).addEventListener("mousedown", e => e.preventDefault());
+
+/* ================================================================ Graphiques : mise en forme, figures, export */
+const askText = (title, initial, hint) => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
+  return ask(title, el("div", {}, input, hint ? el("small", {textContent: hint}) : ""), "OK", "✎", "", () => input.value.trim() || undefined); };
+const needFigure = () => { if (figures.size) return true; message("🖼", "Aucune figure", "Tracez d'abord quelque chose (bouton Courbe, ou la commande plot)."); return false; };
+let gridOn = false, holdOn = false;
+const num = t => t.split(/[\s,;]+/).filter(Boolean).map(Number);
+const G = {
+  gTitle: async () => { const v = await askText("Titre de la figure", ""); if (v) run(`title(${quote(v)})`, {record: true}); },
+  gXLabel: async () => { const v = await askText("Nom de l'axe x", ""); if (v) run(`xlabel(${quote(v)})`, {record: true}); },
+  gYLabel: async () => { const v = await askText("Nom de l'axe y", ""); if (v) run(`ylabel(${quote(v)})`, {record: true}); },
+  gLegend: async () => { const v = await askText("Légende", "Série 1, Série 2", "Un nom par courbe, séparés par des virgules."); if (v) run(`legend(${v.split(",").map(x => quote(x.trim())).join(", ")})`, {record: true}); },
+  gGrid: () => { gridOn = !gridOn; run(gridOn ? "grid on" : "grid off", {record: true}); },
+  gLimits: async () => { const v = await askText("Limites des axes", "0 10 0 10", "xmin xmax ymin ymax"); const n = v && num(v);
+    if (n && (n.length !== 4 || n.some(isNaN))) return message("📐", "Quatre nombres attendus", "Écrivez par exemple : 0 10 -1 1"); if (n) run(`axis([${n.join(" ")}])`, {record: true}); },
+  gLog: async () => { const r = await modal("Échelle logarithmique", el("div", {}, ...[["x", "Axe x"], ["y", "Axe y"], ["xy", "Les deux axes"], ["lin", "Retour à l'échelle normale"]].map(([k, t]) =>
+      el("button", {className: "wide", textContent: t, onclick: () => $("dlg").finish(k)}))), [["Annuler", null]], "㏒");
+    if (!r) return; const sc = a => a ? "log" : "linear"; run(`set(gca, 'XScale', '${sc(r.includes("x"))}'); set(gca, 'YScale', '${sc(r.includes("y"))}')`, {record: true}); },
+  gColors: async () => { const r = await modal("Palette de couleurs", el("div", {}, ...["viridis", "parula", "jet", "hot", "cool", "gray"].map(k =>
+      el("button", {className: "wide", textContent: k, onclick: () => $("dlg").finish(k)}))), [["Annuler", null]], "🎨", "S'applique aux surfaces, contours et images"); if (r) run(`colormap('${r}')`, {record: true}); },
+  gNew: () => run("figure", {record: true}),
+  gSubplot: async () => { const v = await askText("Sous-figures", "2 1", "Lignes et colonnes : « 2 1 » = deux graphiques l'un sous l'autre"); const n = v && num(v);
+    if (n && (n.length !== 2 || n.some(x => !(x >= 1 && x <= 6)))) return message("▤", "Deux nombres entre 1 et 6", "Exemple : 2 2"); if (n) run(`subplot(${n[0]}, ${n[1]}, 1)`, {record: true}); },
+  gHold: () => { holdOn = !holdOn; run(holdOn ? "hold on" : "hold off", {record: true}); toast("⧉", holdOn ? "Superposition activée : les prochains tracés s'ajoutent." : "Superposition désactivée."); },
+  gCloseOne: () => needFigure() && api("figclose", {number: figCurrent}),
+  gCopy: () => needFigure() && window.figureActions.copy(),
+  gPng: () => needFigure() && window.figureActions.file("png"),
+  gSvg: () => needFigure() && window.figureActions.file("svg"),
+  gPdf: () => needFigure() && window.figureActions.file("pdf")};
+Object.entries(G).forEach(([id, f]) => { $(id).onclick = () => Promise.resolve(f()).catch(e => message("⚠", "Erreur", e.message)); });

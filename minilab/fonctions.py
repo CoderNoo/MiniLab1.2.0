@@ -1536,7 +1536,15 @@ def _axis(it, a, n):
         t = a[0].text()
         ax.axis({"tight": "tight", "equal": "equal", "off": "off", "on": "on", "square": "square"}[t])
     else:
-        ax.axis([float(x) for x in numeric(a[0]).flat])
+        v = [float(x) for x in numeric(a[0]).flat]
+        if len(v) not in (4, 6) or (len(v) == 6 and not hasattr(ax, "set_zlim")):
+            raise MError("axis attend [xmin xmax ymin ymax] (ou 6 valeurs avec zmin zmax pour un graphique 3D).")
+        if hasattr(ax, "set_zlim"):                       # graphique 3D : matplotlib n'accepte pas axis([4 valeurs])
+            ax.set_xlim(v[0], v[1]); ax.set_ylim(v[2], v[3])
+            if len(v) == 6:
+                ax.set_zlim(v[4], v[5])
+        else:
+            ax.axis(v)
 
 
 def label(name, method, doc):
