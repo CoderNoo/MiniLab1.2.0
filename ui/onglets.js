@@ -93,6 +93,80 @@ function summarize() {
   if (!v || ["cell", "char", "struct", "function_handle"].includes(v.class)) return message("∑", "Résumé impossible", "Choisissez une variable numérique.");
   run(`fprintf('%s : taille %s, min %g, max %g, moyenne %g, médiane %g, écart type %g\\n', ${quote(n)}, mat2str(size(${n})), min(${n}(:)), max(${n}(:)), mean(${n}(:)), median(${n}(:)), std(${n}(:)));`, {record: true});
 }
+/* ---- Données : gérer, transformer, analyser (les résultats vont dans une NOUVELLE variable : l'original n'est jamais écrasé) */
+function currentVar(numeric = true) {
+  const n = $("dVar").value, v = variables.find(x => x.name === n);
+  if (!v) { message("🔎", "Aucune variable", "Choisissez d'abord une variable dans la liste."); return null; }
+  if (numeric && ["cell", "char", "struct", "function_handle"].includes(v.class)) { message("∑", "Variable non numérique", "Cette opération demande une variable numérique."); return null; }
+  return v;
+}
+function freeName(base) { let n = base, i = 2; while (variables.some(v => v.name === n)) n = base + i++; return n; }
+const transform = (suffix, expr, note) => () => {
+  const v = currentVar(); if (!v) return;
+  const out = freeName(v.name + "_" + suffix);
+  run(`${out} = ${expr.replace(/\$/g, v.name)};`, {record: true});
+  toast(`« ${out} » créée (${note})`);
+};
+const DT = {
+  dSort: transform("trie", "sort($)", "triée"), dUnique: transform("uniq", "unique($)", "valeurs distinctes"),
+  dNoNaN: transform("sansnan", "rmmissing($)", "sans valeurs manquantes"), dZ: transform("z", "zscore($)", "centrée-réduite"),
+  dCum: transform("cumul", "cumsum($)", "somme cumulée"), dDiff: transform("diff", "diff($)", "différences"),
+  async dSmooth() {
+    const v = currentVar(); if (!v) return;
+    const w = await askText("Lissage", "3", "Largeur de la fenêtre (entier ≥ 2)");
+    const k = Math.round(Number(w)); if (!w) return;
+    if (!(k >= 2 && k <= 10000)) return message("⚠", "Largeur invalide", "Entrez un entier entre 2 et 10000.");
+    const out = freeName(v.name + "_lisse"); run(`${out} = movmean(${v.name}, ${k});`, {record: true});
+  },
+  async dRename() {
+    const v = currentVar(false); if (!v) return;
+    const n = await askText("Renommer « " + v.name + " »", v.name, "Nouveau nom");
+    if (!n || n === v.name) return;
+    if (!validName(n)) return message("⚠", "Nom invalide", "Lettres, chiffres et _, en commençant par une lettre.");
+    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`)) return;
+    run(`${n} = ${v.name}; clear ${v.name}`, {record: true});
+  },
+  async dCopy() {
+    const v = currentVar(false); if (!v) return;
+    const n = await askText("Dupliquer « " + v.name + " »", freeName(v.name + "_copie"), "Nom de la copie");
+    if (!n) return;
+    if (!validName(n)) return message("⚠", "Nom invalide", "Lettres, chiffres et _, en commençant par une lettre.");
+    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`)) return;
+    run(`${n} = ${v.name};`, {record: true});
+  },
+  async dDelete() {
+    const v = currentVar(false); if (!v) return;
+    if (await confirmBox(`Supprimer la variable « ${v.name} » ?`)) run(`clear ${v.name}`, {record: true});
+  },
+  dInfo: () => run("whos", {record: true}),
+  async dCorr() {
+    const v = currentVar(); if (!v) return;
+    const others = variables.filter(x => x.name !== v.name && !["cell", "char", "struct", "function_handle"].includes(x.class));
+    if (!others.length) return message("⟷", "Deuxième variable absente", "Créez une seconde variable numérique de même taille.");
+    const n = await askText("Corrélation de « " + v.name + " » avec…", others[0].name, "Nom de l'autre variable");
+    if (!n) return;
+    if (!others.some(x => x.name === n)) return message("⚠", "Variable inconnue", `« ${n} » n'est pas une variable numérique existante.`);
+    run(`c = corrcoef(${v.name}(:), ${n}(:)); fprintf('corrélation(%s, %s) = %.4f\\n', ${quote(v.name)}, ${quote(n)}, c(1,2));`, {record: true});
+  },
+  async dFit() {
+    const v = currentVar(); if (!v) return;
+    const d = await askText("Ajustement polynomial de « " + v.name + " »", "1", "Degré (0 à 10) ; x = 1, 2, 3…");
+    if (!d) return;
+    const k = Math.round(Number(d));
+    if (!(k >= 0 && k <= 10)) return message("⚠", "Degré invalide", "Entrez un entier entre 0 et 10.");
+    const out = freeName(v.name + "_coef");
+    run(`${out} = polyfit(1:numel(${v.name}), ${v.name}(:)', ${k}); disp(${out})`, {record: true});
+  },
+  async dSave() {
+    if (!variables.length) return message("💾", "Rien à enregistrer", "Aucune variable n'existe.");
+    const path = await pick("Enregistrer les variables", "variables.mat", ".mat");
+    if (path) run(`save(${quote(path)});`, {record: true});
+  },
+  async dLoad() {
+    const path = await pick("Charger des variables", "", ".mat");
+    if (path) run(`load(${quote(path)});`, {record: true});
+  }};
+Object.entries(DT).forEach(([id, f]) => { $(id).onclick = () => { try { const r = f(); if (r && r.catch) r.catch(e => message("⚠", "Erreur", e.message)); } catch (e) { message("⚠", "Erreur", e.message); } }; });
 Object.entries({dImport: importData, dExport: exportVariable, dView: viewVariable, dStats: summarize,
   dNew: () => editVariable("A", [["0", "0", "0"], ["0", "0", "0"], ["0", "0", "0"]], true)}).forEach(([id, f]) => { $(id).onclick = () => f().catch ? f().catch(e => message("⚠", "Erreur", e.message)) : f(); });
 
