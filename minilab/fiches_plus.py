@@ -162,6 +162,21 @@ dlmread§A = dlmread('donnees.txt', ';')§Lit des nombres séparés par le sépa
 dlmwrite§dlmwrite('donnees.txt', A, ';')§Écrit une matrice dans un fichier texte avec le séparateur choisi.§Writes a matrix to a text file with the chosen delimiter.§dlmwrite('essai_dlm.txt', [1 2; 3 4], ';'); disp(fileread('essai_dlm.txt'))
 importdata§A = importdata('donnees.csv')§Importe un fichier : une matrice si ce sont des nombres, sinon une structure avec data, textdata et colheaders (en-têtes de colonnes).§Imports a file: a matrix if all numbers, otherwise a structure with data, textdata and colheaders (column headings).§writecell({'x', 'y'; 1, 2; 3, 4}, 'essai_import.csv'); s = importdata('essai_import.csv'); disp(s.data)
 
+# analyse
+optimset§opts = optimset('TolX', 1e-8, 'MaxIter', 100)§Crée (ou complète) une structure d'options pour les solveurs.§Creates (or completes) an options structure for the solvers.§o = optimset('TolX', 1e-8); o.TolX
+optimget§v = optimget(opts, 'TolX') // v = optimget(opts, 'TolX', defaut)§Lit une option ; sans elle, rend la valeur par défaut donnée (ou []).§Reads an option; without it, returns the default value given (or []).§o = optimset('TolX', 1e-8); optimget(o, 'tolx')
+odeset§opts = odeset('RelTol', 1e-8, 'AbsTol', 1e-10)§Options pour ode45 et ode23 : précision relative (RelTol) et absolue (AbsTol).§Options for ode45 and ode23: relative (RelTol) and absolute (AbsTol) accuracy.§o = odeset('RelTol', 1e-8); [t, y] = ode45(@(t, y) -y, [0 1], 1, o); y(end)
+fminunc§[x, fval, exitflag] = fminunc(f, x0)§Minimum d'une fonction de plusieurs variables sans contrainte, avec dérivées estimées (BFGS).§Unconstrained minimum of a multivariable function with estimated derivatives (BFGS).§x = fminunc(@(v) (v(1)-1)^2 + (v(2)+2)^2, [0 0])
+fsolve§[x, fval, exitflag] = fsolve(f, x0)§Résout un système d'équations f(x) = 0 à partir de x0.§Solves a system of equations f(x) = 0 starting at x0.§x = fsolve(@(v) [v(1)^2 + v(2)^2 - 1; v(1) - v(2)], [1 0])
+lsqcurvefit§[p, resnorm] = lsqcurvefit(f, p0, xdata, ydata)§Ajuste les paramètres p d'un modèle f(p, x) pour qu'il colle aux mesures (moindres carrés).§Fits the parameters p of a model f(p, x) to measurements (least squares).§x = 0:5; y = 2*exp(0.3*x); p = lsqcurvefit(@(p, x) p(1)*exp(p(2)*x), [1 0.1], x, y)
+linprog§[x, fval, exitflag] = linprog(f, A, b, Aeq, beq, lb, ub)§Programmation linéaire : minimise f'x sous A x ≤ b, Aeq x = beq et lb ≤ x ≤ ub.§Linear programming: minimises f'x subject to A x ≤ b, Aeq x = beq and lb ≤ x ≤ ub.§[x, fval] = linprog([-1; -1], [1 2; 3 1], [4; 6], [], [], [0; 0], [])
+# algebre
+sqrtm§S = sqrtm(A)§Racine carrée d'une matrice carrée : S*S donne A (différent de sqrt(A), terme à terme).§Matrix square root of a square matrix: S*S gives A (unlike sqrt(A), element by element).§sqrtm([4 0; 0 9])
+logm§L = logm(A)§Logarithme d'une matrice carrée (l'inverse de expm).§Logarithm of a square matrix (the inverse of expm).§logm(expm([1 0; 0 2]))
+# fichiers
+copyfile§ok = copyfile('source', 'destination')§Copie un fichier ou un dossier ; demande confirmation avant de remplacer un fichier existant.§Copies a file or a folder; asks before replacing an existing file.§fid = fopen('cp_doc.txt', 'w'); fclose(fid); copyfile('cp_doc.txt', 'cp_doc2.txt'); isfile('cp_doc2.txt')
+movefile§ok = movefile('source', 'destination')§Déplace ou renomme un fichier ou un dossier ; demande confirmation avant de remplacer.§Moves or renames a file or a folder; asks before replacing.§fid = fopen('mv_doc.txt', 'w'); fclose(fid); movefile('mv_doc.txt', 'mv_doc2.txt'); isfile('mv_doc.txt')
+rmdir§rmdir('dossier') // rmdir('dossier', 's')§Supprime un dossier vide ; avec 's', supprime aussi son contenu (après confirmation).§Removes an empty folder; with 's', also removes its contents (after confirmation).§mkdir rd_doc; rmdir('rd_doc'); isfolder('rd_doc')
 """
 
 # Détails : noms§entrées fr§entrées en§sorties fr§sorties en§erreurs fréquentes fr§en§exemples supplémentaires (séparés par @@)

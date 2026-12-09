@@ -464,8 +464,16 @@ def solver(name, method):
             return d.astype(float)
 
         wanted = times if times.size > 2 else None
+        tol = {"reltol": 1e-6, "abstol": 1e-9}
+        if len(a) > 3 and isinstance(a[3], Struct):               # odeset('RelTol', …, 'AbsTol', …)
+            for key, value in a[3].f.items():
+                if key.lower() in tol:
+                    try:
+                        tol[key.lower()] = max(float(scalar(value)), 1e-14)
+                    except Exception:
+                        pass
         r = solve_ivp(derivative, (times[0], times[-1]), y0, method=method, t_eval=wanted,
-                      rtol=1e-6, atol=1e-9, dense_output=wanted is None)
+                      rtol=tol["reltol"], atol=tol["abstol"], dense_output=wanted is None)
         if not r.success:
             raise MError(f"{name} : résolution impossible ({r.message}).")
         t, y = r.t, r.y
