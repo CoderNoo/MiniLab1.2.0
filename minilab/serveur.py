@@ -675,12 +675,21 @@ def running_instance(files):
         return None, False
 
 
+def silence_launcher():
+    """Les lanceurs installés avant 1.2.9 ouvrent eux-mêmes une fenêtre (profil Edge habituel, taille au hasard) après le démarrage du serveur.
+    Notre fenêtre étant déjà demandée, on remplace leur fonction d'ouverture par une fonction vide : la même mise à jour sert toutes les versions."""
+    launcher = sys.modules.get("__main__")
+    if launcher is not None and callable(getattr(launcher, "open_window", None)) and getattr(launcher, "__file__", "").lower().endswith(("minilab.py", "minilab.exe")):
+        launcher.open_window = lambda *a, **k: None
+
+
 def start_window(url, extra):
     """Ouvre la fenêtre depuis ce module (donc améliorable par mise à jour). False en cas d'échec : le lanceur prend le relais."""
     if os.environ.get("MINILAB_SANS_FENETRE") == "1":       # essais automatiques
         return False
     try:
         threading.Timer(0.2, fenetre.open_window, (url, extra)).start()
+        silence_launcher()
         return True
     except Exception:
         seance.note(traceback.format_exc())

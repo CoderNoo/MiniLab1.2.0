@@ -45,4 +45,20 @@ cmd = fenetre.command("/x/edge", "http://127.0.0.1:1/#t", {"w": 1000, "h": 700, 
 check("options : profil dédié, sans extensions, taille", "--user-data-dir=/p" in cmd and "--disable-extensions" in cmd and "--window-size=1000,700" in cmd and "--window-position=10,20" in cmd)
 cmd = fenetre.command("/x/edge", "u", {"w": 1, "h": 1, "x": 0, "y": 0, "max": True}, "/p")
 check("maximisée : --start-maximized", "--start-maximized" in cmd and not any(a.startswith("--window-size") for a in cmd))
-print(f"{len(bad)} échec(s)" if bad else "fenêtre : tout est bon"); sys.exit(1 if bad else 0)
+
+# les lanceurs plus anciens ouvrent eux-mêmes une fenêtre : elle doit être neutralisée
+import types, threading, time
+from minilab import serveur
+fake = types.ModuleType("__main__"); fake.__file__ = "/x/minilab.py"; called = []
+fake.open_window = lambda url: called.append(url)
+real, opened = sys.modules["__main__"], []
+sys.modules["__main__"] = fake
+os.environ.pop("MINILAB_SANS_FENETRE", None)
+saved = fenetre.open_window; fenetre.open_window = lambda url, extra=0: opened.append((url, extra))
+try:
+    ok = serveur.start_window("http://127.0.0.1:1/#t", 0); time.sleep(0.5)
+    fake.open_window("http://127.0.0.1:1/#t")           # ce que ferait l'ancien lanceur
+finally:
+    sys.modules["__main__"] = real; fenetre.open_window = saved
+check("ancien lanceur : sa fenêtre est neutralisée, la nôtre s'ouvre", ok and opened == [("http://127.0.0.1:1/#t", 0)] and called == [])
+print("lanceurs anciens : tout est bon" if not bad else f"{len(bad)} échec(s)"); sys.exit(1 if bad else 0)
