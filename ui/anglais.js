@@ -1235,5 +1235,7 @@ window.ENGLISH = {
 "Désactive l'aide, les suggestions et les propositions": "Turns off help, suggestions and proposals",
 "Gros texte, panneaux masqués : pour projeter": "Large text, panels hidden: for projecting",
 "Plein écran": "Full screen",
-"Taille du texte d'origine": "Original text size"
+"Taille du texte d'origine": "Original text size",
+"Ctrl+ + / − / 0": "Ctrl+ + / − / 0",
+"Agrandir / réduire / rétablir le texte": "Enlarge / reduce / reset the text"
 };

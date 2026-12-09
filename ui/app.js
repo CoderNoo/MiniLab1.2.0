@@ -801,7 +801,7 @@ const SHORTCUTS = [["Ctrl+C", "Arrêter l'exécution (sans texte sélectionné)"
   ["F9", "Exécuter la sélection"], ["Ctrl+S / Ctrl+Maj+S", "Enregistrer / Enregistrer sous"], ["Ctrl+O", "Ouvrir"],
   ["Ctrl+Alt+N", "Nouveau fichier"], ["Alt+W", "Fermer l'onglet"], ["Ctrl+Z / Ctrl+Y", "Annuler / Rétablir"],
   ["Ctrl+F", "Rechercher et remplacer"], ["Ctrl+G", "Aller à la ligne"], ["Ctrl+/ ou Ctrl+R", "Commenter / décommenter"], ["Ctrl+Entrée", "Exécuter la section %%"], ["Ctrl+I", "Indenter le fichier"],
-  ["Ctrl+L ou clc", "Effacer la console"], ["Ctrl+Espace puis Tab", "Proposer et accepter une fonction"],
+  ["Ctrl+L ou clc", "Effacer la console"], ["Ctrl+ + / − / 0", "Agrandir / réduire / rétablir le texte"], ["Ctrl+Espace puis Tab", "Proposer et accepter une fonction"],
   ["Flèches haut / bas", "Historique des commandes"], ["Échap", "Vider la ligne de commande"],
   ["clear / close all", "Effacer les variables / fermer les figures"], ["edit nom / run('chemin')", "Ouvrir / exécuter un fichier"], ["exit", "Quitter MiniLab"]];
 const help = () => modal("Raccourcis et commandes", el("table", {}, el("tbody", {}, ...SHORTCUTS.map(([k, t]) => el("tr", {}, el("td", {}, el("b", {textContent: k})), el("td", {textContent: t}))))), [["Fermer", null]], "⌨");
@@ -1505,7 +1505,17 @@ function reportGeometry() {
 }
 addEventListener("resize", () => { clearTimeout(geoTimer); geoTimer = setTimeout(reportGeometry, 700); });
 setInterval(reportGeometry, 4000);      // un déplacement ne déclenche aucun événement
-addEventListener("beforeunload", e => { if (!quitting && docs.some(d => d.content !== d.saved)) e.preventDefault(); });
+// Pas d'invite d'Edge à la fermeture : la séance (fichiers non enregistrés compris) est sauvegardée en continu
+// puis proposée au prochain démarrage. Les raccourcis propres au navigateur sont remplacés par ceux de MiniLab.
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+  if (k === "f12" || (c && e.shiftKey && "ijcdn".includes(k)) || (c && "pujdhg".includes(k) && !e.shiftKey && !e.altKey && !"g".includes(k))) { e.preventDefault(); return; }
+  if (c && (k === "+" || k === "=" )) { e.preventDefault(); quickSetting({police: settings.police + 1}); }
+  else if (c && (k === "-" || k === "_")) { e.preventDefault(); quickSetting({police: settings.police - 1}); }
+  else if (c && k === "0") { e.preventDefault(); quickSetting({police: 14}); }
+}, true);
+let wheelAt = 0;
+addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); if (Date.now() - wheelAt < 150) return; wheelAt = Date.now(); quickSetting({police: settings.police + (e.deltaY < 0 ? 1 : -1)}); } }, {passive: false});
 addEventListener("pagehide", () => {
   if (quitting) return;
   const headers = {"X-Jeton": token, "X-Fenetre": windowId};
