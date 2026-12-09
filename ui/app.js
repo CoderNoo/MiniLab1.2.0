@@ -1188,6 +1188,7 @@ function rewrite(text) {
   src.focus(); src.setSelectionRange(a, old.length - b);
   const part = text.slice(a, text.length - b);
   if (part) insert(part); else document.execCommand("delete");
+  if (src.value !== text) { src.setRangeText(part, a, old.length - b, "end"); src.dispatchEvent(new Event("input")); }   // repli si le navigateur refuse la commande
   hideComplete();
 }
 function indentFile() {
@@ -1205,6 +1206,55 @@ function comment(on) {
   rewrite(v.slice(0, a) + changed + v.slice(b));
   src.setSelectionRange(a, a + changed.length);
 }
+/* ---- Édition : opérations sur les lignes ; Exécution : outils de séance */
+function lineRange() {
+  const v = src.value, a = v.lastIndexOf("\n", src.selectionStart - 1) + 1;
+  const last = src.selectionEnd > src.selectionStart ? src.selectionEnd - 1 : src.selectionStart;
+  let b = v.indexOf("\n", Math.max(last, a)); if (b < 0) b = v.length;
+  return [a, b];
+}
+function lineOp(kind) {
+  src.focus();
+  const v = src.value, [a, b] = lineRange(), text = v.slice(a, b);
+  if (kind === "dup") { rewrite(v.slice(0, b) + "\n" + text + v.slice(b)); src.setSelectionRange(b + 1, b + 1 + text.length); }
+  else if (kind === "del") { const end = b < v.length ? b + 1 : b, start = end === b && a > 0 ? a - 1 : a; rewrite(v.slice(0, start) + v.slice(end)); src.setSelectionRange(start, start); }
+  else if (kind === "up") { if (a === 0) return; const pa = v.lastIndexOf("\n", a - 2) + 1; rewrite(v.slice(0, pa) + text + "\n" + v.slice(pa, a - 1) + v.slice(b)); src.setSelectionRange(pa, pa + text.length); }
+  else if (kind === "down") { if (b >= v.length) return; let nb = v.indexOf("\n", b + 1); if (nb < 0) nb = v.length; const next = v.slice(b + 1, nb); rewrite(v.slice(0, a) + next + "\n" + text + v.slice(nb)); const na = a + next.length + 1; src.setSelectionRange(na, na + text.length); }
+  saveSession();
+}
+function cleanFile() {
+  const cleaned = src.value.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
+  if (cleaned === src.value) return toast("Rien à nettoyer");
+  rewrite(cleaned); toast("Fichier nettoyé (Ctrl+Z pour annuler)");
+}
+async function runUntilHere() {
+  if (busy) return;
+  const end = src.value.indexOf("\n", src.selectionStart), code = src.value.slice(0, end < 0 ? undefined : end);
+  if (code.trim()) { print(">> (jusqu'à la ligne " + (code.split("\n").length) + ")\n", "echo"); run(code, {echo: false}); }
+}
+function runTimed() {
+  if (busy) return; const d = doc();
+  if (!d.content.trim()) return;
+  run("tic;\n" + d.content + "\nfprintf('Durée : %.3f s\\n', toc);", {file: d.name, echo: false});
+}
+async function askLimit() {
+  const v = await askText("Limite de temps", String(settings.limite_temps || 0), "Secondes (0 = aucune limite, 86400 au plus)");
+  if (v === null || v === undefined || v === "") return;
+  const n = Math.round(Number(v));
+  if (!(n >= 0 && n <= 86400)) return message("⚠", "Valeur invalide", "Entrez un nombre de secondes entre 0 et 86400.");
+  await quickSetting({limite_temps: n}); toast(n ? `Limite : ${n} s` : "Aucune limite de temps");
+}
+const EX = {
+  eDup: () => lineOp("dup"), eDel: () => lineOp("del"), eUp: () => lineOp("up"), eDown: () => lineOp("down"),
+  eTrim: cleanFile, eAll: () => { src.focus(); src.select(); },
+  eCopyAll: async () => { try { await navigator.clipboard.writeText(src.value); toast("Fichier copié"); } catch (e) { src.focus(); src.select(); document.execCommand("copy"); } },
+  xUntil: runUntilHere, xTime: runTimed,
+  xAgain: () => { const c = history.length ? history[history.length - 1] : ""; if (c) run(c, {}); else toast("Aucune commande à relancer"); },
+  xClearVars: async () => { if (await confirmBox("Effacer toutes les variables ?")) run("clear", {}); },
+  xClearCon: () => run("clc", {}), xCloseFigs: () => run("close all", {}),
+  xCd: async () => { const p = await pick("Choisir le dossier de travail", ""); if (p) chdir(p); },
+  xLimit: askLimit};
+for (const [id, f] of Object.entries(EX)) { const e = document.getElementById(id); if (e) e.onclick = () => { try { const r = f(); if (r && r.catch) r.catch(x => message("⚠", "Erreur", x.message)); } catch (x) { message("⚠", "Erreur", x.message); } }; }
 function newSection() {
   src.focus();
   const a = src.value.lastIndexOf("\n", src.selectionStart - 1) + 1;
