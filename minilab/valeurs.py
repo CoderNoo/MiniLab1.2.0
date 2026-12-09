@@ -70,6 +70,15 @@ class Func:
         self.name, self.params, self.body, self.captured = name, params, body, captured or {}
 
 
+class ParserObj:
+    """inputParser : objet partagé (comme dans MATLAB, deux variables désignent le même analyseur)."""
+
+    def __init__(self):
+        self.required, self.optional, self.params = [], [], {}      # (nom, validateur) ; nom -> (défaut, validateur)
+        self.function_name, self.keep_unmatched, self.case_sensitive = "", False, False
+        self.results, self.unmatched, self.defaults = Struct(), Struct(), []
+
+
 class MapObj:
     """containers.Map : dictionnaire partagé (comme dans MATLAB, deux variables désignent la même Map)."""
 
@@ -123,7 +132,7 @@ def class_of(v):
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
     return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
-            MapObj: "containers.Map"}[type(v)]
+            MapObj: "containers.Map", ParserObj: "inputParser"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -257,6 +266,8 @@ def summary(v, long=False):
         return items if v.size == 1 else f"[{items}]"
     if isinstance(v, np.ndarray) and v.size == 0:
         return "[]"
+    if isinstance(v, ParserObj):
+        return "inputParser"
     if isinstance(v, MapObj):
         return f"Map ({len(v.d)} clés)"
     if isinstance(v, Func):
@@ -277,6 +288,8 @@ def cell_inner(x, long=False):
         return f"{r}×{c} {class_of(x)}"
     if isinstance(x, Func):
         return summary(x)
+    if isinstance(x, ParserObj):
+        return "1×1 inputParser"
     if isinstance(x, MapObj):
         return "1×1 containers.Map"
     return f"{r}×{c} {class_of(x)}"
@@ -306,6 +319,8 @@ def display(v, name=None, long=False, compact=False):
     elif isinstance(v, Cell):
         r, c = v.a.shape
         body = (cell_rows(v, long) if not name else f"  {r}×{c} cell array\n\n" + cell_rows(v, long)) if v.a.size else f"  {r}×{c} cell array" if r or c else "     {}"
+    elif isinstance(v, ParserObj):
+        body = f"  inputParser with properties:\n\n      FunctionName: {v.function_name or '(aucun)'}\n    KeepUnmatched: {'true' if v.keep_unmatched else 'false'}\n"
     elif isinstance(v, MapObj):
         body = f"  containers.Map with properties:\n\n      Count: {len(v.d)}\n    KeyType: {v.key_type}\n  ValueType: {v.value_type}\n"
     elif isinstance(v, Struct):

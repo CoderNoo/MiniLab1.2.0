@@ -224,3 +224,250 @@ def _rmdir(it, a, n):
     except OSError as e:
         raise MError(f"Suppression impossible : {e.strerror}")
     return bool_(True)
+
+
+# ------------------------------------------------------------------ typecast, nargchk
+INT_TYPES = {"int8": np.int8, "uint8": np.uint8, "int16": np.int16, "uint16": np.uint16, "int32": np.int32,
+             "uint32": np.uint32, "int64": np.int64, "uint64": np.uint64, "single": np.float32, "double": np.float64}
+
+
+@builtin("typecast", "y = typecast(x, 'uint8')")
+def _typecast(it, a, n):
+    from .valeurs import Integer, is_int
+    if len(a) != 2 or not isinstance(a[1], Char):
+        raise MError("typecast(x, 'type') : donnez un vecteur et le nom du type visé.")
+    kind = text_of(a[1])
+    if kind not in INT_TYPES:
+        raise MError(f"typecast : type inconnu « {kind} ». Types : " + ", ".join(INT_TYPES) + ".")
+    x = numeric(a[0])
+    if x.ndim != 2 or min(x.shape) > 1 and x.size > 1:
+        raise MError("typecast : x doit être un vecteur.")
+    raw = np.asarray(x.flatten(order="F")).astype(x.dtype if is_int(x) else np.float64)
+    target = INT_TYPES[kind]
+    if raw.nbytes % np.dtype(target).itemsize:
+        raise MError(f"typecast : {raw.nbytes} octets ne se découpent pas en « {kind} » ({np.dtype(target).itemsize} octets chacun).")
+    out = np.frombuffer(raw.tobytes(), dtype=target).copy()
+    if kind in ("single", "double"):
+        out = out.astype(float)
+    else:
+        out = out.astype(target).view(Integer)
+    return out.reshape((-1, 1)) if x.shape[1] == 1 and x.shape[0] > 1 else out.reshape((1, -1))
+
+
+@builtin("nargchk", "msg = nargchk(minimum, maximum, n)")
+def _nargchk(it, a, n):
+    if len(a) < 3:
+        raise MError("nargchk(minimum, maximum, n) : donnez les trois valeurs.")
+    low, high, count = (float(scalar(v)) for v in a[:3])
+    if count < low:
+        return Char.of("Pas assez d'arguments d'entrée.")
+    if count > high:
+        return Char.of("Trop d'arguments d'entrée.")
+    return Char.of("")
+
+
+# ------------------------------------------------------------------ textscan
+def scan_source(it, v):
+    if isinstance(v, Char):
+        return text_of(v)
+    from .fonctions_extra import get_file
+    return get_file(it, v).read()
+
+
+@builtin("textscan", "C = textscan(texte ou fid, '%s %f', 'Delimiter', ',', 'HeaderLines', 1)")
+def _textscan(it, a, n):
+    from .valeurs import Cell
+    from .fonctions_plus import cell_of
+    if len(a) < 2 or not isinstance(a[1], Char):
+        raise MError("textscan(source, format) : la source est un texte ou un fid ; le format ressemble à '%s %f'.")
+    import re
+    specs = re.findall(r"%(\*?)(\d*)(?:\.\d+)?([a-zA-Z]+)", text_of(a[1]))
+    if not specs or any(k not in ("f", "n", "d", "u", "s", "q", "d8", "d16", "d32", "d64", "u8", "u16", "u32", "u64") for _, _, k in specs):
+        raise MError("textscan : formats acceptés : %f %n %d %u %s %q ; %*s ignore une colonne.")
+    delimiter, header = None, 0
+    rest = list(a[2:])
+    for k in range(0, len(rest) - 1, 2):
+        key = text_of(rest[k]).lower() if isinstance(rest[k], Char) else ""
+        if key == "delimiter":
+            delimiter = text_of(rest[k + 1]).replace("\\t", "\t")
+        elif key == "headerlines":
+            header = int(scalar(rest[k + 1]))
+        elif key not in ("collectoutput", "emptyvalue", "treatasempty", "commentstyle", "endofline"):
+            raise MError(f"textscan : option inconnue « {text_of(rest[k])} » (Delimiter, HeaderLines).")
+    text = scan_source(it, a[0])
+    if len(text) > 5_000_000:
+        raise MError("textscan : texte trop gros (plus de 5 Mo).")
+    lines = text.splitlines()[max(header, 0):]
+    tokens = []
+    for line in lines:
+        if not line.strip():
+            continue
+        parts = [t.strip() for t in line.split(delimiter)] if delimiter else line.split()
+        tokens.extend(parts)
+    keep = [s for s in specs if not s[0]]
+    columns = [[] for _ in keep]
+    for k, tok in enumerate(tokens):
+        star, _, kind = specs[k % len(specs)]
+        if star:
+            continue
+        slot = sum(1 for s in specs[:k % len(specs)] if not s[0])
+        if kind in ("s", "q"):
+            columns[slot].append(Char.of(tok.strip('"') if kind == "q" else tok))
+        else:
+            try:
+                columns[slot].append(float(tok.replace(",", ".") if delimiter == ";" else tok))
+            except ValueError:
+                columns[slot].append(float("nan"))
+    out = []
+    for (star, _, kind), col in zip(keep, columns):
+        if kind in ("s", "q"):
+            arr = np.empty((len(col), 1), dtype=object)
+            for k, v in enumerate(col):
+                arr[k, 0] = v
+            out.append(Cell(arr))
+        else:
+            out.append(column(col))
+    return cell_of(out)
+
+
+# ------------------------------------------------------------------ inputParser
+def valid(it, check, value):
+    if check is None:
+        return True
+    try:
+        r = it.call(check, [value], 1)
+    except MError:
+        return False
+    return bool(r) and bool(np.all(numeric(r[0]) != 0)) if r else True
+
+
+def pick_name(parser, name, names):
+    key = text_of(name)
+    for candidate in names:
+        if (candidate == key) if parser.case_sensitive else (candidate.lower() == key.lower()):
+            return candidate
+    return None
+
+
+@builtin("inputParser", "p = inputParser")
+def _inputparser(it, a, n):
+    from .valeurs import ParserObj
+    return ParserObj()
+
+
+def parser_of(a, who):
+    from .valeurs import ParserObj
+    if not a or not isinstance(a[0], ParserObj):
+        raise MError(f"{who}(p, …) : le premier argument est un inputParser (p = inputParser).")
+    return a[0]
+
+
+def declared(p, name, who):
+    taken = [n for n, _ in p.required] + [n for n, _, _ in p.optional] + list(p.params)
+    if not isinstance(name, Char) or not text_of(name).isidentifier():
+        raise MError(f"{who} : le nom doit être un texte valide, par exemple 'taille'.")
+    if text_of(name) in taken:
+        raise MError(f"{who} : « {text_of(name)} » est déjà déclaré.")
+    return text_of(name)
+
+
+@builtin("addRequired", "addRequired(p, 'nom', validateur)")
+def _add_required(it, a, n):
+    p = parser_of(a, "addRequired")
+    if len(a) < 2:
+        raise MError("addRequired(p, 'nom') : donnez le nom du paramètre.")
+    if p.optional or p.params:
+        raise MError("addRequired : déclarez les paramètres obligatoires avant les autres.")
+    p.required.append((declared(p, a[1], "addRequired"), a[2] if len(a) > 2 else None))
+
+
+@builtin("addOptional", "addOptional(p, 'nom', défaut, validateur)")
+def _add_optional(it, a, n):
+    p = parser_of(a, "addOptional")
+    if len(a) < 3:
+        raise MError("addOptional(p, 'nom', défaut) : donnez le nom et la valeur par défaut.")
+    if p.params:
+        raise MError("addOptional : déclarez les paramètres optionnels avant les paires nom-valeur.")
+    p.optional.append((declared(p, a[1], "addOptional"), a[2], a[3] if len(a) > 3 else None))
+
+
+def add_parameter(it, a, n):
+    p = parser_of(a, "addParameter")
+    if len(a) < 3:
+        raise MError("addParameter(p, 'nom', défaut) : donnez le nom et la valeur par défaut.")
+    p.params[declared(p, a[1], "addParameter")] = (a[2], a[3] if len(a) > 3 else None)
+
+
+builtin("addParameter", "addParameter(p, 'nom', défaut, validateur)")(add_parameter)
+builtin("addParamValue", "addParamValue(p, 'nom', défaut, validateur)")(add_parameter)
+
+
+@builtin("parse", "parse(p, arg1, arg2, …)")
+def _parse(it, a, n):
+    p = parser_of(a, "parse")
+    args = list(a[1:])
+    who = p.function_name or "inputParser"
+    if len(args) < len(p.required):
+        raise MError(f"{who} : pas assez d'arguments (il en faut au moins {len(p.required)} : "
+                     + ", ".join(name for name, _ in p.required) + ").")
+    results, k = {}, 0
+    for name, check in p.required:
+        if not valid(it, check, args[k]):
+            raise MError(f"{who} : la valeur de « {name} » est invalide.")
+        results[name] = args[k]
+        k += 1
+    defaults = []
+    for name, default, check in p.optional:
+        takes = k < len(args) and not (isinstance(args[k], Char) and pick_name(p, args[k], p.params) is not None) \
+            and valid(it, check, args[k])
+        if takes:
+            results[name] = args[k]
+            k += 1
+        else:
+            results[name] = default
+            defaults.append(name)
+    if (len(args) - k) % 2:
+        raise MError(f"{who} : après les arguments positionnels, écrivez des paires 'nom', valeur.")
+    given, unmatched = set(), {}
+    while k < len(args):
+        key, value = args[k], args[k + 1]
+        match = pick_name(p, key, p.params) if isinstance(key, Char) else None
+        if match is None:
+            if not p.keep_unmatched:
+                label = text_of(key) if isinstance(key, Char) else "?"
+                raise MError(f"{who} : paramètre inconnu « {label} ». Paramètres connus : " + (", ".join(p.params) or "aucun") + ".")
+            unmatched[text_of(key)] = value
+        else:
+            if not valid(it, p.params[match][1], value):
+                raise MError(f"{who} : la valeur de « {match} » est invalide.")
+            results[match] = value
+            given.add(match)
+        k += 2
+    for name, (default, _) in p.params.items():
+        if name not in given:
+            results[name] = default
+            defaults.append(name)
+    order = [x for x, _ in p.required] + [x for x, _, _ in p.optional] + list(p.params)
+    p.results = Struct({name: results[name] for name in sorted(order, key=str.lower)})
+    p.unmatched, p.defaults = Struct(unmatched), defaults
+
+
+def set_parser_property(p, name, value):
+    flags = {"KeepUnmatched": "keep_unmatched", "CaseSensitive": "case_sensitive"}
+    if name == "FunctionName":
+        p.function_name = text_of(value)
+    elif name in flags:
+        setattr(p, flags[name], bool(np.all(numeric(value) != 0)))
+    else:
+        raise MError(f"inputParser : « {name} » ne se modifie pas (FunctionName, KeepUnmatched, CaseSensitive).")
+
+
+def _defaults_cell(p):
+    from .fonctions_plus import cell_of
+    return cell_of([Char.of(x) for x in p.defaults])
+
+
+PARSER_PROPS = {"Results": lambda p: p.results, "Unmatched": lambda p: p.unmatched, "UsingDefaults": _defaults_cell,
+                "FunctionName": lambda p: Char.of(p.function_name), "KeepUnmatched": lambda p: bool_(p.keep_unmatched),
+                "CaseSensitive": lambda p: bool_(p.case_sensitive)}
+PARSER_METHODS = ("addRequired", "addOptional", "addParameter", "addParamValue", "parse")

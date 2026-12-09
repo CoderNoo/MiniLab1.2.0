@@ -4,7 +4,7 @@ import os
 import numpy as np
 
 from .analyse import MError, parse
-from .valeurs import (Char, Cell, Struct, Func, MapObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
+from .valeurs import (Char, Cell, Struct, Func, MapObj, ParserObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
 from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim  # noqa: F401  (le second ajoute des fonctions)
 
@@ -307,6 +307,10 @@ class Interpreter:
         (kind, arg), rest = chain[0], chain[1:]
         if kind == ".":
             arg = self.field_name(arg)
+        if isinstance(current, ParserObj) and kind == "." and not rest:
+            from .fonctions_optim import set_parser_property
+            set_parser_property(current, arg, value)
+            return current
         if isinstance(current, MapObj) and kind == "()":
             if len(arg) != 1:
                 raise MError("Une Map s'indexe avec une seule clé : m(clé) = valeur.")
@@ -698,6 +702,20 @@ class Interpreter:
             last = i == len(chain) - 1
             if kind == ".":
                 arg = self.field_name(arg)
+            if isinstance(value, ParserObj) and kind == ".":
+                from .fonctions_optim import PARSER_PROPS, PARSER_METHODS
+                if arg in PARSER_PROPS:
+                    value = PARSER_PROPS[arg](value)
+                elif arg in PARSER_METHODS:
+                    call_args = [value]
+                    if i + 1 < len(chain) and chain[i + 1][0] == "()":
+                        call_args += [v for x in chain[i + 1][1] for v in self.eval_list(x)]
+                        i += 1
+                    self.call_name(arg, call_args, 0)
+                else:
+                    raise MError(f"inputParser n'a pas de propriété « {arg} » (Results, Unmatched, UsingDefaults, FunctionName, KeepUnmatched, addRequired, addOptional, addParameter, parse).")
+                i += 1
+                continue
             if isinstance(value, MapObj):
                 if kind == "()":
                     key = value.key(self.eval(arg[0])) if len(arg) == 1 else None
