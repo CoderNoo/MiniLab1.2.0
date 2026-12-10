@@ -133,9 +133,9 @@ textarea.report{width:calc(100% - 40px);font:12px Consolas,Menlo,monospace}
 label.row>span{flex:1}label.row>input[type=checkbox]{width:18px;height:18px;margin-right:4px}
 
 /* ---- thème commun ---- */
-:root{--accent:#1f6fd0;--head:linear-gradient(135deg,#1f3a5f,#2f5f98);--card:#fff;--soft:#eef2f8;--line:#d4dae5;--ink:#1c2330;--left:200px;--right:330px}
+:root{--accent:#1f6fd0;--head:linear-gradient(135deg,#1f3a5f,#2f5f98);--card:#fff;--soft:#eef2f8;--line:#d4dae5;--ink:#1c2330;--muted:#5d6a80;--left:200px;--right:330px}
 body{background:#e7ebf2;color:var(--ink)}
-body.sombre{--card:#1c2029;--soft:#272d39;--line:#39404d;--ink:#e3e7ee;background:#12151b}
+body.sombre{--card:#1c2029;--soft:#272d39;--line:#39404d;--ink:#e3e7ee;--muted:#9aa5b8;background:#12151b}
 button{border-radius:6px;border-color:var(--line)}
 button:hover:not(:disabled){filter:brightness(.96)}
 header{background:var(--head);color:#fff}
@@ -440,3 +440,28 @@ body.examen #bDocs, body.examen #bFunctions, body.examen #bTour, body.examen #bL
 .ribbon::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .ribbon .group{flex:0 0 auto}
 @media (max-width:1500px){.ribbon .tool{padding-left:4px;padding-right:4px}.ribbon .tool span{font-size:11px}}
+
+/* ===== En-têtes de fenêtres (1.3.0) : sobres, identiques partout ===== */
+.sheet-head,dialog.hero .sheet-head.hero-banner{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:16px 20px;min-height:0;gap:14px;align-items:center;position:static}
+.sheet-head h3{color:var(--ink);font-size:17px;margin:0}
+.sheet-head p{color:var(--muted);opacity:1;margin:3px 0 0;font-size:12.5px}
+.sheet-icon{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:0}
+.sheet-icon svg{width:22px;height:22px}
+.sheet-head .ver{display:inline-block;margin-top:6px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border:0;border-radius:10px;padding:1px 9px;font-size:11.5px;font-weight:600}
+#overlay .upd-head{background:var(--card);color:var(--ink);min-height:0;padding:16px 20px;text-align:left}
+#overlay .upd-head h3{font-size:17px}#overlay .upd-head p{font-size:12.5px}
+/* icônes de boutons */
+button.tool i{display:flex;align-items:center;justify-content:center;font-size:0}
+button.tool i svg{width:22px;height:22px}
+button.tool:disabled i{opacity:.45}
+#toasts i,#notices li i,.notices li i{display:inline-flex;align-items:center;color:var(--accent);font-size:0}
+#toasts i svg{width:18px;height:18px}
+.feat-group .kind b{background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;border-radius:10px;padding:0 8px;font-size:11px;font-weight:700}
+.feat .ic svg{width:20px;height:20px}
+.settings nav button{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px}
+.settings nav button i{display:inline-flex;font-style:normal;font-size:0;color:var(--accent)}
+.settings nav button.on i{color:#fff}
+#files li{display:flex;align-items:center;gap:6px}
+#files li i,#dlg .files li i{display:inline-flex;font-style:normal;font-size:0;color:var(--accent);flex:none}
+#files li i svg{width:16px;height:16px}
+.mi svg{width:16px;height:16px;vertical-align:middle}

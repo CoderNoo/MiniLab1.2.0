@@ -82,5 +82,14 @@ class _Struct(HTMLParser):
             else: self.stack.pop()
 _st = _Struct(); _st.feed(open(os.path.join(RACINE, "ui", "index.html"), encoding="utf-8").read())
 if _st.stack: problem(f"{len(_st.stack)} <div> non fermé(s)")
+# Chaque bouton à icône a son dessin dans ui/icones.js (plus d'emoji, un seul style)
+_ic = open(os.path.join(RACINE, "ui", "icones.js"), encoding="utf-8").read()
+_map = dict(re.findall(r'(\w+):"(\w+)"', _ic[_ic.index("const B = {"):_ic.index("const E = {")]))
+_names = set(re.findall(r"^    (\w+): '", _ic, re.M))
+_html = open(os.path.join(RACINE, "ui", "index.html"), encoding="utf-8").read()
+for bid in re.findall(r'<button id="(\w+)" class="tool"', _html):
+    if bid not in _map: problem(f"bouton {bid} sans icône dans icones.js")
+for bid, nm in _map.items():
+    if nm not in _names: problem(f"icône inconnue {nm} (bouton {bid})")
 print(f"{confirmations} confirmations contrôlées")
 print(f"{buttons} boutons contrôlés" + (f", {len(bad)} incohérence(s)" if bad else ", tout est cohérent")); sys.exit(1 if bad else 0)

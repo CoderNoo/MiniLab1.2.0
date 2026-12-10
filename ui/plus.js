@@ -140,7 +140,7 @@
   function showCtx(x, y, items) {
     ctx.replaceChildren(...items.filter(Boolean).map(it => it === "-" ? el("hr") :
       el("button", {role: "menuitem", disabled: !!it.off, onclick: () => { closeCtx(); it.run(); }},
-        el("span", {className: "mi", textContent: it.icon || ""}), el("span", {className: "ml", textContent: it.label}), el("kbd", {textContent: it.key || ""}))));
+        (() => { const m = el("span", {className: "mi"}); if (window.MiniIcons.known(it.icon)) m.innerHTML = window.MiniIcons.byEmoji(it.icon, 16); else m.textContent = it.icon || ""; return m; })(), el("span", {className: "ml", textContent: it.label}), el("kbd", {textContent: it.key || ""}))));
     ctx.hidden = false;
     const r = ctx.getBoundingClientRect();
     ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + "px";
@@ -205,8 +205,8 @@
         {icon: "⧉", label: "Copier toute la console", run: () => navigator.clipboard.writeText($("out").innerText).catch(() => {})},
         {icon: "🧹", label: "Effacer la console", key: "Ctrl+L", run: () => clearConsole()}];
     } else if (t.closest("#files li")) {
-      const li = t.closest("li"), name = li.textContent.replace(/^\S+\s/, "");
-      const isDir = li.textContent.startsWith("📁"), full = name === ".." ? "" : join(folder, name);
+      const li = t.closest("li"), name = li.textContent.trim();
+      const isDir = li.dataset.dir === "1", full = name === ".." ? "" : join(folder, name);
       if (name !== "..") items = [{icon: isDir ? "📂" : "📄", label: isDir ? "Ouvrir le dossier" : "Ouvrir dans l'éditeur", run: () => li.click()},
         !isDir && /\.m$/i.test(name) && {icon: "▶", label: "Exécuter", run: () => run("run('" + full.replace(/'/g, "''") + "')", {record: false})},
         isDir && {icon: "➜", label: "Définir comme dossier courant", run: () => chdir(full)},
