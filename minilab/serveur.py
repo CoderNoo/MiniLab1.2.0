@@ -503,6 +503,11 @@ class Session:
             garde.confirm()
             threading.Thread(target=icone_windows.apply, daemon=True).start()
             return {"ok": True}
+        if name == "diagnostic":
+            from . import diagnostic
+            rows = diagnostic.run(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), maj.current(), self.settings,
+                                  self.settings["langue_effective"])
+            return {"rows": rows, "text": diagnostic.as_text(rows, self.settings["langue_effective"])}
         if name == "update_progress":
             return dict(maj.PROGRESS)
         if name == "integrity":

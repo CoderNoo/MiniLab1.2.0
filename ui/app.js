@@ -1427,6 +1427,14 @@ const actions = {
   gClose: () => run("close all", {}), vLeft: () => toggle("hideLeft"), vRight: () => toggle("hideRight"), vConsole: () => toggle("hideConsole"),
   vReset: () => useLayout({left: 200, right: 330}, .6), vLayout: chooseLayout, vEditor: () => toggle("hideEditor"),
   vTheme: () => quickSetting({theme: settings.theme === "sombre" ? "clair" : "sombre"}),
+  bDiag: async () => {
+    const r = await api("diagnostic"), en = I18N.lang === "en", icons = {ok: "✅", warn: "⚠", bad: "❌"};
+    const worst = r.rows.some(x => x.level === "bad") ? "bad" : r.rows.some(x => x.level === "warn") ? "warn" : "ok";
+    const table = el("table", {className: "data-table"}, ...r.rows.map(x => el("tr", {}, el("td", {textContent: icons[x.level]}), el("td", {}, el("b", {textContent: x.label[en ? 1 : 0]})), el("td", {textContent: x.detail}))));
+    const copy = async () => { try { await navigator.clipboard.writeText("MiniLab " + version + "\n" + r.text); toast("Rapport copié"); } catch (e) { toast("Copie impossible"); } return false; };
+    modal("Diagnostic", el("div", {}, el("div", {className: "data-scroll"}, table), el("small", {textContent: "Contrôle en lecture seule : rien n'est modifié ni envoyé."})),
+      [["Copier le rapport", () => { copy(); return undefined; }], ["Fermer", null]], worst === "ok" ? "✅" : worst === "warn" ? "⚠" : "❌", "État de MiniLab");
+  },
   bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie."),
   bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
   vFontReset: () => quickSetting({police: 14}),
