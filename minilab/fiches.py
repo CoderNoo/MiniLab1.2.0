@@ -335,6 +335,7 @@ end§end§Termine un bloc ; dans un indice, désigne le dernier élément.§Clos
 %,%%§% commentaire // %% section§Commentaire ; %% délimite une section exécutable.§Comment; %% starts a runnable section.§x = 1 % note
 ;§x = 3;§Le point-virgule cache l'affichage du résultat.§A semicolon hides the result.§x = 3;
 @§f = @(x) x.^2 // @sin§Référence de fonction ou fonction anonyme.§Function handle or anonymous function.§f = @(x) x.^2; f(3)
+varargin,varargout§function r = f(varargin) // function varargout = f(...)§Entrées et sorties en nombre variable dans une fonction.§Variable number of inputs and outputs in a function.§function r = n(varargin), r = numel(varargin); end; n(1, 2, 3)
 """
 
 
