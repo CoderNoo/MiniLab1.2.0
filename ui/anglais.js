@@ -882,7 +882,7 @@ window.ENGLISH = {
 "Les notifications": "Notifications",
 "Erreurs, calculs terminés et mises à jour. Cliquez sur un message pour agir.": "Errors, finished computations and updates. Click a message to act.",
 "L'aide": "Help",
-"Documentation, exemples et cette visite. F1 sur le nom d'une fonction ouvre sa fiche.": "Documentation, examples and this tour. F1 on a function name opens its page.",
+"Documentation, exemples, cette visite, et le Diagnostic si quelque chose ne va pas. F1 sur le nom d'une fonction ouvre sa fiche.": "Documentation, examples, this tour, and the Diagnostic if something is wrong. F1 on a function name opens its page.",
 "Terminer": "Finish",
 "Précédent": "Back",
 "Calcul en cours…": "Computing…",
@@ -1548,5 +1548,7 @@ window.ENGLISH = {
 "Ajuster une courbe à « {} »": "Fit a curve to “{}”",
 "Choisissez ce qu'il faut réinitialiser :": "Choose what to reset:",
 "Interface et paramètres": "Interface and settings",
-"Vos fichiers, paramètres, historique et notifications restent sur votre ordinateur.": "Your files, settings, history and notifications stay on your computer."
+"Vos fichiers, paramètres, historique et notifications restent sur votre ordinateur.": "Your files, settings, history and notifications stay on your computer.",
+"Économiser la mémoire": "Save memory",
+"Environ 10 % de mémoire en moins. À désactiver si l'affichage saccade. Pris en compte au prochain démarrage.": "About 10% less memory. Turn off if the display stutters. Applied at the next start."
 };

@@ -61,7 +61,7 @@
     ["#left", "Vos fichiers", "Le dossier courant : cliquez sur un fichier pour l'ouvrir."],
     ["#menu", "Les onglets", "Édition, exécution, graphiques, affichage : chaque onglet réunit ses outils."],
     ["#bBell", "Les notifications", "Erreurs, calculs terminés et mises à jour. Cliquez sur un message pour agir."],
-    ["#menu button[data-tab=aide]", "L'aide", "Documentation, exemples et cette visite. F1 sur le nom d'une fonction ouvre sa fiche."]];
+    ["#menu button[data-tab=aide]", "L'aide", "Documentation, exemples, cette visite, et le Diagnostic si quelque chose ne va pas. F1 sur le nom d'une fonction ouvre sa fiche."]];
   let steps = [], at = 0;
   function startTour() {
     steps = STEPS.filter(([selector]) => { const r = document.querySelector(selector).getBoundingClientRect(); return r.width > 0 && r.height > 0; });

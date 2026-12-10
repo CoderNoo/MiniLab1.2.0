@@ -61,4 +61,8 @@ try:
 finally:
     sys.modules["__main__"] = real; fenetre.open_window = saved
 check("ancien lanceur : sa fenêtre est neutralisée, la nôtre s'ouvre", ok and opened == [("http://127.0.0.1:1/#t", 0)] and called == [])
+cmd = fenetre.command("/x/edge", "u", {"w": 1, "h": 1, "x": 0, "y": 0, "max": True}, "/p", True)
+check("mode économie : sans GPU, un seul processus de rendu", "--disable-gpu" in cmd and "--renderer-process-limit=1" in cmd)
+cmd = fenetre.command("/x/edge", "u", {"w": 1, "h": 1, "x": 0, "y": 0, "max": True}, "/p", False)
+check("sans économie : options d'origine", "--disable-gpu" not in cmd)
 print("lanceurs anciens : tout est bon" if not bad else f"{len(bad)} échec(s)"); sys.exit(1 if bad else 0)

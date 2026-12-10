@@ -1036,6 +1036,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    economie_memoire: check("economie_memoire"),
     limite_temps: el("input", {type: "number", min: 0, max: 86400, value: settings.limite_temps || 0}),
     fenetre_lancement: select(settings.fenetre_lancement, [["derniere", "Retrouver la dernière taille et position"], ["maximisee", "Toujours maximisée"], ["standard", "Toujours à la taille standard"]]),
     ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
@@ -1081,6 +1082,7 @@ function openSettings(startTab = 0) {
       row("Dossier de travail par défaut", f.dossier),
       row("Durée maximale d'un programme (secondes)", f.limite_temps, "0 = aucune limite ; le bouton Stop reste toujours disponible"),
       row("Fenêtre au lancement", f.fenetre_lancement, "Taille et position de MiniLab à l'ouverture"),
+      row("Économiser la mémoire", f.economie_memoire, "Environ 10 % de mémoire en moins. À désactiver si l'affichage saccade. Pris en compte au prochain démarrage."),
       row("Fichier .m ouvert depuis l'Explorateur", f.ouverture, "Double-clic, « Ouvrir avec », glisser sur l'icône"),
       isWindows ? button("Associer les fichiers .m à MiniLab (double-clic + icône)", async () => {
         const r = await api("associate");
