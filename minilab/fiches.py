@@ -204,7 +204,7 @@ strrep§r = strrep(s, ancien, nouveau)§Remplace un morceau de texte.§Replaces 
 strfind§i = strfind(s, motif)§Positions d'un motif.§Positions of a pattern.§strfind('banana', 'an')
 strtrim,deblank§r = {n}(s)§Supprime les espaces (aux deux bouts, ou à la fin pour deblank).§Removes spaces (both ends, or trailing only for deblank).§['[' {n}('  a  ') ']']
 upper,lower§r = {n}(s)§Majuscules ou minuscules.§Upper or lower case.§{n}('MiniLab')
-strcmp,strcmpi§tf = {n}(a, b)§Compare deux textes (strcmpi ignore la casse). N'utilisez pas == pour du texte.§Compares two texts (strcmpi ignores case). Do not use == for text.§{n}('oui', 'Oui')
+strcmp,strcmpi§tf = {n}(a, b)§Compare deux textes (strcmpi ignore la casse) ; avec une cellule, donne un résultat par élément. N'utilisez pas == pour du texte.§Compares two texts (strcmpi ignores case); with a cell array, gives one result per element. Do not use == for text.§{n}('oui', 'Oui')
 strncmp,strncmpi§tf = {n}(a, b, n)§Compare les n premiers caractères.§Compares the first n characters.§{n}('matrice', 'Matlab', 3)
 startsWith,endsWith,contains§tf = {n}(s, motif)§Teste le début, la fin ou la présence d'un motif.§Tests the start, the end or the presence of a pattern.§{n}('rapport.m', 'r')
 reverse§r = reverse(s)§Renverse un texte.§Reverses a text.§reverse('abc')

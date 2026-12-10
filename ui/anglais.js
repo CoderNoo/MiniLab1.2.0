@@ -1389,5 +1389,8 @@ window.ENGLISH = {
 "10 versions au plus": "10 versions at most",
 "{} octets": "{} bytes",
 "Cette version n'existe plus.": "This version no longer exists.",
-"Version inconnue.": "Unknown version."
+"Version inconnue.": "Unknown version.",
+"Les cellules doivent avoir la même taille.": "The cells must have the same size.",
+"strcat : les cellules ne doivent contenir que des textes.": "strcat: the cells must only contain texts.",
+"{} : la cellule ne doit contenir que des textes.": "{}: the cell must only contain texts."
 };
