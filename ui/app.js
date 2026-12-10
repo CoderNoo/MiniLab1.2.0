@@ -1244,7 +1244,23 @@ async function askLimit() {
   if (!(n >= 0 && n <= 86400)) return message("⚠", "Valeur invalide", "Entrez un nombre de secondes entre 0 et 86400.");
   await quickSetting({limite_temps: n}); toast(n ? `Limite : ${n} s` : "Aucune limite de temps");
 }
+async function showVersions() {
+  const d = doc();
+  if (!d.path) return message("🕘", "Fichier non enregistré", "Enregistrez d'abord ce fichier : MiniLab garde ensuite ses 10 dernières versions à chaque enregistrement.");
+  const r = await api("versions", {path: d.path});
+  if (!r.versions.length) return message("🕘", "Aucune ancienne version", "Elles apparaissent quand vous enregistrez une modification de ce fichier.");
+  const when = id => { const m = /^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/.exec(id); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}:${m[6]}` : id; };
+  const list = el("ul", {className: "bullets"}, ...r.versions.map(v => el("li", {}, el("a", {href: "#", textContent: `${when(v.id)} — ${v.size} octets`, onclick: async e => {
+    e.preventDefault();
+    try {
+      const old = (await api("version_read", {path: d.path, id: v.id})).content.replace(/\r\n/g, "\n");
+      $("dlg").close(); show(docs.indexOf(d)); rewrite(old); toast("Version restaurée dans l'éditeur (Ctrl+Z pour annuler, Ctrl+S pour l'enregistrer)");
+    } catch (x) { message("⚠", "Lecture impossible", x.message); }
+  }}))));
+  modal("Anciennes versions de " + d.name, el("div", {}, el("p", {textContent: "Cliquez sur une version pour la remettre dans l'éditeur. Le fichier sur le disque ne change qu'à votre prochain enregistrement."}), list), [["Fermer", null]], "🕘", "10 versions au plus");
+}
 const EX = {
+  eVersions: showVersions,
   eDup: () => lineOp("dup"), eDel: () => lineOp("del"), eUp: () => lineOp("up"), eDown: () => lineOp("down"),
   eTrim: cleanFile, eAll: () => { src.focus(); src.select(); },
   eCopyAll: async () => { try { await navigator.clipboard.writeText(src.value); toast("Fichier copié"); } catch (e) { src.focus(); src.select(); document.execCommand("copy"); } },

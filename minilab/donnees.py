@@ -112,3 +112,58 @@ def drop_obsolete():
     if isinstance(load("seance.json", None), dict):
         remove("brouillons.json")
         remove("onglets.json")
+
+
+# ------------------------------------------------------------------ anciennes versions des fichiers .m
+VERSIONS_PER_FILE = 10
+VERSIONS_MAX_BYTES = 2_000_000
+
+
+def _version_folder(path):
+    import hashlib
+    key = hashlib.sha256(os.path.normcase(os.path.abspath(path)).encode("utf-8")).hexdigest()[:16]
+    return os.path.join(folder(), "versions", key)
+
+
+def keep_version(path):
+    """Avant d'écraser un fichier, garde son ancien contenu (10 versions par fichier au plus)."""
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) > VERSIONS_MAX_BYTES:
+            return
+        with open(path, "rb") as f:
+            old = f.read()
+        where = _version_folder(path)
+        os.makedirs(where, exist_ok=True)
+        existing = sorted(os.listdir(where))
+        if existing:
+            with open(os.path.join(where, existing[-1]), "rb") as f:
+                if f.read() == old:
+                    return                                  # identique à la dernière version gardée
+        import time
+        stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime())
+        same = [int(n[16:19]) for n in existing if n.startswith(stamp + "-") and n[16:19].isdigit()]
+        number = max(same) + 1 if same else 0                # toujours après les versions déjà gardées
+        name = f"{stamp}-{number:03d}.m"
+        with open(os.path.join(where, name), "wb") as f:
+            f.write(old)
+        for extra in sorted(os.listdir(where))[:-VERSIONS_PER_FILE]:
+            os.remove(os.path.join(where, extra))
+    except OSError:
+        pass                                                # la sauvegarde de sécurité ne doit jamais empêcher d'enregistrer
+
+
+def list_versions(path):
+    where = _version_folder(path)
+    try:
+        names = sorted(os.listdir(where), reverse=True)
+    except OSError:
+        return []
+    return [{"id": n, "size": os.path.getsize(os.path.join(where, n))} for n in names if n.endswith(".m")]
+
+
+def read_version(path, version):
+    import re
+    if not re.fullmatch(r"\d{8}-\d{6}-\d{3}\.m", version):
+        raise ValueError("Version inconnue.")
+    with open(os.path.join(_version_folder(path), version), encoding="utf-8", errors="replace") as f:
+        return f.read()

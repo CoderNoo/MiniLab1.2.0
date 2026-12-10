@@ -453,11 +453,19 @@ class Session:
                 return {"changed": True}
             if not os.path.isdir(os.path.dirname(path)):
                 raise ValueError(f"Le dossier n'existe pas : {os.path.dirname(path)}")
+            donnees.keep_version(path)
             # écriture en deux temps : une coupure de courant ne détruit pas l'ancien fichier
             with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:
                 f.write(d["content"])
             os.replace(path + ".tmp", path)
             return {"path": path}
+        if name == "versions":
+            return {"versions": donnees.list_versions(self.path(d["path"]))}
+        if name == "version_read":
+            try:
+                return {"content": donnees.read_version(self.path(d["path"]), str(d["id"]))}
+            except OSError:
+                raise ValueError("Cette version n'existe plus.")
         if name == "check":
             return {"problems": check(it, str(d["code"]), d.get("path"), self.lib_functions(d.get("libs")))}
         if name == "tabs":

@@ -1376,5 +1376,18 @@ window.ENGLISH = {
 "{} : paramètre inconnu « {} ». Paramètres connus :": "{}: unknown parameter “{}”. Known parameters:",
 "{} : pas assez d'arguments (il en faut au moins {} :": "{}: not enough arguments (at least {} are needed:",
 "{} : « {} » est déjà déclaré.": "{}: “{}” is already declared.",
-"{}(p, …) : le premier argument est un inputParser (p = inputParser).": "{}(p, …): the first argument is an inputParser (p = inputParser)."
+"{}(p, …) : le premier argument est un inputParser (p = inputParser).": "{}(p, …): the first argument is an inputParser (p = inputParser).",
+"Retrouver une ancienne version enregistrée de ce fichier": "Find an older saved version of this file",
+"Anciennes versions": "Older versions",
+"Fichier non enregistré": "File not saved",
+"Enregistrez d'abord ce fichier : MiniLab garde ensuite ses 10 dernières versions à chaque enregistrement.": "Save this file first: MiniLab then keeps its last 10 versions each time you save.",
+"Aucune ancienne version": "No older version",
+"Elles apparaissent quand vous enregistrez une modification de ce fichier.": "They appear when you save a change to this file.",
+"Cliquez sur une version pour la remettre dans l'éditeur. Le fichier sur le disque ne change qu'à votre prochain enregistrement.": "Click a version to put it back in the editor. The file on disk only changes when you next save.",
+"Version restaurée dans l'éditeur (Ctrl+Z pour annuler, Ctrl+S pour l'enregistrer)": "Version restored in the editor (Ctrl+Z to undo, Ctrl+S to save it)",
+"Anciennes versions de {}": "Older versions of {}",
+"10 versions au plus": "10 versions at most",
+"{} octets": "{} bytes",
+"Cette version n'existe plus.": "This version no longer exists.",
+"Version inconnue.": "Unknown version."
 };

@@ -11,7 +11,7 @@ from minilab.serveur import make_server
 srv, url = make_server([]); threading.Thread(target=srv.serve_forever, daemon=True).start()
 from playwright.sync_api import sync_playwright
 # vérifiés à la main ou par d'autres tests : l'effet n'est pas visible dans ce test (annuler/rétablir = pile du navigateur, boutons de débogage = seulement en pause, thème/police = attributs)
-QUIET = {"bUndo", "bRedo", "bIndent", "bSel", "bStop2", "dbgContinue", "dbgOver", "dbgInto", "dbgOut", "dbgStop", "vTheme", "vBigger", "vSmaller", "gLimits", "gShow", "gPng", "gSvg", "gPdf", "eUp", "eDown", "eCopyAll", "eAll", "xRandom", "gLog", "dbgList", "dbgOnOff", "dbgUntil", "dbgGoto", "dbgCopy"}
+QUIET = {"bUndo", "bRedo", "bIndent", "bSel", "bStop2", "dbgContinue", "dbgOver", "dbgInto", "dbgOut", "dbgStop", "vTheme", "vBigger", "vSmaller", "gLimits", "gShow", "gPng", "gSvg", "gPdf", "eUp", "eDown", "eCopyAll", "eAll", "xRandom", "gLog", "eVersions", "dbgList", "dbgOnOff", "dbgUntil", "dbgGoto", "dbgCopy"}
 SKIP = ("quit", "restart", "update", "window", "close", "reset", "ghost", "install", "bye")   # arrêtent ou relancent l'application
 errors, clicked, silent, thin = [], 0, [], []
 with sync_playwright() as p:
