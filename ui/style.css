@@ -1,6 +1,21 @@
+/* ===== Jetons de design (source unique des couleurs, rayons, ombres et tailles) =====
+   Le thème sombre ne redéfinit que les couleurs ; tout le reste de la feuille s'appuie sur ces variables. */
+:root{
+  --accent:#1f6fd0;--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);
+  --head:linear-gradient(135deg,#1f3a5f,#2f5f98);
+  --bg:#e7ebf2;--card:#fff;--soft:#eef2f8;--line:#d4dae5;--ink:#1c2330;--muted:#5d6a80;
+  --danger:#c62828;--warn:#e69500;--ok:#2e7d32;
+  --c-new:#1f6fd0;--c-imp:#12806a;--c-fix:#c26a00;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+  --shadow-lg:0 20px 60px #0006;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;
+  --fs-s:11px;--fs-m:13px;--fs-l:15px;--fs-xl:18px;
+  --left:200px;--right:330px
+}
+body.sombre{--bg:#12151b;--card:#1c2029;--soft:#272d39;--line:#39404d;--ink:#e3e7ee;--muted:#9aa5b8;--danger:#ff7b72;--warn:#ffb74d;--ok:#6fcf7a}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
-body{display:flex;flex-direction:column;font:13px system-ui,"Segoe UI",sans-serif;background:#e9ebef;color:#1c2330}
+body{display:flex;flex-direction:column;font:var(--fs-m) system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 button{font:inherit;padding:4px 10px;border:1px solid #b9c0cc;border-radius:4px;background:#fff;color:#1c2330;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button.run{background:#2e7d32;border-color:#2e7d32;color:#fff}
@@ -30,7 +45,7 @@ li:hover{background:#e3effd}
 #console{flex:2;display:flex;flex-direction:column;min-height:60px}
 #scroll{flex:1;overflow:auto;padding:4px 8px}
 #out{white-space:pre-wrap;word-break:break-word}
-#out .err{color:#c62828}
+#out .err{color:var(--danger)}
 #out .err.link{cursor:pointer;text-decoration:underline dotted}
 #out .echo{color:#1f3a5f;font-weight:600}
 #line{display:flex;gap:8px}
@@ -44,7 +59,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#e3effd}
 #history{flex:2;font-family:Consolas,Menlo,monospace}
 #complete{position:fixed;z-index:20;background:#fff;border:1px solid #9aa4b5;box-shadow:0 4px 14px #0003;min-width:300px;max-width:460px;font-size:12px}
 #complete div{padding:3px 8px;cursor:pointer;display:flex;gap:10px}
-#complete div.on{background:#1f6fd0;color:#fff}
+#complete div.on{background:var(--accent);color:#fff}
 #complete b{font-family:Consolas,Menlo,monospace}
 #complete small{margin-left:auto;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #complete p{margin:0;padding:2px 8px;font-size:11px;background:#fff3cd}
@@ -52,7 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#e3effd}
 #figures[hidden]{display:none}
 #figures .bar{display:flex;gap:8px;align-items:center;padding:4px 6px;background:#dde3ec;cursor:move}
 #figTabs{display:flex;gap:4px;flex:1}
-#figTabs button.on{background:#1f6fd0;color:#fff}
+#figTabs button.on{background:var(--accent);color:#fff}
 #figures{width:640px;height:520px;min-width:360px;min-height:260px;resize:both;display:flex;flex-direction:column}
 #figures[hidden]{display:none}
 #figView{flex:1;overflow:auto;background:#f3f5f9;cursor:grab;min-height:0}
@@ -70,12 +85,11 @@ dialog pre{max-height:55vh;overflow:auto;font:13px Consolas,Menlo,monospace}
 dialog .path{display:flex;gap:6px;margin-bottom:6px}
 dialog .places{display:flex;gap:4px;flex-wrap:wrap}
 dialog .places button{font-size:11px;padding:1px 8px}
-dialog .error{color:#c62828;min-height:16px;margin:4px 0 0}
+dialog .error{color:var(--danger);min-height:16px;margin:4px 0 0}
 dialog label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
 dialog label input:not([type=checkbox]),dialog label select{width:230px;font:inherit;padding:3px}
 dialog fieldset{border:1px solid #ccd;margin:10px 0}
 dialog td{white-space:normal;max-width:none}
-body.sombre{background:#12151b;color:#e3e7ee}
 .sombre aside,.sombre #center,.sombre #complete,.sombre #figures,.sombre dialog{background:#1c2029;color:#e3e7ee;border-color:#39404d}
 .sombre h2,.sombre #tabs,.sombre th,.sombre #gutter,.sombre #find,.sombre #figures .bar{background:#272d39;color:#cfd6e3}
 .sombre .tab{border-color:#39404d}.sombre .tab.on{background:#1c2029}
@@ -107,35 +121,32 @@ body.sombre{background:#12151b;color:#e3e7ee}
 .sombre #problems div,.sombre #out .block{background:#3d2220;color:#ffb4ab}
 .sombre #problems div.warning{background:#3b3216;color:#ffd978}
 .sombre #out .block pre{background:#1c2029;color:#e3e7ee}.sombre #out .block .tip{color:#a9c7ee}
-#banner{background:#c62828;color:#fff;padding:5px 12px;font-weight:600}
+#banner{background:var(--danger);color:#fff;padding:5px 12px;font-weight:600}
 #banner[hidden],#overlay[hidden]{display:none}
 #overlay{position:fixed;inset:0;z-index:50;background:#14233af2;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px}
 .sheet-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#ffffff2e;font-size:21px;flex:none}
 dialog::backdrop{background:#0b142466}
 .sheet-head{display:flex;gap:14px;align-items:center;padding:16px 20px;background:linear-gradient(135deg,#1f3a5f,#2f5f98);color:#fff}
 .sheet-head h3{margin:0;font-size:17px}.sheet-head p{margin:3px 0 0;opacity:.85;font-size:12px}
-button.primary{background:#1f6fd0;border-color:#1f6fd0;color:#fff;font-weight:600}
-button.danger{border-color:#c62828;color:#c62828}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{border-color:var(--danger);color:var(--danger)}
 dialog ul.bullets{height:auto;max-height:240px;border:0;margin:6px 0;list-style:none}
 ul.bullets li{white-space:normal;cursor:default;padding:4px 0 4px 22px;position:relative}
 ul.bullets li:before{content:"✔";position:absolute;left:0;color:#2e7d32}
 .settings{display:flex;gap:16px;min-height:270px}
 .settings nav{display:flex;flex-direction:column;gap:4px;width:150px;flex:none;border-right:1px solid #8883;padding-right:10px}
 .settings nav button{border:0;background:transparent;color:inherit;text-align:left}
-.settings nav button.on{background:#1f6fd0;color:#fff;font-weight:600}
+.settings nav button.on{background:var(--accent);color:#fff;font-weight:600}
 .settings .pages{flex:1;min-width:0}
 dialog label.row{padding:5px 0;border-bottom:1px solid #8882;margin:0;min-height:36px}
 label.row>span small{display:block;opacity:.65;font-size:11px}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.badge{display:inline-block;background:#1f6fd022;border-radius:12px;padding:3px 12px;margin:0 0 6px}
+.badge{display:inline-block;background:var(--accent)22;border-radius:12px;padding:3px 12px;margin:0 0 6px}
 textarea.report{width:calc(100% - 40px);font:12px Consolas,Menlo,monospace}
 @media (max-width:600px){.settings{flex-direction:column}.settings nav{flex-direction:row;flex-wrap:wrap;width:auto;border:0}}
 label.row>span{flex:1}label.row>input[type=checkbox]{width:18px;height:18px;margin-right:4px}
 
 /* ---- thème commun ---- */
-:root{--accent:#1f6fd0;--head:linear-gradient(135deg,#1f3a5f,#2f5f98);--card:#fff;--soft:#eef2f8;--line:#d4dae5;--ink:#1c2330;--muted:#5d6a80;--left:200px;--right:330px}
-body{background:#e7ebf2;color:var(--ink)}
-body.sombre{--card:#1c2029;--soft:#272d39;--line:#39404d;--ink:#e3e7ee;--muted:#9aa5b8;background:#12151b}
 button{border-radius:6px;border-color:var(--line)}
 button:hover:not(:disabled){filter:brightness(.96)}
 header{background:var(--head);color:#fff}
@@ -147,7 +158,7 @@ header{background:var(--head);color:#fff}
 #status{margin-left:auto;font-size:12px;opacity:.85}
 #top>button{margin-bottom:5px}
 button.run{background:#2e7d32;border-color:#2e7d32;color:#fff;font-weight:600}
-button.stop{background:#c62828;border-color:#c62828;color:#fff}
+button.stop{background:var(--danger);border-color:var(--danger);color:#fff}
 button.stop:disabled{background:transparent;border-color:#ffffff66}
 .ribbon{display:flex;gap:0;background:var(--card);color:var(--ink);padding:4px 6px 2px;border-bottom:1px solid var(--line);overflow-x:auto;min-height:72px}
 .ribbon[hidden]{display:none}
@@ -219,7 +230,7 @@ ul.steps li{opacity:.5}ul.steps li::before{content:"○ "}
 ul.steps li.now{opacity:1;font-weight:600}ul.steps li.now::before{content:"● ";color:var(--accent)}
 ul.steps li.ok{opacity:1}ul.steps li.ok::before{content:"✔ ";color:#2e7d32}
 #bBell{background:transparent;border:0;color:#fff;margin-bottom:5px;position:relative}
-#bellCount{position:absolute;top:-2px;right:-2px;background:#c62828;color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
+#bellCount{position:absolute;top:-2px;right:-2px;background:var(--danger);color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
 #bellCount[hidden]{display:none}
 /* bienvenue, prise en main, chargement, documentation */
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -266,7 +277,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #notifPanel ul{list-style:none;margin:0;padding:0;overflow:auto}
 #notifPanel li{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-bottom:1px solid var(--line)}
 #notifPanel li.fresh{background:var(--soft)}
-#notifPanel li>i{font-style:normal;width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1f6fd026;font-size:15px}
+#notifPanel li>i{font-style:normal;width:32px;height:32px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent)26;font-size:15px}
 #notifPanel li.warn>i{background:#e6510033}#notifPanel li.ok>i{background:#2e7d3233}#notifPanel li.update>i{background:#7b3fe433}
 #notifPanel li>div{flex:1;min-width:0}#notifPanel li p{margin:0 0 3px;font-size:13px;line-height:1.4}#notifPanel li small{opacity:.65;font-size:11px}
 #notifPanel .act{display:block;margin-top:7px;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:4px 11px;cursor:pointer;font-size:12px}
@@ -348,7 +359,6 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 #welcome .news .buttons{display:flex;gap:8px;flex-wrap:wrap}
 
 /* ===== Système de design (base de la 1.3.0) : jetons + composants partagés ===== */
-:root{--r-lg:16px;--r-md:12px;--r-sm:8px;--shadow-lg:0 20px 60px #0006;--c-new:#1f6fd0;--c-imp:#12806a;--c-fix:#c26a00}
 .hero-banner{position:relative;display:flex;align-items:center;gap:18px;color:#fff;background:#1f3a5f url(/accueil.png) center/cover no-repeat}
 .hero-banner img{border-radius:14px;box-shadow:0 6px 20px #0006;background:#fff2;flex:none}
 .hero-banner h2,.hero-banner h3{background:none;border:0;padding:0;margin:0;color:#fff;text-transform:none;letter-spacing:.2px;font-size:26px}
@@ -412,7 +422,7 @@ dialog.hero .actions{padding:14px 24px}
 .data-table th { background: var(--soft); position: sticky; top: 0; }
 .data-table.edit td { padding: 0; } .data-table.edit input { border: 0; width: 7ch; padding: 4px 6px; background: transparent; color: inherit; font: inherit; text-align: right; }
 .data-table.edit input:focus { outline: 2px solid var(--accent); }
-#gutter .bp { background: #c62828; color: #fff; display: inline-block; width: 100%; border-radius: 10px 0 0 10px; }
+#gutter .bp { background: var(--danger); color: #fff; display: inline-block; width: 100%; border-radius: 10px 0 0 10px; }
 #gutter .cur { box-shadow: inset 0 0 0 2px #ffb300; background: #fff3cd; color: #000; display: inline-block; width: 100%; }
 #debugPanel { background: var(--soft); border-top: 3px solid #ffb300; padding: 6px 10px; max-height: 28vh; overflow: auto; }
 #debugPanel .stack { opacity: .75; } #debugPanel .data-scroll { max-height: 18vh; }
@@ -489,6 +499,6 @@ button.tool span{display:block;min-height:25px}
 #gutter .warn{border-radius:3px}
 #problems div{background:color-mix(in srgb,#d32f2f 8%,var(--card));color:var(--ink);border-left:3px solid #d32f2f;border-bottom:1px solid var(--line);padding:5px 10px}
 #problems div.warning{background:color-mix(in srgb,#e69500 10%,var(--card));color:var(--ink);border-left-color:#e69500}
-#problems div b{color:#c62828}#problems div.warning b{color:#a86a00}
+#problems div b{color:var(--danger)}#problems div.warning b{color:#a86a00}
 .sombre #problems div b{color:#ff8a80}.sombre #problems div.warning b{color:#ffcc66}
 #out .block{background:color-mix(in srgb,#d32f2f 9%,var(--card));color:var(--ink);border-left:3px solid #d32f2f;border-radius:0 6px 6px 0;padding:6px 10px}
