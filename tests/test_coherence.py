@@ -32,7 +32,38 @@ for icon, uses in icons.items():           # une icône = une action ; deux acti
         problem(f"icône {icon} pour des actions différentes : {[(t, l) for t, _, l in uses]}")
 for label, ics in labels.items():
     if len(ics) > 1: problem(f"« {label} » a des icônes différentes : {ics}")
-for a, b in (("Sauvegarder", "Enregistrer"), ("Rafraîchir", "Actualiser"), ("Remettre à zéro", "Réinitialiser"), ("Réglages", "Paramètres"), ("Préférences", "Paramètres")):
+for a, b in (("Sauvegarder", "Enregistrer"), ("Rafraîchir", "Actualiser"), ("Remettre à zéro", "Réinitialiser"), ("Réglages", "Paramètres"), ("Préférences", "Paramètres"), ("réglages", "paramètres"), ("remettre à zéro", "réinitialiser"), ("Rapport d'erreur", "Signaler un problème")):
     count = sum(open(os.path.join(RACINE, "ui", f), encoding="utf-8").read().count(a) for f in ("index.html", "app.js", "onglets.js", "plus.js", "docs.js"))
     if count: problem(f"vocabulaire : « {a} » employé {count} fois (le mot de l'interface est « {b} »)")
+
+# dialogues : chaque confirmation nomme son action (jamais « Oui »), les boutons ont les mots habituels
+def top_level_args(text, start):
+    depth, args, cur, quote, esc = 0, [], "", None, False
+    for ch in text[start:]:
+        if quote:
+            cur += ch
+            if esc: esc = False
+            elif ch == "\\": esc = True
+            elif ch == quote: quote = None
+            continue
+        if ch in "\"'`": quote = ch; cur += ch; continue
+        if ch in "([{": depth += 1
+        elif ch in ")]}":
+            if depth == 0: args.append(cur.strip()); return args
+            depth -= 1
+        elif ch == "," and depth == 0: args.append(cur.strip()); cur = ""; continue
+        cur += ch
+    return args
+confirmations = 0
+for name in ("app.js", "onglets.js", "plus.js"):
+    code = open(os.path.join(RACINE, "ui", name), encoding="utf-8").read()
+    for m in re.finditer(r"confirmBox\(", code):
+        if code[max(0, m.start() - 6):m.start()] in ("const ", "ction "): continue
+        if re.match(r"\s*=>", code[m.end():m.end() + 6]): continue
+        confirmations += 1
+        args = top_level_args(code, m.end())
+        if len(args) < 2 or not args[1].startswith('"'): problem(f"{name} : une confirmation ne nomme pas son action : {args[0][:60]}")
+    for word in ('["Oui"', '["Non"', '["Ok"', '["Valider"'):
+        if word in code: problem(f"{name} : bouton de dialogue {word[2:-1]} (employez le nom de l'action)")
+print(f"{confirmations} confirmations contrôlées")
 print(f"{buttons} boutons contrôlés" + (f", {len(bad)} incohérence(s)" if bad else ", tout est cohérent")); sys.exit(1 if bad else 0)

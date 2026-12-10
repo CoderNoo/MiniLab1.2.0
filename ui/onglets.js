@@ -113,44 +113,44 @@ const DT = {
   dCum: transform("cumul", "cumsum($)", "somme cumulée"), dDiff: transform("diff", "diff($)", "différences"),
   async dSmooth() {
     const v = currentVar(); if (!v) return;
-    const w = await askText("Lissage", "3", "Largeur de la fenêtre (entier ≥ 2)");
+    const w = await askText("Lisser", "3", "Largeur de la fenêtre (entier ≥ 2)", "Lisser");
     const k = Math.round(Number(w)); if (!w) return;
     if (!(k >= 2 && k <= 10000)) return message("⚠", "Largeur invalide", "Entrez un entier entre 2 et 10000.");
     const out = freeName(v.name + "_lisse"); run(`${out} = movmean(${v.name}, ${k});`, {record: true});
   },
   async dRename() {
     const v = currentVar(false); if (!v) return;
-    const n = await askText("Renommer « " + v.name + " »", v.name, "Nouveau nom");
+    const n = await askText("Renommer « " + v.name + " »", v.name, "Nouveau nom", "Renommer");
     if (!n || n === v.name) return;
     if (!validName(n)) return message("⚠", "Nom invalide", "Lettres, chiffres et _, en commençant par une lettre.");
-    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`)) return;
+    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`, "Remplacer", true)) return;
     run(`${n} = ${v.name}; clear ${v.name}`, {record: true});
   },
   async dCopy() {
     const v = currentVar(false); if (!v) return;
-    const n = await askText("Dupliquer « " + v.name + " »", freeName(v.name + "_copie"), "Nom de la copie");
+    const n = await askText("Dupliquer « " + v.name + " »", freeName(v.name + "_copie"), "Nom de la copie", "Dupliquer");
     if (!n) return;
     if (!validName(n)) return message("⚠", "Nom invalide", "Lettres, chiffres et _, en commençant par une lettre.");
-    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`)) return;
+    if (variables.some(x => x.name === n) && !await confirmBox(`« ${n} » existe déjà. La remplacer ?`, "Remplacer", true)) return;
     run(`${n} = ${v.name};`, {record: true});
   },
   async dDelete() {
     const v = currentVar(false); if (!v) return;
-    if (await confirmBox(`Supprimer la variable « ${v.name} » ?`)) run(`clear ${v.name}`, {record: true});
+    if (await confirmBox(`Supprimer la variable « ${v.name} » ?`, "Supprimer", true)) run(`clear ${v.name}`, {record: true});
   },
   dInfo: () => run("whos", {record: true}),
   async dCorr() {
     const v = currentVar(); if (!v) return;
     const others = variables.filter(x => x.name !== v.name && !["cell", "char", "struct", "function_handle"].includes(x.class));
     if (!others.length) return message("⟷", "Deuxième variable absente", "Créez une seconde variable numérique de même taille.");
-    const n = await askText("Corrélation de « " + v.name + " » avec…", others[0].name, "Nom de l'autre variable");
+    const n = await askText("Corrélation de « " + v.name + " » avec…", others[0].name, "Nom de l'autre variable", "Calculer");
     if (!n) return;
     if (!others.some(x => x.name === n)) return message("⚠", "Variable inconnue", `« ${n} » n'est pas une variable numérique existante.`);
     run(`c = corrcoef(${v.name}(:), ${n}(:)); fprintf('corrélation(%s, %s) = %.4f\\n', ${quote(v.name)}, ${quote(n)}, c(1,2));`, {record: true});
   },
   async dFit() {
     const v = currentVar(); if (!v) return;
-    const d = await askText("Ajustement polynomial de « " + v.name + " »", "1", "Degré (0 à 10) ; x = 1, 2, 3…");
+    const d = await askText("Ajuster une courbe à « " + v.name + " »", "1", "Degré (0 à 10) ; x = 1, 2, 3…", "Ajuster");
     if (!d) return;
     const k = Math.round(Number(d));
     if (!(k >= 0 && k <= 10)) return message("⚠", "Degré invalide", "Entrez un entier entre 0 et 10.");
@@ -232,7 +232,7 @@ async function restartExercise() {
   if (!exercises.length) await loadExercises();
   const d = doc(), e = exOf(d);
   if (!e) return message("🎓", "Pas d'exercice dans cet onglet", "Ouvrez un exercice avec le bouton « Exercices ».");
-  if (!await confirmBox("Remettre le code de départ ? Ce que vous avez écrit dans cet exercice sera remplacé.")) return;
+  if (!await confirmBox("Remettre le code de départ ? Ce que vous avez écrit dans cet exercice sera remplacé.", "Remettre le code", true)) return;
   const head = (await api("exheader", {id: e.id, lang: settings.langue_effective})).header;
   d.content = head + e.start; src.value = d.content; tabs(); saveDrafts();
 }
@@ -243,7 +243,7 @@ async function exerciseStats() {
   await modal("Bilan des exercices", el("ul", {}, ...rows), [["Fermer", null]], "📊");
 }
 async function resetExercises() {
-  if (!await confirmBox("Réinitialiser la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.")) return;
+  if (!await confirmBox("Réinitialiser la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.", "Réinitialiser", true)) return;
   await api("exreset"); await loadExercises();
 }
 Object.entries({xNext: () => nextExercise(false), xRandom: () => nextExercise(true), xExpected: exerciseExpected, xRestart: restartExercise, xStats: exerciseStats, xReset: resetExercises})
@@ -331,18 +331,18 @@ document.addEventListener("keydown", e => {
 for (const id of dbgButtons) $(id).addEventListener("mousedown", e => e.preventDefault());
 
 /* ================================================================ Graphiques : mise en forme, figures, export */
-const askText = (title, initial, hint) => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
-  return ask(title, el("div", {}, input, hint ? el("small", {textContent: hint}) : ""), "OK", "✎", "", () => input.value.trim() || undefined); };
+const askText = (title, initial, hint, action = "OK") => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
+  return ask(title, el("div", {}, input, hint ? el("small", {textContent: hint}) : ""), action, "✎", "", () => input.value.trim() || undefined); };
 const needFigure = () => { if (figures.size) return true; message("🖼", "Aucune figure", "Tracez d'abord quelque chose (bouton Courbe, ou la commande plot)."); return false; };
 let gridOn = false, holdOn = false;
 const num = t => t.split(/[\s,;]+/).filter(Boolean).map(Number);
 const G = {
-  gTitle: async () => { const v = await askText("Titre de la figure", ""); if (v) run(`title(${quote(v)})`, {record: true}); },
-  gXLabel: async () => { const v = await askText("Nom de l'axe x", ""); if (v) run(`xlabel(${quote(v)})`, {record: true}); },
-  gYLabel: async () => { const v = await askText("Nom de l'axe y", ""); if (v) run(`ylabel(${quote(v)})`, {record: true}); },
-  gLegend: async () => { const v = await askText("Légende", "Série 1, Série 2", "Un nom par courbe, séparés par des virgules."); if (v) run(`legend(${v.split(",").map(x => quote(x.trim())).join(", ")})`, {record: true}); },
+  gTitle: async () => { const v = await askText("Titre du graphique", "", "", "Appliquer"); if (v) run(`title(${quote(v)})`, {record: true}); },
+  gXLabel: async () => { const v = await askText("Nom de l'axe x", "", "", "Appliquer"); if (v) run(`xlabel(${quote(v)})`, {record: true}); },
+  gYLabel: async () => { const v = await askText("Nom de l'axe y", "", "", "Appliquer"); if (v) run(`ylabel(${quote(v)})`, {record: true}); },
+  gLegend: async () => { const v = await askText("Légende", "Série 1, Série 2", "Un nom par courbe, séparés par des virgules.", "Appliquer"); if (v) run(`legend(${v.split(",").map(x => quote(x.trim())).join(", ")})`, {record: true}); },
   gGrid: () => { gridOn = !gridOn; run(gridOn ? "grid on" : "grid off", {record: true}); },
-  gLimits: async () => { const v = await askText("Limites des axes", "0 10 0 10", "xmin xmax ymin ymax"); const n = v && num(v);
+  gLimits: async () => { const v = await askText("Limites des axes", "0 10 0 10", "xmin xmax ymin ymax", "Appliquer"); const n = v && num(v);
     if (n && (n.length !== 4 || n.some(isNaN))) return message("📐", "Quatre nombres attendus", "Écrivez par exemple : 0 10 -1 1"); if (n) run(`axis([${n.join(" ")}])`, {record: true}); },
   gLog: async () => { const r = await modal("Échelle logarithmique", el("div", {}, ...[["x", "Axe x"], ["y", "Axe y"], ["xy", "Les deux axes"], ["lin", "Retour à l'échelle normale"]].map(([k, t]) =>
       el("button", {className: "wide", textContent: t, onclick: () => $("dlg").finish(k)}))), [["Annuler", null]], "㏒");
@@ -350,7 +350,7 @@ const G = {
   gColors: async () => { const r = await modal("Palette de couleurs", el("div", {}, ...["viridis", "parula", "jet", "hot", "cool", "gray"].map(k =>
       el("button", {className: "wide", textContent: k, onclick: () => $("dlg").finish(k)}))), [["Annuler", null]], "🎨", "S'applique aux surfaces, contours et images"); if (r) run(`colormap('${r}')`, {record: true}); },
   gNew: () => run("figure", {record: true}),
-  gSubplot: async () => { const v = await askText("Sous-figures", "2 1", "Lignes et colonnes : « 2 1 » = deux graphiques l'un sous l'autre"); const n = v && num(v);
+  gSubplot: async () => { const v = await askText("Grille de graphiques", "2 1", "Lignes et colonnes : « 2 1 » = deux graphiques l'un sous l'autre", "Créer"); const n = v && num(v);
     if (n && (n.length !== 2 || n.some(x => !(x >= 1 && x <= 6)))) return message("▤", "Deux nombres entre 1 et 6", "Exemple : 2 2"); if (n) run(`subplot(${n[0]}, ${n[1]}, 1)`, {record: true}); },
   gHold: () => { holdOn = !holdOn; run(holdOn ? "hold on" : "hold off", {record: true}); toast("⧉", holdOn ? "Superposition activée : les prochains tracés s'ajoutent." : "Superposition désactivée."); },
   gCloseOne: () => needFigure() && api("figclose", {number: figCurrent}),

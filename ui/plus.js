@@ -147,17 +147,17 @@
     ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 4)) + "px";
     const first = ctx.querySelector("button:not(:disabled)"); if (first) first.focus();
   }
-  const askText = (title, initial) => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
-    return ask(title, input, "OK", "✎", "", () => input.value.trim() || undefined); };
+  const askText = (title, initial, action = "OK") => { const input = el("input", {type: "text", value: initial, style: "width:100%"}); setTimeout(() => { input.focus(); input.select(); }, 50);
+    return ask(title, input, action, "✎", "", () => input.value.trim() || undefined); };
   async function fsAsk(title, op, path, initial) {
-    const n = await askText(title, initial); if (!n) return;
+    const n = await askText(title, initial, {mkdir: "Créer", newfile: "Créer", rename: "Renommer"}[op] || "OK"); if (!n) return;
     try {
       if (op === "mkdir") await api("mkdir", {name: n, folder: path}); else await api("fsop", {op, path, name: n});
       files();
     } catch (e) { message("⚠", "Impossible", e.message); }
   }
   async function fsTrash(path, name) {
-    if (!await confirmBox("Mettre « " + name + " » à la corbeille de MiniLab ? Vous pourrez le récupérer dans le dossier « corbeille » des données.")) return;
+    if (!await confirmBox("Mettre « " + name + " » à la corbeille de MiniLab ? Vous pourrez le récupérer dans le dossier « corbeille » des données.", "Mettre à la corbeille", true)) return;
     try { await api("fsop", {op: "trash", path}); files(); } catch (e) { message("⚠", "Impossible", e.message); }
   }
   window.showFigMenu = (x, y) => showCtx(x, y, [{icon: "💾", label: "Enregistrer en PNG", run: () => window.figureActions.file("png")},
@@ -226,8 +226,8 @@
       items = [{icon: "🔍", label: "Afficher le contenu", run: () => row.click()},
         {icon: "✎", label: "Modifier dans une grille…", run: () => { refreshDataVars(); $("dVar").value = name; viewVariable(); }},
         {icon: "📈", label: "Tracer", run: () => run("figure; plot(" + name + ")", {record: false})},
-        {icon: "⎘", label: "Dupliquer…", run: async () => { const n = await askText("Dupliquer « " + name + " »", name + "_copie"); if (n && validName(n)) run(n + " = " + name + ";", {record: false, echo: false}); }},
-        {icon: "✎", label: "Renommer…", run: async () => { const n = await askText("Renommer « " + name + " »", name); if (n && n !== name && validName(n)) run(n + " = " + name + "; clear " + name, {record: false, echo: false}); }},
+        {icon: "⎘", label: "Dupliquer…", run: async () => { const n = await askText("Dupliquer « " + name + " »", name + "_copie", "Dupliquer"); if (n && validName(n)) run(n + " = " + name + ";", {record: false, echo: false}); }},
+        {icon: "✎", label: "Renommer…", run: async () => { const n = await askText("Renommer « " + name + " »", name, "Renommer"); if (n && n !== name && validName(n)) run(n + " = " + name + "; clear " + name, {record: false, echo: false}); }},
         {icon: "💾", label: "Enregistrer dans un fichier .mat", run: () => run("save('" + name + ".mat', '" + name + "')", {record: false})},
         "-", {icon: "⧉", label: "Copier le nom", run: () => navigator.clipboard.writeText(name).catch(() => {})},
         {icon: "🗑", label: "Supprimer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
@@ -291,7 +291,7 @@
       notify("🔄", `« ${d.name} » a été modifié par un autre programme. Cliquez pour le recharger.`, async () => {
         const i = docs.indexOf(d);
         if (i < 0) return;
-        if (d.content !== d.saved && !await confirmBox(`Recharger « ${d.name} » et perdre vos changements non enregistrés ?`)) return;
+        if (d.content !== d.saved && !await confirmBox(`Recharger « ${d.name} » et perdre vos changements non enregistrés ?`, "Recharger", true)) return;
         d.content = d.saved = disk;
         if (i === cur) { src.value = disk; render(); }
         show(i);

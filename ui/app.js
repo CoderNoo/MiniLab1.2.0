@@ -93,7 +93,7 @@ function tabs() {
   }));
 }
 async function closeDoc(i) {
-  if (docs[i].content !== docs[i].saved && !await confirmBox(`Fermer « ${docs[i].name} » sans enregistrer ?`)) return;
+  if (docs[i].content !== docs[i].saved && !await confirmBox(`Fermer « ${docs[i].name} » sans enregistrer ?`, "Fermer sans enregistrer", true)) return;
   docs.splice(i, 1);
   saveDrafts(); saveTabs();
   if (!docs.length) return newDoc();
@@ -484,7 +484,12 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
     d.finish = finish;
   });
 }
-const confirmBox = text => modal("Confirmation", el("p", {textContent: text}), [["Annuler", false], ["Oui", true]], "❓");
+// Le bouton de confirmation dit ce qu'il fait (« Supprimer », « Remplacer »…) ; en rouge quand l'action détruit quelque chose.
+const confirmBox = (text, action = "Confirmer", danger = false) => {
+  const p = modal("Confirmation", el("p", {textContent: text}), [["Annuler", false], [action, true]], danger ? "⚠" : "❓");
+  if (danger) $("dlg").querySelector(".actions button:last-child").classList.add("danger");
+  return p;
+};
 
 async function pick(title, saveName, ext = null) {
   let at = folder;
@@ -588,13 +593,13 @@ async function save(as = false) {
     const content = d.content;
     let r = await api("save", {path, content, new: fresh && path !== d.path, expect: path === d.path ? d.saved : null});
     if (r.changed) {
-      if (!await confirmBox(`« ${base(path)} » a été modifié en dehors de cet onglet. Remplacer par votre version ?`)) {
+      if (!await confirmBox(`« ${base(path)} » a été modifié en dehors de cet onglet. Remplacer par votre version ?`, "Remplacer", true)) {
         print("Enregistrement annulé : le fichier du disque est conservé.\n", "err"); return false;
       }
       r = await api("save", {path, content});
     }
     if (r.exists) {
-      if (!await confirmBox(`« ${base(path)} » existe déjà. Le remplacer ?`)) return false;
+      if (!await confirmBox(`« ${base(path)} » existe déjà. Le remplacer ?`, "Remplacer", true)) return false;
       r = await api("save", {path, content});
     }
     Object.assign(d, {path: r.path, name: base(r.path), saved: content});
@@ -806,7 +811,7 @@ const SHORTCUTS = [["Ctrl+C", "Arrêter l'exécution (sans texte sélectionné)"
   ["clear / close all", "Effacer les variables / fermer les figures"], ["edit nom / run('chemin')", "Ouvrir / exécuter un fichier"], ["exit", "Quitter MiniLab"]];
 const help = () => modal("Raccourcis et commandes", el("table", {}, el("tbody", {}, ...SHORTCUTS.map(([k, t]) => el("tr", {}, el("td", {}, el("b", {textContent: k})), el("td", {textContent: t}))))), [["Fermer", null]], "⌨");
 async function quit() {
-  if (docs.some(d => d.content !== d.saved) && !await confirmBox("Quitter ? Les fichiers non enregistrés seront proposés au prochain démarrage.")) return;
+  if (docs.some(d => d.content !== d.saved) && !await confirmBox("Quitter ? Les fichiers non enregistrés seront proposés au prochain démarrage.", "Quitter")) return;
   if (busy) await api("stop");
   await flushSession();
   await api("bye");
@@ -1015,7 +1020,7 @@ async function errorReport() {
   const r = await api("report", {window: windowErrors});
   const box = el("textarea", {value: r.text, readOnly: true, className: "report", rows: 12});
   const info = el("small", {textContent: "Aucun fichier, code ni historique n'est inclus. Relisez avant d'envoyer."});
-  sheet("🛈", "Rapport d'erreur", "À copier puis coller dans votre message", el("div", {}, box, info), [["Fermer", null], ["Copier", "copy"]]);
+  sheet("🛈", "Signaler un problème", "À copier puis coller dans votre message", el("div", {}, box, info), [["Fermer", null], ["Copier", "copy"]]);
   $("dlg").querySelector(".primary").onclick = async () => {
     box.select();
     try { await navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand("copy"); }
@@ -1051,7 +1056,7 @@ function openSettings(startTab = 0) {
     const chosen = file.files[0].name;
     file.value = "";
     // la fenêtre des paramètres est remplacée par la confirmation
-    if (!await confirmBox(`Installer « ${chosen} » ? Un fichier choisi à la main peut contenir n'importe quel programme : n'acceptez que s'il vient de la page officielle de MiniLab.`)) return;
+    if (!await confirmBox(`Installer « ${chosen} » ? Un fichier choisi à la main peut contenir n'importe quel programme : n'acceptez que s'il vient de la page officielle de MiniLab.`, "Installer", true)) return;
     installed(await installWithProgress("", () => api("update_file", {data}), false));
   });
   const parts = {seance: el("input", {type: "checkbox"}), reglages: el("input", {type: "checkbox"}), historique: el("input", {type: "checkbox"})};
@@ -1093,11 +1098,11 @@ function openSettings(startTab = 0) {
       row("Mode fantôme", f.fantome, "Coupe tout contact : aucune vérification ni téléchargement, même connecté à Internet"),
       el("p", {className: "badge", textContent: "Le fonctionnement local (calculs, graphiques, fichiers) n'est jamais affecté."}),
       el("small", {textContent: "En mode fantôme, vous pouvez toujours installer une mise à jour reçue à la main (fichier .zip) depuis la page Mises à jour."})]],
-    ["♻ Réinitialiser", [el("p", {textContent: "Choisissez ce qu'il faut remettre à zéro :"}),
-      row("Séance", parts.seance, "Onglets, console, variables, fichiers récents"), row("Interface et réglages", parts.reglages),
+    ["♻ Réinitialiser", [el("p", {textContent: "Choisissez ce qu'il faut réinitialiser :"}),
+      row("Séance", parts.seance, "Onglets, console, variables, fichiers récents"), row("Interface et paramètres", parts.reglages),
       row("Historique des commandes", parts.historique), el("div", {className: "buttons"}, el("button", {textContent: "Réinitialiser…", className: "danger", onclick: reset}))]],
-    ["🛈 Aide", [el("div", {className: "buttons"}, el("button", {textContent: "Quoi de neuf ?", onclick: () => whatsNew(changes)}),
-        el("button", {textContent: "Raccourcis (F1)", onclick: help}), button("Rapport d'erreur", errorReport)),
+    ["🛈 Aide", [el("div", {className: "buttons"}, el("button", {textContent: "Quoi de neuf", onclick: () => whatsNew(changes)}),
+        el("button", {textContent: "Raccourcis clavier", onclick: help}), button("Signaler un problème", errorReport)),
       el("small", {textContent: "Vos données restent sur cet ordinateur : " + dataFolder})]]];
   const nav = el("nav"), content = el("div", {className: "pages"});
   const open = i => pages.forEach((_, k) => { nav.children[k].classList.toggle("on", k === i); content.children[k].hidden = k !== i; });
@@ -1238,7 +1243,7 @@ function runTimed() {
   run("tic;\n" + d.content + "\nfprintf('Durée : %.3f s\\n', toc);", {file: d.name, echo: false});
 }
 async function askLimit() {
-  const v = await askText("Limite de temps", String(settings.limite_temps || 0), "Secondes (0 = aucune limite, 86400 au plus)");
+  const v = await askText("Limite de temps", String(settings.limite_temps || 0), "Secondes (0 = aucune limite, 86400 au plus)", "Appliquer");
   if (v === null || v === undefined || v === "") return;
   const n = Math.round(Number(v));
   if (!(n >= 0 && n <= 86400)) return message("⚠", "Valeur invalide", "Entrez un nombre de secondes entre 0 et 86400.");
@@ -1266,7 +1271,7 @@ const EX = {
   eCopyAll: async () => { try { await navigator.clipboard.writeText(src.value); toast("Fichier copié"); } catch (e) { src.focus(); src.select(); document.execCommand("copy"); } },
   xUntil: runUntilHere, xTime: runTimed,
   xAgain: () => { const c = history.length ? history[history.length - 1] : ""; if (c) run(c, {}); else toast("Aucune commande à relancer"); },
-  xClearVars: async () => { if (await confirmBox("Effacer toutes les variables ?")) run("clear", {}); },
+  xClearVars: async () => { if (await confirmBox("Effacer toutes les variables ?", "Effacer", true)) run("clear", {}); },
   xClearCon: () => run("clc", {}), xCloseFigs: () => run("close all", {}),
   xCd: async () => { const p = await pick("Choisir le dossier de travail", ""); if (p) chdir(p); },
   xLimit: askLimit};
@@ -1436,7 +1441,7 @@ const actions = {
       [["Copier le rapport", () => { copy(); return undefined; }], ["Fermer", null]], worst === "ok" ? "✅" : worst === "warn" ? "⚠" : "❌", "État de MiniLab");
   },
   bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie."),
-  bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
+  bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)", "Chercher"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
   vFontReset: () => quickSetting({police: 14}),
   vSide: () => { layout.side = !layout.side; applyLayout(); saveSession(); },
   vFocus: () => zoom({hideConsole: true}),

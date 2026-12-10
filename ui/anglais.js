@@ -1533,5 +1533,20 @@ window.ENGLISH = {
 "Ouvrir la documentation complète : fonctions, exemples, explications": "Open the full documentation: functions, examples, explanations",
 "Suivre la visite guidée pour découvrir MiniLab pas à pas": "Follow the guided tour to discover MiniLab step by step",
 "Voir ce qui a changé dans cette version de MiniLab": "See what has changed in this version of MiniLab",
-"Chercher et installer une nouvelle version de MiniLab": "Look for and install a new version of MiniLab"
+"Chercher et installer une nouvelle version de MiniLab": "Look for and install a new version of MiniLab",
+"Confirmer": "Confirm",
+"Fermer sans enregistrer": "Close without saving",
+"Quitter": "Quit",
+"Effacer": "Clear",
+"Remettre le code": "Put the code back",
+"Recharger": "Reload",
+"Appliquer": "Apply",
+"Chercher": "Search",
+"Dupliquer": "Duplicate",
+"Calculer": "Calculate",
+"Ajuster": "Fit",
+"Ajuster une courbe à « {} »": "Fit a curve to “{}”",
+"Choisissez ce qu'il faut réinitialiser :": "Choose what to reset:",
+"Interface et paramètres": "Interface and settings",
+"Vos fichiers, paramètres, historique et notifications restent sur votre ordinateur.": "Your files, settings, history and notifications stay on your computer."
 };
