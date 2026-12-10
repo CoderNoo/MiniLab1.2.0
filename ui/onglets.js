@@ -243,7 +243,7 @@ async function exerciseStats() {
   await modal("Bilan des exercices", el("ul", {}, ...rows), [["Fermer", null]], "📊");
 }
 async function resetExercises() {
-  if (!await confirmBox("Effacer la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.")) return;
+  if (!await confirmBox("Réinitialiser la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.")) return;
   await api("exreset"); await loadExercises();
 }
 Object.entries({xNext: () => nextExercise(false), xRandom: () => nextExercise(true), xExpected: exerciseExpected, xRestart: restartExercise, xStats: exerciseStats, xReset: resetExercises})

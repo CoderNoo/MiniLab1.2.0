@@ -34,7 +34,7 @@ with sync_playwright() as p:
     check("éditeur : aller à la définition d'une fonction du fichier", has(menu("#src"), "définition"))
     m = menu("#tabs .tab"); check("onglet : enregistrer, fermer, dossier", has(m, "Enregistrer", "Fermer"))
     ev("()=>{run('A=[1 2;3 4]; B=7;',{})}"); pg.wait_for_timeout(1500)
-    m = menu("#vars tbody tr"); check("variable : tracer, dupliquer, renommer, .mat, effacer", has(m, "Tracer", "Dupliquer", "Renommer", ".mat", "Effacer"))
+    m = menu("#vars tbody tr"); check("variable : tracer, dupliquer, renommer, .mat, supprimer", has(m, "Tracer", "Dupliquer", "Renommer", ".mat", "Supprimer"))
     m = menu("#files li", 1); check("fichiers : renommer, corbeille, nouveau", has(m, "Renommer", "corbeille", "Nouveau fichier"))
     m = menu("#out"); check("console : copier tout, effacer", has(m, "Copier toute", "Effacer"))
     ev("()=>{run('disp(5)',{record:true})}"); pg.wait_for_timeout(800)

@@ -84,7 +84,7 @@ window.ENGLISH = {
 "Nouveau fichier .m": "New .m file",
 "Renommer": "Rename",
 "Impossible": "Not possible",
-"Effacer la progression": "Clear progress",
+"Effacer la progression": "Reset progress",
 "Ouvrir le prochain exercice non réussi": "Open the next exercise not yet passed",
 "Remettre le code de départ": "Restore the starting code",
 "Remettre à zéro": "Reset",
@@ -101,7 +101,7 @@ window.ENGLISH = {
 "Vous avez terminé tous les exercices. Bravo !": "You have finished all the exercises. Well done!",
 "Bilan des exercices": "Exercise summary",
 "Remettre le code de départ ? Ce que vous avez écrit dans cet exercice sera remplacé.": "Restore the starting code? What you wrote in this exercise will be replaced.",
-"Effacer la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.": "Clear progress? Exercises become “to do” again. Your files are not touched.",
+"Réinitialiser la progression ? Les exercices redeviennent « à faire ». Vos fichiers ne sont pas touchés.": "Reset progress? Exercises become “to do” again. Your files are not touched.",
 "Erreur interne de MiniLab (ce n'est pas une faute de votre programme) : {}: {}. Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).": "Internal MiniLab error (not a fault in your program): {}: {}. Your work is kept. You can carry on; if it happens again, copy the error report (Help).",
 "Ouvrir dans une nouvelle fenêtre MiniLab": "Open in a new MiniLab window",
 "Temps maximal dépassé ({} s) : exécution arrêtée. Vous pouvez changer cette limite dans les Paramètres.": "Time limit exceeded ({} s): execution stopped. You can change this limit in Settings.",
@@ -1416,5 +1416,9 @@ window.ENGLISH = {
 "Rapport copié": "Report copied",
 "Copier le rapport": "Copy the report",
 "État de MiniLab": "State of MiniLab",
-"Contrôle en lecture seule : rien n'est modifié ni envoyé.": "Read-only check: nothing is changed or sent."
+"Contrôle en lecture seule : rien n'est modifié ni envoyé.": "Read-only check: nothing is changed or sent.",
+"Réinitialiser la progression": "Reset progress",
+"Intégrité": "Integrity",
+"Copier tout": "Copy all",
+"Sélectionner tout": "Select all"
 };

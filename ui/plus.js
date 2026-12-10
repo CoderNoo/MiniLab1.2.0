@@ -170,7 +170,7 @@
   const textItems = (t, readonly = false) => {
     const sel = t.selectionStart !== t.selectionEnd;
     return [!readonly && {icon: "✂", label: "Couper", key: "Ctrl+X", off: !sel, run: () => clip.cut(t)}, {icon: "⧉", label: "Copier", key: "Ctrl+C", off: !sel, run: () => clip.copy(t)},
-      !readonly && {icon: "📋", label: "Coller", key: "Ctrl+V", run: () => clip.paste(t)}, {icon: "▦", label: "Tout sélectionner", key: "Ctrl+A", run: () => clip.all(t)}];
+      !readonly && {icon: "📋", label: "Coller", key: "Ctrl+V", run: () => clip.paste(t)}, {icon: "▦", label: "Sélectionner tout", key: "Ctrl+A", run: () => clip.all(t)}];
   };
   const wordAt = t => {
     const left = /[A-Za-z_]\w*$/.exec(t.value.slice(0, t.selectionStart)), right = /^\w*/.exec(t.value.slice(t.selectionStart));
@@ -201,7 +201,7 @@
     } else if (t.closest("#out")) {
       const text = String(getSelection());
       items = [{icon: "⧉", label: "Copier", key: "Ctrl+C", off: !text, run: () => document.execCommand("copy")},
-        {icon: "▦", label: "Tout sélectionner", run: () => { const r = document.createRange(); r.selectNodeContents($("out")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }}, "-",
+        {icon: "▦", label: "Sélectionner tout", run: () => { const r = document.createRange(); r.selectNodeContents($("out")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }}, "-",
         {icon: "⧉", label: "Copier toute la console", run: () => navigator.clipboard.writeText($("out").innerText).catch(() => {})},
         {icon: "🧹", label: "Effacer la console", key: "Ctrl+L", run: () => clearConsole()}];
     } else if (t.closest("#files li")) {
@@ -230,7 +230,7 @@
         {icon: "✎", label: "Renommer…", run: async () => { const n = await askText("Renommer « " + name + " »", name); if (n && n !== name && validName(n)) run(n + " = " + name + "; clear " + name, {record: false, echo: false}); }},
         {icon: "💾", label: "Enregistrer dans un fichier .mat", run: () => run("save('" + name + ".mat', '" + name + "')", {record: false})},
         "-", {icon: "⧉", label: "Copier le nom", run: () => navigator.clipboard.writeText(name).catch(() => {})},
-        {icon: "🗑", label: "Effacer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
+        {icon: "🗑", label: "Supprimer la variable", run: () => run("clear " + name, {record: false, echo: false})}];
     } else if (t.closest("#history li")) {
       const li = t.closest("li");
       items = [{icon: "↩", label: "Réutiliser cette commande", run: () => setCmd(li.textContent)}, {icon: "▶", label: "Exécuter à nouveau", run: () => { setCmd(""); run(li.textContent, {record: true}); }},

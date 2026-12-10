@@ -15,7 +15,7 @@ check("calcul et tracé d'essai réussis", levels(rows)["Calcul et tracé d'essa
 check("libellés français et anglais présents", all(len(r["label"]) == 2 and all(r["label"]) for r in rows))
 check("anglais : détails traduits", "free" in "".join(r["detail"] for r in diagnostic.run(RACINE, maj.current(), {}, "en")))
 open(os.path.join(donnees.folder(), "reglages.json"), "w").write("{pas du json")
-check("réglages abîmés signalés", levels(diagnostic.run(RACINE, maj.current(), {}))["Réglages"] == "bad")
+check("réglages abîmés signalés", levels(diagnostic.run(RACINE, maj.current(), {}))["Paramètres"] == "bad")
 check("réglages abîmés : non modifiés par le diagnostic", open(os.path.join(donnees.folder(), "reglages.json")).read() == "{pas du json")
 check("réglages abîmés : MiniLab démarre quand même", donnees.settings()["theme"] in ("clair", "sombre"))
 txt = diagnostic.as_text(rows)

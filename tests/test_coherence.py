@@ -1,0 +1,34 @@
+"""Cohérence de l'interface : mêmes mots, mêmes icônes, mêmes règles d'écriture dans tous les onglets rubans."""
+import collections, html, os, re, sys
+RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+page = open(os.path.join(RACINE, "ui", "index.html"), encoding="utf-8").read()
+bad = []
+def problem(text): bad.append(text); print("ECHEC " + text)
+tabs = re.findall(r'<div class="ribbon" data-panel="(\w+)"[^>]*>(.*?)\n  </div>', page, re.S)
+icons, labels, buttons = collections.defaultdict(list), collections.defaultdict(set), 0
+for tab, body in tabs:
+    captions = []
+    for group, caption in re.findall(r'<div class="group">(.*?)<small>(.*?)</small></div>', body, re.S):
+        caption = html.unescape(caption); captions.append(caption)
+        if not caption[0].isupper() or caption.endswith("."): problem(f"{tab} : légende de groupe mal écrite « {caption} »")
+        found = re.findall(r'<button id="(\w+)" class="tool" title="([^"]*)"[^>]*><i>(.*?)</i><span>(.*?)</span></button>', group)
+        if len(found) > 8: problem(f"{tab} : groupe « {caption} » trop chargé ({len(found)} boutons)")
+        for ident, title, icon, label in found:
+            buttons += 1; title, label = html.unescape(title), html.unescape(label)
+            if not label[0].isupper() or label.endswith("."): problem(f"{tab}/{ident} : libellé « {label} »")
+            if len(label) > 22: problem(f"{tab}/{ident} : libellé trop long « {label} »")
+            if not title or title.endswith(".") or not (title[0].isupper() or title[0].isdigit()): problem(f"{tab}/{ident} : infobulle « {title} »")
+            if not icon.strip(): problem(f"{tab}/{ident} : pas d'icône")
+            icons[icon].append((tab, ident, label)); labels[label].add(icon)
+    if len(set(captions)) != len(captions): problem(f"{tab} : deux groupes portent la même légende {captions}")
+    if not 2 <= len(captions) <= 6: problem(f"{tab} : {len(captions)} groupes (2 à 6 attendus)")
+for icon, uses in icons.items():           # une icône = une action ; deux actions du même verbe peuvent la partager
+    verbs = {label.split()[0].lower().rstrip("s") for _, _, label in uses} | {label.split()[0].lower() for _, _, label in uses}
+    if len({label for _, _, label in uses}) > 1 and len({l.split()[0].lower() for _, _, l in uses}) > 1 and len({l.split()[0].lower()[:5] for _, _, l in uses}) > 1:
+        problem(f"icône {icon} pour des actions différentes : {[(t, l) for t, _, l in uses]}")
+for label, ics in labels.items():
+    if len(ics) > 1: problem(f"« {label} » a des icônes différentes : {ics}")
+for a, b in (("Sauvegarder", "Enregistrer"), ("Rafraîchir", "Actualiser"), ("Remettre à zéro", "Réinitialiser"), ("Réglages", "Paramètres"), ("Préférences", "Paramètres")):
+    count = sum(open(os.path.join(RACINE, "ui", f), encoding="utf-8").read().count(a) for f in ("index.html", "app.js", "onglets.js", "plus.js", "docs.js"))
+    if count: problem(f"vocabulaire : « {a} » employé {count} fois (le mot de l'interface est « {b} »)")
+print(f"{buttons} boutons contrôlés" + (f", {len(bad)} incohérence(s)" if bad else ", tout est cohérent")); sys.exit(1 if bad else 0)

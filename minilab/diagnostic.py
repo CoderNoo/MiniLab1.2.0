@@ -67,7 +67,7 @@ def run(program_folder, version, settings=None, lang="fr"):
         out.append(row(level, "Dossier de données", "Data folder", t(f"{short(data)} — {human(free)} libres", f"{short(data)} — {human(free)} free")))
     except OSError as e:
         out.append(row(BAD, "Dossier de données", "Data folder", t(f"{short(data)} — écriture impossible ({e.strerror}) : les réglages ne seront pas enregistrés", f"{short(data)} — cannot write ({e.strerror}): settings will not be saved")))
-    for name, fr, en, limit in (("reglages.json", "Réglages", "Settings", 100_000), ("seance.json", "Séance précédente", "Previous session", 5_000_000),
+    for name, fr, en, limit in (("reglages.json", "Paramètres", "Settings", 100_000), ("seance.json", "Séance précédente", "Previous session", 5_000_000),
                                 ("fenetre.json", "Taille de la fenêtre", "Window size", 10_000)):
         level, detail = json_state(name, limit, t)
         out.append(row(level, fr, en, detail))
