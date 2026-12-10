@@ -31,7 +31,8 @@ let settings = {}, version = "", dataFolder = "", places = [], lineHeight = 20;
 /* ---------------------------------------------------------------- coloration */
 const TOKEN = /(%.*|#.*)|(\.\.\..*)|("(?:[^"\n]|"")*"?)|('(?:[^'\n]|'')*'?)|([A-Za-z_À-ÿ][\wÀ-ÿ]*)|((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[ij]?)/g;
 const SECTION = /^\s*%%(\s|$)/;
-let marks = new Map();
+let marks = new Map(), liveLines = new Set();
+let lastKey = 0;      // dernière frappe : tant qu'on tape, les remarques de vérification restent discrètes
 function highlight(code, withMarks = true) {
   if (!withMarks) marks = new Map();
   let block = false;
@@ -39,7 +40,7 @@ function highlight(code, withMarks = true) {
   for (const m of code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)) userVars.add(m[1]);
   return code.split("\n").map((line, index) => {
     const mark = marks.get(index + 1);
-    const wrap = html => mark ? `<span class="${mark === "error" ? "le" : "lw"}">${html || " "}</span>` : html;
+    const wrap = html => mark ? `<span class="${mark === "error" ? "le" : "lw"}${liveLines.has(index + 1) ? " live" : ""}">${html || " "}</span>` : html;
     const t = line.trim();
     if (t === "%{") block = true;
     if (block) { if (t === "%}") block = false; return wrap(`<span class="c">${esc(line)}</span>`); }
@@ -105,6 +106,7 @@ function render() {
   const d = doc(), list = problemsOf(d);
   marks = new Map();
   for (const p of list) if (marks.get(p.line) !== "error") marks.set(p.line, p.severity);
+  liveLines = new Set(list.filter(p => p.live).map(p => p.line));
   $("hl").innerHTML = highlight(src.value) + "\n\n";
   const n = src.value.split("\n").length;
   const breaks = (d && d.breaks) || new Set(), paused = d && debugDoc === d ? debugLine : 0;
@@ -118,9 +120,18 @@ function render() {
   drawProblems(list);
   sync();
 }
-function problemsOf(d) { return d ? [...(d.runtime ? [d.runtime] : []), ...(settings.verification ? d.problems || [] : [])] : []; }
+// Les remarques de la vérification en direct n'apparaissent qu'une fois la frappe terminée ; celles de la ligne en cours
+// d'écriture restent un simple soulignement (pas de bandeau rouge) : le code n'est pas fini, ce n'est pas encore une faute.
+function caretLine() { return src.value.slice(0, src.selectionStart).split("\n").length; }
+function problemsOf(d) {
+  if (!d) return [];
+  const typing = Date.now() - lastKey < 1200;
+  const live = settings.verification && !typing ? (d.problems || []).map(p => ({...p, live: true, soft: document.activeElement === src && p.line === caretLine() && p.severity === "error"})) : [];
+  return [...(d.runtime ? [d.runtime] : []), ...live];
+}
 function drawProblems(list) {
   const panel = $("problems");
+  list = list.filter(p => !p.soft);
   panel.hidden = !list.length;
   panel.replaceChildren(...list.map(p => {
     const row = el("div", {className: p.severity, onclick: () => goLine(p.line, p.col)},
@@ -143,14 +154,14 @@ function applyFix(line, word, replacement) {
   src.focus(); src.setSelectionRange(a + m.index, a + m.index + word.length); insert(replacement); hideComplete();
 }
 let checkTimer = 0;
-function scheduleCheck(delay = 600) {          // vérification pendant la frappe
+function scheduleCheck(delay = 1300) {          // vérification pendant la frappe
   clearTimeout(checkTimer);
   checkTimer = setTimeout(async () => {
     const d = doc(), code = d.content;
     if (!settings.verification) return;
     try {
       const r = await api("check", {code, path: d.path, libs: otherTabs()});
-      if (d.content === code) { d.problems = r.problems; if (d === doc()) render(); }
+      if (d.content === code) { d.problems = r.problems; lastKey = 0; if (d === doc()) render(); }
     } catch (e) {}
   }, delay);
 }
@@ -164,7 +175,7 @@ function goLine(n, col) {
   if (col) src.setSelectionRange(Math.min(start + col - 1, end), end); else src.setSelectionRange(start, end);
   src.scrollTop = Math.max(0, (n - 5) * lineHeight); sync();
 }
-src.addEventListener("input", () => { doc().content = src.value; doc().runtime = null; renderSoon(); tabs(); complete(src); saveDrafts(); scheduleCheck(); showSignature(src); });
+src.addEventListener("input", () => { lastKey = Date.now(); doc().content = src.value; doc().runtime = null; renderSoon(); tabs(); complete(src); saveDrafts(); scheduleCheck(); showSignature(src); });
 src.addEventListener("scroll", () => { sync(); hideComplete(); });
 src.addEventListener("click", hideComplete);
 src.addEventListener("keydown", e => {
@@ -1642,7 +1653,13 @@ function drawPosition() {
   const picked = src.selectionEnd - src.selectionStart;
   $("pos").textContent = `Ligne ${line}, colonne ${col}` + (picked ? ` · ${picked} caractères sélectionnés` : "");
 }
-document.addEventListener("selectionchange", () => { if (document.activeElement === src) drawPosition(); });
+let lastCaretLine = 0;
+document.addEventListener("selectionchange", () => {
+  if (document.activeElement !== src) return;
+  drawPosition();
+  const n = caretLine();
+  if (n !== lastCaretLine) { lastCaretLine = n; const d = doc(); if (d && d.problems && d.problems.length) renderSoon(); }
+});
 src.addEventListener("input", drawPosition);
 
 (async () => {

@@ -479,3 +479,16 @@ body.ruban-ferme .ribbon{display:none}
 button.tool{width:72px;min-width:0;white-space:normal;text-align:center;line-height:1.15;justify-content:flex-start;padding:4px 3px}
 button.tool span{display:block;min-height:25px}
 .ribbon{min-height:78px}
+
+/* Erreurs : repérables sans crier. Le soulignement ondulé porte l'information, le fond reste très léger. */
+.le{background:color-mix(in srgb,#d32f2f 9%,transparent);text-decoration:underline wavy #d32f2f;text-underline-offset:3px;text-decoration-thickness:1.5px;border-radius:2px}
+.le.live{background:none}
+.lw{background:color-mix(in srgb,#e69500 8%,transparent)}
+.lw.live{background:none}
+#gutter .bad{background:color-mix(in srgb,#e53935 85%,transparent);border-radius:3px}
+#gutter .warn{border-radius:3px}
+#problems div{background:color-mix(in srgb,#d32f2f 8%,var(--card));color:var(--ink);border-left:3px solid #d32f2f;border-bottom:1px solid var(--line);padding:5px 10px}
+#problems div.warning{background:color-mix(in srgb,#e69500 10%,var(--card));color:var(--ink);border-left-color:#e69500}
+#problems div b{color:#c62828}#problems div.warning b{color:#a86a00}
+.sombre #problems div b{color:#ff8a80}.sombre #problems div.warning b{color:#ffcc66}
+#out .block{background:color-mix(in srgb,#d32f2f 9%,var(--card));color:var(--ink);border-left:3px solid #d32f2f;border-radius:0 6px 6px 0;padding:6px 10px}
