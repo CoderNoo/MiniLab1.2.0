@@ -434,3 +434,9 @@ body.examen #bDocs, body.examen #bFunctions, body.examen #bTour, body.examen #bL
 
 #dlg button.danger { background: #c0392b; border-color: #c0392b; color: #fff; }
 #dlg button.danger:hover { background: #a93226; }
+/* Ruban : défilement discret quand la fenêtre est étroite */
+.ribbon{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.ribbon::-webkit-scrollbar{height:6px}
+.ribbon::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.ribbon .group{flex:0 0 auto}
+@media (max-width:1500px){.ribbon .tool{padding-left:4px;padding-right:4px}.ribbon .tool span{font-size:11px}}
