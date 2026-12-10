@@ -18,6 +18,10 @@ for tab, body in tabs:
             if not label[0].isupper() or label.endswith("."): problem(f"{tab}/{ident} : libellé « {label} »")
             if len(label) > 22: problem(f"{tab}/{ident} : libellé trop long « {label} »")
             if not title or title.endswith(".") or not (title[0].isupper() or title[0].isdigit()): problem(f"{tab}/{ident} : infobulle « {title} »")
+            if title.lower().rstrip(" ") == label.lower() or len(title) < len(label) + 4:
+                problem(f"{tab}/{ident} : l'infobulle « {title} » n'explique rien de plus que « {label} »")
+            for jargon in ("NaN", ".mat", "subplot", "hold", "breakpoint", "workspace"):
+                if jargon.lower() in label.lower(): problem(f"{tab}/{ident} : jargon dans le libellé « {label} »")
             if not icon.strip(): problem(f"{tab}/{ident} : pas d'icône")
             icons[icon].append((tab, ident, label)); labels[label].add(icon)
     if len(set(captions)) != len(captions): problem(f"{tab} : deux groupes portent la même légende {captions}")
