@@ -502,3 +502,12 @@ button.tool span{display:block;min-height:25px}
 #problems div b{color:var(--danger)}#problems div.warning b{color:#a86a00}
 .sombre #problems div b{color:#ff8a80}.sombre #problems div.warning b{color:#ffcc66}
 #out .block{background:color-mix(in srgb,#d32f2f 9%,var(--card));color:var(--ink);border-left:3px solid #d32f2f;border-radius:0 6px 6px 0;padding:6px 10px}
+
+/* Barre d'état */
+#statusbar{display:flex;align-items:center;gap:14px;padding:2px 12px;min-height:22px;font-size:var(--fs-s);background:var(--card);color:var(--muted);border-top:1px solid var(--line);flex:none}
+#statusbar button{border:0;background:transparent;color:inherit;font:inherit;padding:0 4px;border-radius:4px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#statusbar button:hover{background:var(--soft);color:var(--ink)}
+#statusbar #sbFolder::before{content:"";display:inline-block;width:9px;height:7px;margin-right:5px;border:1.5px solid var(--accent);border-radius:2px;vertical-align:baseline}
+#statusbar #sbIssues{margin-left:auto;font-weight:600}
+#statusbar #sbIssues.ok{color:var(--ok)}#statusbar #sbIssues.warn{color:var(--warn)}#statusbar #sbIssues.bad{color:var(--danger)}
+#statusbar #sbExam{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:0 8px;font-weight:600}

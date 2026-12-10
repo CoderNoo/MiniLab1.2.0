@@ -1556,5 +1556,16 @@ window.ENGLISH = {
 "copier": "copy",
 "effacer": "clear",
 "Copier tout le contenu de la console": "Copy everything in the console",
-"Effacer la liste des commandes passées": "Clear the list of past commands"
+"Effacer la liste des commandes passées": "Clear the list of past commands",
+"{} variables": "{} variables",
+"{} variable": "{} variable",
+"Code sans remarque": "No issues",
+"{} erreurs": "{} errors",
+"{} erreur": "{} error",
+"{} avertissements": "{} warnings",
+"{} avertissement": "{} warning",
+"Mode examen": "Exam mode",
+"Dossier de travail : cliquez pour en choisir un autre": "Working folder: click to choose another",
+"Nombre de variables dans l'espace de variables": "Number of variables in the workspace",
+"Remarques de la vérification du code ouvert": "Findings from checking the open code"
 };

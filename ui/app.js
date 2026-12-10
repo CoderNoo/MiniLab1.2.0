@@ -118,6 +118,7 @@ function render() {
   }).join("\n");
   if (gutter !== lastGutter) $("gutter").innerHTML = lastGutter = gutter;
   drawProblems(list);
+  drawStatusBar();
   sync();
 }
 // Les remarques de la vérification en direct n'apparaissent qu'une fois la frappe terminée ; celles de la ligne en cours
@@ -464,6 +465,7 @@ function drawHistory() {
   h.scrollTop = h.scrollHeight;
 }
 async function files() {
+  drawStatusBar();
   try {
     const r = await api("list", {folder});
     if (document.activeElement !== $("folder")) $("folder").value = r.folder;
@@ -1580,6 +1582,7 @@ $("fClose").onclick = () => { $("find").hidden = true; src.focus(); };
 $("fText").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); findNext(); } if (e.key === "Escape") $("fClose").onclick(); };
 $("folder").onkeydown = async e => { if (e.key !== "Enter") return; const t = e.target.value; e.target.blur(); await chdir(t.trim().replace(/^"|"$/g, "")); files(); };
 $("bClc").onclick = clearConsole;
+$("sbFolder").onclick = () => $("xCd").click();
 $("bConCopy").onclick = () => navigator.clipboard.writeText($("out").innerText).then(() => toast("Console copiée"), () => toast("Copie impossible"));
 $("bConClear").onclick = clearConsole;
 $("bHist").onclick = async () => { await api("clear_history"); history = []; histPos = 0; drawHistory(); };
@@ -1646,6 +1649,17 @@ async function hideSplash() {
   await new Promise(ok => setTimeout(ok, Math.max(0, 900 - performance.now())));
   splash.classList.add("gone");
   setTimeout(() => splash.remove(), 400);
+}
+// Barre d'état : où je travaille, ce que j'ai en mémoire, l'état du code ouvert.
+function drawStatusBar() {
+  const base = folder ? folder.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || folder : "";
+  $("sbFolder").textContent = base; $("sbFolder").title = folder ? folder : "";
+  $("sbVars").textContent = variables.length ? `${variables.length} variable${variables.length > 1 ? "s" : ""}` : "Aucune variable";
+  const list = problemsOf(doc()).filter(p => !p.soft), errors = list.filter(p => p.severity === "error").length, warns = list.length - errors;
+  const el_ = $("sbIssues");
+  el_.className = errors ? "bad" : warns ? "warn" : "ok";
+  el_.textContent = errors ? `${errors} erreur${errors > 1 ? "s" : ""}` : warns ? `${warns} avertissement${warns > 1 ? "s" : ""}` : "Code sans remarque";
+  $("sbExam").hidden = !settings.examen;
 }
 function drawPosition() {
   const before = src.value.slice(0, src.selectionStart);
