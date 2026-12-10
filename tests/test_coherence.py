@@ -65,5 +65,22 @@ for name in ("app.js", "onglets.js", "plus.js"):
         if len(args) < 2 or not args[1].startswith('"'): problem(f"{name} : une confirmation ne nomme pas son action : {args[0][:60]}")
     for word in ('["Oui"', '["Non"', '["Ok"', '["Valider"'):
         if word in code: problem(f"{name} : bouton de dialogue {word[2:-1]} (employez le nom de l'action)")
+# Structure du HTML : un div mal fermé casse tout le ruban
+from html.parser import HTMLParser
+class _Struct(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.stack = []
+    def handle_starttag(self, tag, attrs):
+        if tag != "div": return
+        cl = (dict(attrs).get("class") or "").split()
+        if "group" in cl and not any("ribbon" in c for c in self.stack): problem("un groupe de boutons est hors d'un ruban")
+        if "ribbon" in cl and self.stack and self.stack[-1] != "header" and "ribbon" in self.stack: problem("ruban imbriqué dans un ruban")
+        self.stack.append("ribbon" if "ribbon" in cl else "div")
+    def handle_endtag(self, tag):
+        if tag == "div":
+            if not self.stack: problem("</div> en trop")
+            else: self.stack.pop()
+_st = _Struct(); _st.feed(open(os.path.join(RACINE, "ui", "index.html"), encoding="utf-8").read())
+if _st.stack: problem(f"{len(_st.stack)} <div> non fermé(s)")
 print(f"{confirmations} confirmations contrôlées")
 print(f"{buttons} boutons contrôlés" + (f", {len(bad)} incohérence(s)" if bad else ", tout est cohérent")); sys.exit(1 if bad else 0)
