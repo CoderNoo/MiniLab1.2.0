@@ -145,6 +145,7 @@
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 19M8.5 16L20 5"/>',
     arrowRight: '<path d="M4 12h16M14 6l6 6-6 6"/>',
     minus: '<path d="M5 12h14"/>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
     pin: '<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'
   };
   // identifiant du bouton → icône
@@ -176,6 +177,10 @@
     return `<svg class="ic" viewBox="0 0 24 24" width="${size || 22}" height="${size || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   };
   const apply = root => {
+    (root || document).querySelectorAll("h2[data-ic]").forEach(h => {
+      if (h.querySelector(":scope > svg")) return;
+      h.insertAdjacentHTML("afterbegin", svg(h.dataset.ic, 15));
+    });
     (root || document).querySelectorAll("button[id] > i").forEach(i => {
       const name = B[i.parentElement.id];
       if (name && !i.querySelector("svg")) i.innerHTML = svg(name);

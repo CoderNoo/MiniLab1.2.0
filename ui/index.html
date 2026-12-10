@@ -84,7 +84,7 @@
 <div id="banner" hidden></div>
 <main>
   <aside id="left">
-    <h2>Dossier courant</h2>
+    <h2 data-ic="folder">Dossier courant</h2>
     <input id="folder" title="Collez un chemin puis Entrée" spellcheck="false">
     <ul id="files"></ul>
   </aside>
@@ -106,7 +106,7 @@
     <div id="problems" hidden></div>
     <div class="split" id="split"></div>
     <div id="console">
-      <h2>Fenêtre de commande</h2>
+      <h2 data-ic="terminal"><span>Fenêtre de commande</span><span class="hact"><button id="bConCopy" title="Copier tout le contenu de la console">copier</button><button id="bConClear" title="Effacer la console (Ctrl+L)">effacer</button></span></h2>
       <div id="scroll">
         <div id="out"></div>
         <div id="line"><span id="prompt">&gt;&gt;</span><textarea id="cmd" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
@@ -115,9 +115,9 @@
   </section>
   <div class="vsplit" id="splitRight"></div>
   <aside id="right">
-    <h2>Espace de variables</h2>
+    <h2 data-ic="grid">Espace de variables</h2>
     <div id="vars"><table><thead><tr><th>Nom</th><th>Valeur</th><th>Taille</th><th>Classe</th></tr></thead><tbody></tbody></table></div>
-    <h2>Historique <button id="bHist">vider</button></h2>
+    <h2 data-ic="history"><span>Historique</span><button id="bHist" title="Effacer la liste des commandes passées">vider</button></h2>
     <ul id="history" title="Clic : recopier — double-clic : exécuter"></ul>
   </aside>
 </main>

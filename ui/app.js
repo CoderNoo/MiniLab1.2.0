@@ -449,6 +449,7 @@ function drawVars() {
 function drawHistory() {
   const h = $("history");
   h.replaceChildren(...history.slice(-200).map(c => el("li", {textContent: c, title: c, onclick: () => setCmd(c), ondblclick: () => { setCmd(""); run(c, {record: true}); }})));
+  if (!history.length) h.replaceChildren(el("li", {className: "empty", textContent: "Les commandes que vous tapez apparaîtront ici. Un clic les recopie, un double-clic les relance."}));
   h.scrollTop = h.scrollHeight;
 }
 async function files() {
@@ -1422,7 +1423,9 @@ async function quickSetting(changes) {
 }
 
 /* ---------------------------------------------------------------- barre à onglets */
+for (const tab of $("menu").children) tab.ondblclick = () => document.body.classList.toggle("ruban-ferme");
 for (const tab of $("menu").children) tab.onclick = () => {
+  document.body.classList.remove("ruban-ferme");
   for (const other of $("menu").children) other.classList.toggle("on", other === tab);
   for (const panel of document.querySelectorAll(".ribbon")) panel.hidden = panel.dataset.panel !== tab.dataset.tab;
 };
@@ -1566,6 +1569,8 @@ $("fClose").onclick = () => { $("find").hidden = true; src.focus(); };
 $("fText").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); findNext(); } if (e.key === "Escape") $("fClose").onclick(); };
 $("folder").onkeydown = async e => { if (e.key !== "Enter") return; const t = e.target.value; e.target.blur(); await chdir(t.trim().replace(/^"|"$/g, "")); files(); };
 $("bClc").onclick = clearConsole;
+$("bConCopy").onclick = () => navigator.clipboard.writeText($("out").innerText).then(() => toast("Console copiée"), () => toast("Copie impossible"));
+$("bConClear").onclick = clearConsole;
 $("bHist").onclick = async () => { await api("clear_history"); history = []; histPos = 0; drawHistory(); };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey, t = document.activeElement;

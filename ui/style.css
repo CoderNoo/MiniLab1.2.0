@@ -465,3 +465,17 @@ button.tool:disabled i{opacity:.45}
 #files li i,#dlg .files li i{display:inline-flex;font-style:normal;font-size:0;color:var(--accent);flex:none}
 #files li i svg{width:16px;height:16px}
 .mi svg{width:16px;height:16px;vertical-align:middle}
+
+/* ===== Panneaux et ruban (1.3.0) ===== */
+h2{background:var(--card);border:0;border-bottom:1px solid var(--line);border-left:0;padding:7px 10px;gap:7px;justify-content:flex-start;text-transform:uppercase;letter-spacing:.6px;font-size:11px;font-weight:700;color:var(--muted)}
+h2>svg{color:var(--accent);flex:none}
+h2 .hact{margin-left:auto;display:flex;gap:4px}
+h2>button:last-child:not(.hact button){margin-left:auto}
+h2 button{text-transform:none;letter-spacing:0;font-weight:500;font-size:11px;padding:1px 8px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px}
+h2 button:hover{background:var(--soft);color:var(--ink)}
+#history li.empty{white-space:normal;font-family:inherit;color:var(--muted);font-size:12px;line-height:1.5;padding:12px;cursor:default}
+body.ruban-ferme .ribbon{display:none}
+/* Ruban : libellés sur deux lignes au lieu de s'étirer */
+button.tool{width:72px;min-width:0;white-space:normal;text-align:center;line-height:1.15;justify-content:flex-start;padding:4px 3px}
+button.tool span{display:block;min-height:25px}
+.ribbon{min-height:78px}

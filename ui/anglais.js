@@ -1550,5 +1550,11 @@ window.ENGLISH = {
 "Interface et paramètres": "Interface and settings",
 "Vos fichiers, paramètres, historique et notifications restent sur votre ordinateur.": "Your files, settings, history and notifications stay on your computer.",
 "Économiser la mémoire": "Save memory",
-"Environ 10 % de mémoire en moins. À désactiver si l'affichage saccade. Pris en compte au prochain démarrage.": "About 10% less memory. Turn off if the display stutters. Applied at the next start."
+"Environ 10 % de mémoire en moins. À désactiver si l'affichage saccade. Pris en compte au prochain démarrage.": "About 10% less memory. Turn off if the display stutters. Applied at the next start.",
+"Les commandes que vous tapez apparaîtront ici. Un clic les recopie, un double-clic les relance.": "The commands you type will appear here. Click to copy one back, double-click to run it again.",
+"Console copiée": "Console copied",
+"copier": "copy",
+"effacer": "clear",
+"Copier tout le contenu de la console": "Copy everything in the console",
+"Effacer la liste des commandes passées": "Clear the list of past commands"
 };
