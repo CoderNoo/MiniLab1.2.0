@@ -511,3 +511,7 @@ button.tool span{display:block;min-height:25px}
 #statusbar #sbIssues{margin-left:auto;font-weight:600}
 #statusbar #sbIssues.ok{color:var(--ok)}#statusbar #sbIssues.warn{color:var(--warn)}#statusbar #sbIssues.bad{color:var(--danger)}
 #statusbar #sbExam{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:0 8px;font-weight:600}
+.settings-search{width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--soft);color:var(--ink);font:inherit}
+.settings-search:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
+.settings .pages section>*[hidden]{display:none}
+.none{color:var(--muted);text-align:center;margin:10px 0}

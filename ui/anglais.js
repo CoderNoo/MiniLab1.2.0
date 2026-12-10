@@ -1567,5 +1567,8 @@ window.ENGLISH = {
 "Mode examen": "Exam mode",
 "Dossier de travail : cliquez pour en choisir un autre": "Working folder: click to choose another",
 "Nombre de variables dans l'espace de variables": "Number of variables in the workspace",
-"Remarques de la vérification du code ouvert": "Findings from checking the open code"
+"Remarques de la vérification du code ouvert": "Findings from checking the open code",
+"Aucun paramètre ne correspond à cette recherche.": "No setting matches this search.",
+"Chercher un paramètre…": "Search settings…",
+"Tapez un mot (langue, thème, mémoire…) pour voir les paramètres qui le contiennent": "Type a word (language, theme, memory…) to see the settings that contain it"
 };

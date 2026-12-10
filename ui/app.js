@@ -1123,13 +1123,29 @@ function openSettings(startTab = 0) {
         el("button", {textContent: "Raccourcis clavier", onclick: help}), button("Signaler un problème", errorReport)),
       el("small", {textContent: "Vos données restent sur cet ordinateur : " + dataFolder})]]];
   const nav = el("nav"), content = el("div", {className: "pages"});
-  const open = i => pages.forEach((_, k) => { nav.children[k].classList.toggle("on", k === i); content.children[k].hidden = k !== i; });
+  let open = i => pages.forEach((_, k) => { nav.children[k].classList.toggle("on", k === i); content.children[k].hidden = k !== i; });
   pages.forEach(([name, items], i) => {
     nav.append(el("button", {onclick: () => { info.textContent = ""; open(i); }}, (() => { const t = el("i"); t.innerHTML = window.MiniIcons.svg(SETTINGS_ICONS[name] || "gear", 18); return t; })(), el("span", {textContent: name})));
     content.append(el("section", {}, ...items));
   });
-  open(typeof startTab === "number" ? startTab : 0);
-  sheet("⚙", "Paramètres", "MiniLab " + version, el("div", {}, el("div", {className: "settings"}, nav, content), info), [["Annuler", false], ["Enregistrer", true]]);
+  let current = typeof startTab === "number" ? startTab : 0;
+  const open0 = open, none = el("p", {className: "none", textContent: "Aucun paramètre ne correspond à cette recherche.", hidden: true});
+  const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const search = el("input", {type: "search", className: "settings-search", placeholder: "Chercher un paramètre…", title: "Tapez un mot (langue, thème, mémoire…) pour voir les paramètres qui le contiennent"});
+  search.oninput = () => {
+    const q = plain(search.value.trim());
+    if (!q) { for (const sec of content.children) for (const it of sec.children) it.hidden = false; none.hidden = true; open0(current); return; }
+    let found = 0;
+    for (const [k, sec] of [...content.children].entries()) {
+      let any = 0;
+      for (const it of sec.children) { const hit = plain(it.textContent).includes(q) || plain(pages[k][0]).includes(q); it.hidden = !hit; if (hit) any++; }
+      sec.hidden = !any; found += any; nav.children[k].classList.remove("on");
+    }
+    none.hidden = found > 0;
+  };
+  open = i => { current = i; search.value = ""; for (const sec of content.children) for (const it of sec.children) it.hidden = false; none.hidden = true; open0(i); };
+  open(current);
+  sheet("⚙", "Paramètres", "MiniLab " + version, el("div", {}, search, el("div", {className: "settings"}, nav, content), none, info), [["Annuler", false], ["Enregistrer", true]]);
   $("dlg").classList.add("wide");
   $("dlg").querySelector(".primary").onclick = guard(async () => { await apply(); $("dlg").finish(true); });
 }
