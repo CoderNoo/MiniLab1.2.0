@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+    branches: ["dev-*", "main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  moteur:
+    # Le moteur (interpréteur, fonctions, documentation, mises à jour) sur les deux systèmes visés
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliothèques
+        run: pip install numpy matplotlib scipy
+      - name: Tests sans navigateur
+        run: python tests/tout.py --sans-navigateur
+
+  interface:
+    # L'interface (boutons, menus, onglets, graphiques) dans Chromium
+    runs-on: ubuntu-22.04
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliothèques
+        run: |
+          pip install numpy matplotlib scipy playwright
+          python -m playwright install --with-deps chromium
+      - name: Tous les tests
+        run: python tests/tout.py
