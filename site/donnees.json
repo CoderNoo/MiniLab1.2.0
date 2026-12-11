@@ -1,5 +1,5 @@
 {
-"version": "1.2.9",
+"version": "1.3.0",
 "categories": [
 [
 "elementaire",
@@ -120,6 +120,11 @@
 "erreurs",
 "Erreurs et validation",
 "Errors and validation"
+],
+[
+"tables",
+"Tables de données",
+"Data tables"
 ]
 ],
 "functions": {
@@ -293,6 +298,70 @@
 "pas": [],
 "erreurs": []
 },
+"addOptional": {
+"cat": "programmation",
+"syntax": [
+"addOptional(p, 'nom', défaut, validateur)"
+],
+"fr": "Déclare un argument optionnel positionnel, avec sa valeur par défaut.",
+"en": "Declares an optional positional argument, with its default value.",
+"example": "p = inputParser; addOptional(p, 'n', 5); parse(p); p.Results.n",
+"out": "ans = 5",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"addParamValue": {
+"cat": "programmation",
+"syntax": [
+"addParamValue(p, 'nom', défaut, validateur)"
+],
+"fr": "Déclare une paire 'nom', valeur facultative, avec sa valeur par défaut.",
+"en": "Declares an optional 'name', value pair, with its default value.",
+"example": "p = inputParser; addParamValue(p, 'mode', 'fast'); parse(p, 'mode', 'slow'); p.Results.mode",
+"out": "ans = slow",
+"see": [
+"addParameter"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"addParameter": {
+"cat": "programmation",
+"syntax": [
+"addParameter(p, 'nom', défaut, validateur)"
+],
+"fr": "Déclare une paire 'nom', valeur facultative, avec sa valeur par défaut.",
+"en": "Declares an optional 'name', value pair, with its default value.",
+"example": "p = inputParser; addParameter(p, 'mode', 'fast'); parse(p, 'mode', 'slow'); p.Results.mode",
+"out": "ans = slow",
+"see": [
+"addParamValue"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"addRequired": {
+"cat": "programmation",
+"syntax": [
+"addRequired(p, 'nom', validateur)"
+],
+"fr": "Déclare un argument obligatoire (le validateur, facultatif, est une fonction qui rend vrai si la valeur convient).",
+"en": "Declares a required argument (the optional validator is a function returning true if the value is fine).",
+"example": "p = inputParser; addRequired(p, 'x', @isnumeric); parse(p, 3); p.Results.x",
+"out": "ans = 3",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "addpath": {
 "cat": "fichiers",
 "syntax": [
@@ -305,6 +374,21 @@
 "see": [
 "rmpath"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"addtodate": {
+"cat": "fichiers",
+"syntax": [
+"d2 = addtodate(d, 1, 'month')"
+],
+"fr": "Ajoute des années, mois, jours, heures, minutes ou secondes à une date (31 janvier + 1 mois = fin février).",
+"en": "Adds years, months, days, hours, minutes or seconds to a date (31 January + 1 month = end of February).",
+"example": "datestr(addtodate(datenum(2026, 1, 31), 1, 'month'), 'yyyy-mm-dd')",
+"out": "ans = 2026-02-28",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -493,6 +577,21 @@
 "en": "Shaded area under a curve.",
 "example": "area([1 2 3], [1 3 2])",
 "out": "(graphique)",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"array2table": {
+"cat": "tables",
+"syntax": [
+"T = array2table(A, 'VariableNames', {'a', 'b'})"
+],
+"fr": "Transforme une matrice en table : chaque colonne de la matrice devient une colonne nommée.",
+"en": "Turns a matrix into a table: each matrix column becomes a named column.",
+"example": "array2table(magic(3), 'VariableNames', {'a', 'b', 'c'})",
+"out": "ans =\n  3×3 table\n\n    a    b    c\n    _    _    _\n    8    1    6\n    3    5    7\n    4    9    2",
 "see": [],
 "but": null,
 "formes": [],
@@ -1602,6 +1701,21 @@
 "pas": [],
 "erreurs": []
 },
+"copyfile": {
+"cat": "fichiers",
+"syntax": [
+"ok = copyfile('source', 'destination')"
+],
+"fr": "Copie un fichier ou un dossier ; demande confirmation avant de remplacer un fichier existant.",
+"en": "Copies a file or a folder; asks before replacing an existing file.",
+"example": "fid = fopen('cp_doc.txt', 'w'); fclose(fid); copyfile('cp_doc.txt', 'cp_doc2.txt'); isfile('cp_doc2.txt')",
+"out": "ans = 1",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "corr": {
 "cat": "statistiques",
 "syntax": [
@@ -2024,12 +2138,14 @@
 "datenum": {
 "cat": "fichiers",
 "syntax": [
-"d = datenum(a, m, j, h, mi, s)"
+"d = datenum(a, m, j, h, mi, s)",
+"d = datenum('2026-12-10')",
+"d = datenum('10/12/2026', 'dd/mm/yyyy')"
 ],
-"fr": "Convertit une date en nombre de jours (utile pour calculer des écarts).",
-"en": "Converts a date to a number of days (useful for computing differences).",
-"example": "datenum(2020, 1, 1)",
-"out": "ans = 737791",
+"fr": "Convertit une date (chiffres ou texte) en nombre de jours : utile pour trier et calculer des écarts.",
+"en": "Converts a date (numbers or text) to a number of days: useful for sorting and computing differences.",
+"example": "datenum('2026-12-10') - datenum('2026-01-01')",
+"out": "ans = 343",
 "see": [],
 "but": null,
 "formes": [],
@@ -2046,6 +2162,22 @@
 "en": "Formats a date as text.",
 "example": "datestr(datenum(2020, 3, 15, 10, 30, 0), 'yyyy-mm-dd HH:MM:SS')",
 "out": "ans = 2020-03-15 10:30:00",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"datevec": {
+"cat": "fichiers",
+"syntax": [
+"v = datevec(d)",
+"[a, m, j, h, mi, s] = datevec('2026-12-10')"
+],
+"fr": "Découpe une date (nombre ou texte) en année, mois, jour, heure, minute, seconde.",
+"en": "Splits a date (number or text) into year, month, day, hour, minute, second.",
+"example": "datevec(datenum(2026, 12, 10, 18, 30, 0))",
+"out": "ans =\n   2.0260e+03   1.2000e+01   1.0000e+01   1.8000e+01   3.0000e+01   3.0000e-06",
 "see": [],
 "but": null,
 "formes": [],
@@ -2569,6 +2701,21 @@
 "startsWith",
 "contains"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"eomday": {
+"cat": "fichiers",
+"syntax": [
+"j = eomday(annee, mois)"
+],
+"fr": "Nombre de jours d'un mois (tient compte des années bissextiles).",
+"en": "Number of days in a month (leap years included).",
+"example": "eomday(2028, 2)",
+"out": "ans = 29",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -3537,6 +3684,21 @@
 "fzero needs an interval where the function changes sign, or a starting point near the zero."
 ]
 },
+"fminunc": {
+"cat": "analyse",
+"syntax": [
+"[x, fval, exitflag] = fminunc(f, x0)"
+],
+"fr": "Minimum d'une fonction de plusieurs variables sans contrainte, avec dérivées estimées (BFGS).",
+"en": "Unconstrained minimum of a multivariable function with estimated derivatives (BFGS).",
+"example": "x = fminunc(@(v) (v(1)-1)^2 + (v(2)+2)^2, [0 0])",
+"out": "x =\n     1.0000    -2.0000",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "fopen": {
 "cat": "fichiers",
 "syntax": [
@@ -3762,6 +3924,21 @@
 "en": "Reads numbers from a file according to a format (%d integer, %f real).",
 "example": "fid = fopen('essai_doc.txt', 'w'); fprintf(fid, '1 2 3'); fclose(fid); fid = fopen('essai_doc.txt'); x = fscanf(fid, '%d')', fclose(fid); delete essai_doc.txt",
 "out": "x =\n     1     2     3",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"fsolve": {
+"cat": "analyse",
+"syntax": [
+"[x, fval, exitflag] = fsolve(f, x0)"
+],
+"fr": "Résout un système d'équations f(x) = 0 à partir de x0.",
+"en": "Solves a system of equations f(x) = 0 starting at x0.",
+"example": "x = fsolve(@(v) [v(1)^2 + v(2)^2 - 1; v(1) - v(2)], [1 0])",
+"out": "x =\n    0.7071    0.7071",
 "see": [],
 "but": null,
 "formes": [],
@@ -4088,6 +4265,42 @@
 "out": "ans = 1.7143",
 "see": [
 "geomean"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"head": {
+"cat": "tables",
+"syntax": [
+"T2 = head(T, k)",
+"T2 = tail(T, k)"
+],
+"fr": "Les k premières (head) ou dernières (tail) lignes ; 8 par défaut.",
+"en": "The first (head) or last (tail) k rows; 8 by default.",
+"example": "head(array2table((1:20)'), 3)",
+"out": "ans =\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
+"see": [
+"tail"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"height": {
+"cat": "tables",
+"syntax": [
+"h = height(T)",
+"w = width(T)"
+],
+"fr": "Nombre de lignes (height) ou de colonnes (width) d'une table ou d'une matrice.",
+"en": "Number of rows (height) or columns (width) of a table or matrix.",
+"example": "height(magic(4))",
+"out": "ans = 4",
+"see": [
+"width"
 ],
 "but": null,
 "formes": [],
@@ -4479,6 +4692,21 @@
 "en": "Asks for a value (or text with 's').",
 "example": "n = input('n = ')",
 "out": "",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"inputParser": {
+"cat": "programmation",
+"syntax": [
+"p = inputParser"
+],
+"fr": "Crée un analyseur d'arguments : on y déclare les arguments obligatoires, optionnels et les paires nom-valeur, puis parse les vérifie.",
+"en": "Creates an argument parser: declare the required, optional and name-value arguments, then parse checks them.",
+"example": "p = inputParser; p.FunctionName = 'demo'; addRequired(p, 'x', @isnumeric); parse(p, 4); p.Results.x",
+"out": "ans = 4",
 "see": [],
 "but": null,
 "formes": [],
@@ -5510,6 +5738,21 @@
 "pas": [],
 "erreurs": []
 },
+"istable": {
+"cat": "tables",
+"syntax": [
+"istable(x)"
+],
+"fr": "Vrai si x est une table.",
+"en": "True if x is a table.",
+"example": "istable(array2table([1 2]))",
+"out": "ans = 1",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "istril": {
 "cat": "algebre",
 "syntax": [
@@ -5866,6 +6109,21 @@
 "pas": [],
 "erreurs": []
 },
+"linprog": {
+"cat": "analyse",
+"syntax": [
+"[x, fval, exitflag] = linprog(f, A, b, Aeq, beq, lb, ub)"
+],
+"fr": "Programmation linéaire : minimise f'x sous A x ≤ b, Aeq x = beq et lb ≤ x ≤ ub.",
+"en": "Linear programming: minimises f'x subject to A x ≤ b, Aeq x = beq and lb ≤ x ≤ ub.",
+"example": "[x, fval] = linprog([-1; -1], [1 2; 3 1], [4; 6], [], [], [0; 0], [])",
+"out": "x =\n    1.6000\n    1.2000\n\nfval = -2.8000",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "linsolve": {
 "cat": "algebre",
 "syntax": [
@@ -6056,6 +6314,21 @@
 "pas": [],
 "erreurs": []
 },
+"logm": {
+"cat": "algebre",
+"syntax": [
+"L = logm(A)"
+],
+"fr": "Logarithme d'une matrice carrée (l'inverse de expm).",
+"en": "Logarithm of a square matrix (the inverse of expm).",
+"example": "logm(expm([1 0; 0 2]))",
+"out": "ans =\n     1     0\n     0     2",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "logspace": {
 "cat": "creation",
 "syntax": [
@@ -6079,7 +6352,7 @@
 "fr": "Cherche les fonctions dont la fiche contient un mot.",
 "en": "Searches the help pages for a word.",
 "example": "lookfor racine",
-"out": "  sqrt          Racine carrée de chaque élément (complexe si x est négatif).\n  nthroot       Racine n-ième réelle, y compris la racine impaire d'un négatif.\n  i             Unité imaginaire, racine de -1.\n  j             Unité imaginaire, racine de -1.\n  rms           Valeur efficace (racine de la moyenne des carrés).\n  roots         Racines d'un polynôme.\n  poly          Polynôme ayant les racines données.",
+"out": "  sqrt          Racine carrée de chaque élément (complexe si x est négatif).\n  nthroot       Racine n-ième réelle, y compris la racine impaire d'un négatif.\n  i             Unité imaginaire, racine de -1.\n  j             Unité imaginaire, racine de -1.\n  rms           Valeur efficace (racine de la moyenne des carrés).\n  roots         Racines d'un polynôme.\n  poly          Polynôme ayant les racines données.\n  sqrtm         Racine carrée d'une matrice carrée : S*S donne A (différent de…",
 "see": [],
 "but": null,
 "formes": [],
@@ -6127,6 +6400,21 @@
 "see": [
 "dir"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"lsqcurvefit": {
+"cat": "analyse",
+"syntax": [
+"[p, resnorm] = lsqcurvefit(f, p0, xdata, ydata)"
+],
+"fr": "Ajuste les paramètres p d'un modèle f(p, x) pour qu'il colle aux mesures (moindres carrés).",
+"en": "Fits the parameters p of a model f(p, x) to measurements (least squares).",
+"example": "x = 0:5; y = 2*exp(0.3*x); p = lsqcurvefit(@(p, x) p(1)*exp(p(2)*x), [1 0.1], x, y)",
+"out": "p =\n    2.0000    0.3000",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -6807,6 +7095,21 @@
 "pas": [],
 "erreurs": []
 },
+"movefile": {
+"cat": "fichiers",
+"syntax": [
+"ok = movefile('source', 'destination')"
+],
+"fr": "Déplace ou renomme un fichier ou un dossier ; demande confirmation avant de remplacer.",
+"en": "Moves or renames a file or a folder; asks before replacing.",
+"example": "fid = fopen('mv_doc.txt', 'w'); fclose(fid); movefile('mv_doc.txt', 'mv_doc2.txt'); isfile('mv_doc.txt')",
+"out": "ans = 0",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "movmean": {
 "cat": "statistiques",
 "syntax": [
@@ -6898,6 +7201,21 @@
 "see": [
 "NaN"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"nargchk": {
+"cat": "programmation",
+"syntax": [
+"msg = nargchk(minimum, maximum, n)"
+],
+"fr": "Vérifie un nombre d'arguments : rend un message d'erreur, ou un texte vide si tout va bien (préférez narginchk).",
+"en": "Checks a number of arguments: returns an error message, or empty text if all is well (prefer narginchk).",
+"example": "nargchk(1, 2, 3)",
+"out": "ans = Trop d'arguments d'entrée.",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -7417,6 +7735,21 @@
 "fzero needs an interval where the function changes sign, or a starting point near the zero."
 ]
 },
+"odeset": {
+"cat": "analyse",
+"syntax": [
+"opts = odeset('RelTol', 1e-8, 'AbsTol', 1e-10)"
+],
+"fr": "Options pour ode45 et ode23 : précision relative (RelTol) et absolue (AbsTol).",
+"en": "Options for ode45 and ode23: relative (RelTol) and absolute (AbsTol) accuracy.",
+"example": "o = odeset('RelTol', 1e-8); [t, y] = ode45(@(t, y) -y, [0 1], 1, o); y(end)",
+"out": "ans = 0.3679",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "ones": {
 "cat": "creation",
 "syntax": [
@@ -7496,6 +7829,37 @@
 "zeros(3) makes a 3×3 matrix, not a vector of 3: write zeros(1, 3) for a row."
 ]
 },
+"optimget": {
+"cat": "analyse",
+"syntax": [
+"v = optimget(opts, 'TolX')",
+"v = optimget(opts, 'TolX', defaut)"
+],
+"fr": "Lit une option ; sans elle, rend la valeur par défaut donnée (ou []).",
+"en": "Reads an option; without it, returns the default value given (or []).",
+"example": "o = optimset('TolX', 1e-8); optimget(o, 'tolx')",
+"out": "ans = 1.0000e-08",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"optimset": {
+"cat": "analyse",
+"syntax": [
+"opts = optimset('TolX', 1e-8, 'MaxIter', 100)"
+],
+"fr": "Crée (ou complète) une structure d'options pour les solveurs.",
+"en": "Creates (or completes) an options structure for the solvers.",
+"example": "o = optimset('TolX', 1e-8); o.TolX",
+"out": "ans = 1.0000e-08",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "or": {
 "cat": "opfun",
 "syntax": [
@@ -7542,6 +7906,21 @@
 "see": [
 "null"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"parse": {
+"cat": "programmation",
+"syntax": [
+"parse(p, arg1, arg2, …)"
+],
+"fr": "Vérifie les arguments reçus et remplit p.Results (valeurs), p.UsingDefaults (valeurs par défaut utilisées) et p.Unmatched.",
+"en": "Checks the arguments received and fills p.Results (values), p.UsingDefaults (default values used) and p.Unmatched.",
+"example": "p = inputParser; addParameter(p, 'k', 1); parse(p); p.UsingDefaults",
+"out": "ans =\n  1×1 cell array\n\n    {'k'}",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -8678,6 +9057,21 @@
 "pas": [],
 "erreurs": []
 },
+"readtable": {
+"cat": "tables",
+"syntax": [
+"T = readtable('fichier.csv')"
+],
+"fr": "Lit un fichier CSV (séparateur , ; ou tabulation) : la première ligne donne les noms des colonnes.",
+"en": "Reads a CSV file (separator , ; or tab): the first line gives the column names.",
+"example": "writetable(array2table([1 2; 3 4], 'VariableNames', {'a', 'b'}), 'essai_table.csv'); readtable('essai_table.csv')",
+"out": "ans =\n  2×2 table\n\n    a    b\n    _    _\n    1    2\n    3    4",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "real": {
 "cat": "complexes",
 "syntax": [
@@ -8914,6 +9308,37 @@
 "pas": [],
 "erreurs": []
 },
+"removevars": {
+"cat": "tables",
+"syntax": [
+"T2 = removevars(T, 'colonne')",
+"T2 = removevars(T, {'a', 'b'})"
+],
+"fr": "Retire une ou plusieurs colonnes d'une table.",
+"en": "Removes one or more columns from a table.",
+"example": "T = array2table([1 2 3], 'VariableNames', {'a', 'b', 'c'}); removevars(T, 'b')",
+"out": "ans =\n  1×2 table\n\n    a    c\n    _    _\n    1    3",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"renamevars": {
+"cat": "tables",
+"syntax": [
+"T2 = renamevars(T, 'ancien', 'nouveau')"
+],
+"fr": "Renomme une ou plusieurs colonnes.",
+"en": "Renames one or more columns.",
+"example": "T = array2table([1 2], 'VariableNames', {'a', 'b'}); renamevars(T, 'a', 'x')",
+"out": "ans =\n  1×2 table\n\n    x    b\n    _    _\n    1    2",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "repmat": {
 "cat": "creation",
 "syntax": [
@@ -9036,6 +9461,22 @@
 "en": "Reverses a text.",
 "example": "reverse('abc')",
 "out": "ans = cba",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"rmdir": {
+"cat": "fichiers",
+"syntax": [
+"rmdir('dossier')",
+"rmdir('dossier', 's')"
+],
+"fr": "Supprime un dossier vide ; avec 's', supprime aussi son contenu (après confirmation).",
+"en": "Removes an empty folder; with 's', also removes its contents (after confirmation).",
+"example": "mkdir rd_doc; rmdir('rd_doc'); isfolder('rd_doc')",
+"out": "ans = 0",
 "see": [],
 "but": null,
 "formes": [],
@@ -9814,10 +10255,11 @@
 "cat": "recherche",
 "syntax": [
 "B = sortrows(A)",
-"B = sortrows(A, colonne)"
+"B = sortrows(A, colonne)",
+"T2 = sortrows(T, 'Age', 'descend')"
 ],
-"fr": "Trie les lignes d'une matrice ; colonne négative pour l'ordre décroissant.",
-"en": "Sorts matrix rows; negative column for descending order.",
+"fr": "Trie les lignes d'une matrice ou d'une table ; colonne négative pour l'ordre décroissant.",
+"en": "Sorts the rows of a matrix or table; negative column for descending order.",
 "example": "sortrows([3 1; 1 2])",
 "out": "ans =\n     1     2\n     3     1",
 "see": [],
@@ -9907,6 +10349,21 @@
 "en": "Square root of each element (complex if x is negative).",
 "example": "sqrt([4 9 -1])",
 "out": "ans =\n         2         3    0 + 1i",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"sqrtm": {
+"cat": "algebre",
+"syntax": [
+"S = sqrtm(A)"
+],
+"fr": "Racine carrée d'une matrice carrée : S*S donne A (différent de sqrt(A), terme à terme).",
+"en": "Matrix square root of a square matrix: S*S gives A (unlike sqrt(A), element by element).",
+"example": "sqrtm([4 0; 0 9])",
+"out": "ans =\n     2     0\n     0     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -10162,8 +10619,8 @@
 "syntax": [
 "tf = strcmp(a, b)"
 ],
-"fr": "Compare deux textes (strcmpi ignore la casse). N'utilisez pas == pour du texte.",
-"en": "Compares two texts (strcmpi ignores case). Do not use == for text.",
+"fr": "Compare deux textes (strcmpi ignore la casse) ; avec une cellule, donne un résultat par élément. N'utilisez pas == pour du texte.",
+"en": "Compares two texts (strcmpi ignores case); with a cell array, gives one result per element. Do not use == for text.",
 "example": "strcmp('oui', 'Oui')",
 "out": "ans = 0",
 "see": [
@@ -10191,8 +10648,8 @@
 "syntax": [
 "tf = strcmpi(a, b)"
 ],
-"fr": "Compare deux textes (strcmpi ignore la casse). N'utilisez pas == pour du texte.",
-"en": "Compares two texts (strcmpi ignores case). Do not use == for text.",
+"fr": "Compare deux textes (strcmpi ignore la casse) ; avec une cellule, donne un résultat par élément. N'utilisez pas == pour du texte.",
+"en": "Compares two texts (strcmpi ignores case); with a cell array, gives one result per element. Do not use == for text.",
 "example": "strcmpi('oui', 'Oui')",
 "out": "ans = 1",
 "see": [
@@ -10631,6 +11088,21 @@
 "For the total of a whole matrix: sum(A(:)) or sum(sum(A))."
 ]
 },
+"summary": {
+"cat": "tables",
+"syntax": [
+"summary(T)"
+],
+"fr": "Affiche, pour chaque colonne, le minimum, la médiane et le maximum (nombre de valeurs différentes pour un texte).",
+"en": "Shows, for each column, the minimum, median and maximum (number of distinct values for text).",
+"example": "summary(array2table([1 5; 3 9; 2 7], 'VariableNames', {'x', 'y'}))",
+"out": "Table de 3 ligne(s) et 2 variable(s) :\n\n    x : 3×1 double\n        Minimum  1\n        Médiane  2\n        Maximum  3\n\n    y : 3×1 double\n        Minimum  5\n        Médiane  7\n        Maximum  9",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "summer": {
 "cat": "graphiques3d",
 "syntax": [
@@ -10711,6 +11183,54 @@
 "pas": [],
 "erreurs": []
 },
+"table": {
+"cat": "tables",
+"syntax": [
+"T = table(col1, col2, 'VariableNames', {'Nom', 'Age'})"
+],
+"fr": "Range des colonnes nommées de même longueur (nombres ou textes) : T.Age, T(2, :), T(T.Age > 20, :).",
+"en": "Stores named columns of equal length (numbers or text): T.Age, T(2, :), T(T.Age > 20, :).",
+"example": "Nom = {'Ana'; 'Luc'}; Age = [20; 31]; T = table(Nom, Age, 'VariableNames', {'Nom', 'Age'}); T(T.Age > 25, :)",
+"out": "ans =\n  1×2 table\n\n    Nom      Age\n    _____    ___\n    'Luc'     31",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"table2array": {
+"cat": "tables",
+"syntax": [
+"A = table2array(T)"
+],
+"fr": "Ramène une table numérique à une matrice.",
+"en": "Brings a numeric table back to a matrix.",
+"example": "T = array2table([1 2; 3 4]); table2array(T)",
+"out": "ans =\n     1     2\n     3     4",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"tail": {
+"cat": "tables",
+"syntax": [
+"T2 = head(T, k)",
+"T2 = tail(T, k)"
+],
+"fr": "Les k premières (head) ou dernières (tail) lignes ; 8 par défaut.",
+"en": "The first (head) or last (tail) k rows; 8 by default.",
+"example": "head(array2table((1:20)'), 3)",
+"out": "ans =\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
+"see": [
+"head"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "tan": {
 "cat": "trigonometrie",
 "syntax": [
@@ -10774,6 +11294,22 @@
 "en": "Writes a note on the plot.",
 "example": "plot(1:5); text(2, 4, 'ici')",
 "out": "(graphique)",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"textscan": {
+"cat": "fichiers",
+"syntax": [
+"C = textscan(texte, '%s %f')",
+"C = textscan(fid, '%f %f', 'Delimiter', ',', 'HeaderLines', 1)"
+],
+"fr": "Lit des colonnes de texte et de nombres selon un format (%s texte, %f nombre, %d entier, %*s colonne ignorée). Donne une cellule de colonnes.",
+"en": "Reads columns of text and numbers following a format (%s text, %f number, %d integer, %*s skipped column). Returns a cell of columns.",
+"example": "C = textscan(sprintf('a,1\\nb,2'), '%s %f', 'Delimiter', ','); C{2}'",
+"out": "ans =\n     1     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -11036,6 +11572,21 @@
 "en": "Shows the content of a text file in the command window.",
 "example": "",
 "out": "",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"typecast": {
+"cat": "conversion",
+"syntax": [
+"y = typecast(x, 'uint8')"
+],
+"fr": "Réinterprète les octets d'un vecteur dans un autre type, sans convertir les valeurs.",
+"en": "Reinterprets the bytes of a vector as another type, without converting the values.",
+"example": "typecast(uint8([1 0 0 0]), 'uint32')",
+"out": "ans = 1",
 "see": [],
 "but": null,
 "formes": [],
@@ -11535,6 +12086,24 @@
 "pas": [],
 "erreurs": []
 },
+"width": {
+"cat": "tables",
+"syntax": [
+"h = height(T)",
+"w = width(T)"
+],
+"fr": "Nombre de lignes (height) ou de colonnes (width) d'une table ou d'une matrice.",
+"en": "Number of rows (height) or columns (width) of a table or matrix.",
+"example": "height(magic(4))",
+"out": "ans = 4",
+"see": [
+"height"
+],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "winter": {
 "cat": "graphiques3d",
 "syntax": [
@@ -11588,6 +12157,21 @@
 "fr": "Écrit une matrice dans un fichier CSV (confirmation avant de remplacer).",
 "en": "Writes a matrix to a CSV file (asks before overwriting).",
 "example": "writematrix(magic(3), 'carre.csv')",
+"out": "",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"writetable": {
+"cat": "tables",
+"syntax": [
+"writetable(T, 'fichier.csv')"
+],
+"fr": "Enregistre une table dans un fichier CSV (demande confirmation si le fichier existe).",
+"en": "Saves a table to a CSV file (asks for confirmation if the file exists).",
+"example": "writetable(array2table([1 2; 3 4]), 'essai_table2.csv')",
 "out": "",
 "see": [],
 "but": null,

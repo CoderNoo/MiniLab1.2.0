@@ -2,10 +2,12 @@
 accueil, Télécharger, Apprendre, Nouveautés, Sécurité, documentation (une page par fonction), 404, plan du site.
 Entrées : site/ (images, style, scripts, verifier.html), site/donnees.json (créé par outils/exporter_donnees_site.py), version.json.
 Ne demande aucun module externe. Usage : python outils/generer_site.py   puis   python outils/site_adresse.py https://adresse"""
-import html, json, os, re, shutil
+import html, json, os, re, shutil, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, "site"), os.path.join(ROOT, "site-genere")
 D = json.load(open(os.path.join(SRC, "donnees.json"), encoding="utf-8"))
+try: LASTMOD = subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True, text=True, cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip() or None
+except Exception: LASTMOD = None
 VERSION = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))["version"]
 REPO = "CoderNoo/MiniLab1.2.0"
 FUNCS, CATS, REL = D["functions"], D["categories"], D["releases"]
@@ -39,17 +41,21 @@ class Ctx:
 def head(c, title, desc, extra_ld="", kw="", noindex=False):
     url = "{{URL}}/" + c.dir
     alt = lambda l: "{{URL}}/" + ("en/" if l == "en" else "") + PATHS[c.key][l == "en"] + c.sub
+    crumb_ld = "" if c.key == "home" else ',{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MiniLab","item":"{{URL}}/%s"},{"@type":"ListItem","position":2,"name":%s,"item":"%s"}]}' % (("en/" if c.L == "en" else ""), json.dumps(title.split(" – ")[0], ensure_ascii=False), url)
     ld = ('{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"MiniLab","applicationCategory":"EducationalApplication",'
           '"operatingSystem":"Windows, Linux","softwareVersion":"%s","inLanguage":["fr","en"],"description":%s,"url":"{{URL}}/","image":"{{URL}}/img/partage.png",'
-          '"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}%s]}') % (VERSION, json.dumps(desc, ensure_ascii=False), extra_ld)
+          '"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"downloadUrl":"https://github.com/%s/releases/tag/telechargement",'
+          '"license":"https://polyformproject.org/licenses/noncommercial/1.0.0/","screenshot":"{{URL}}/img/capture-editeur.png","softwareHelp":"{{URL}}/documentation/",'
+          '"publisher":{"@type":"Organization","name":"MiniLab","url":"{{URL}}/","logo":"{{URL}}/img/icone.png"}},'
+          '{"@type":"WebSite","name":"MiniLab","url":"{{URL}}/","inLanguage":"%s"}%s%s]}') % (VERSION, json.dumps(desc, ensure_ascii=False), REPO, c.L, extra_ld, crumb_ld)
     return f'''<!doctype html>
 <html lang="{c.L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{f'<meta name="keywords" content="{esc(kw)}">' if kw else ""}
 {'<meta name="robots" content="noindex">' if noindex else ""}<link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="fr" href="{alt("fr")}"><link rel="alternate" hreflang="en" href="{alt("en")}"><link rel="alternate" hreflang="x-default" href="{alt("fr")}">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="{{{{URL}}}}/img/partage.png"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f3a5f"><link rel="icon" href="{c.asset("favicon.png")}"><link rel="stylesheet" href="{c.asset("style.css")}">
+<meta property="og:site_name" content="MiniLab"><meta property="og:locale" content="{"en_US" if c.L == "en" else "fr_FR"}"><meta property="og:image" content="{{{{URL}}}}/img/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}"><meta name="twitter:image" content="{{{{URL}}}}/img/partage.png"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f3a5f"><meta name="color-scheme" content="light dark"><link rel="preload" as="image" href="{c.asset("img/icone.png")}"><link rel="icon" href="{c.asset("favicon.png")}"><link rel="stylesheet" href="{c.asset("style.css")}"><script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{ld}</script></head>'''
 
 
@@ -96,7 +102,8 @@ def faq_items(c):
         (c.t("Sur quels systèmes fonctionne-t-il ?", "Which systems does it run on?"), c.t("Windows 10 et 11 (installateur) et la plupart des distributions Linux (.deb ou .tar.gz).", "Windows 10 and 11 (installer) and most Linux distributions (.deb or .tar.gz).")),
         (c.t("Windows me met en garde, est-ce dangereux ?", "Windows warns me — is it dangerous?"), c.t("L'avertissement SmartScreen apparaît pour les logiciels récents sans certificat commercial. Comparez l'empreinte SHA-256 du fichier avec celle publiée sur la page Télécharger.", "The SmartScreen warning appears for recent software without a commercial certificate. Compare the file's SHA-256 fingerprint with the one published on the Download page.")),
         (c.t("Puis-je déboguer mes programmes ?", "Can I debug my programs?"), c.t("Oui : points d'arrêt, exécution pas à pas, entrée dans les fonctions et variables locales visibles pendant la pause.", "Yes: breakpoints, step-by-step execution, stepping into functions and local variables shown while paused.")),
-        (c.t("Comment signaler un problème ?", "How do I report a problem?"), c.t("Dans MiniLab : Aide > Rapport d'erreur (un texte anonyme à copier), puis ouvrez une discussion sur GitHub.", "In MiniLab: Help > Error report (an anonymous text to copy), then open an issue on GitHub."))]
+        (c.t("Quelle est la licence de MiniLab ?", "What licence does MiniLab use?"), c.t("Le code source est ouvert à la lecture et l'usage non commercial est libre (licence PolyForm Noncommercial 1.0.0). L'usage commercial et l'utilisation du nom MiniLab pour un autre produit nécessitent l'accord de l'auteur.", "The source code is readable and non-commercial use is free (PolyForm Noncommercial 1.0.0 licence). Commercial use and using the MiniLab name for another product require the author's permission.")),
+        (c.t("Comment signaler un problème ?", "How do I report a problem?"), c.t("Dans MiniLab : Aide > Signaler un problème (un texte anonyme à copier), puis ouvrez une discussion sur GitHub.", "In MiniLab: Help > Report a problem (an anonymous text to copy), then open an issue on GitHub."))]
 
 
 DL = f"https://github.com/{REPO}/releases/download/telechargement/"
@@ -130,16 +137,18 @@ def home(c):
               [c.t("Exemples exécutables d'un clic", "Examples you can run in one click"), c.t("Résultats réels, pas des approximations", "Real output, not approximations"), c.t("Aussi consultable ici, sur le site", "Also browsable here on the site")])]
     tour = ""
     for i, (img, tag, h, p, ul) in enumerate(shots):
-        tour += f'<div class="tour{" rev" if i % 2 else ""}"><div class="tx"><span class="tag">{tag}</span><h3 style="font-size:26px">{h}</h3><p class="muted">{p}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul></div><img src="{c.asset("img/capture-" + img + ".png")}" alt="{esc(tag)} — MiniLab" width="1280" height="772" loading="lazy"></div>'
+        tour += f'<div class="tour reveal{" rev" if i % 2 else ""}"><div class="tx"><span class="tag">{tag}</span><h3 style="font-size:26px">{h}</h3><p class="muted">{p}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul></div><img src="{c.asset("img/capture-" + img + ".png")}" alt="{esc(tag)} — MiniLab" width="1280" height="772" loading="lazy"></div>'
     feats = [("📝", c.t("Éditeur de scripts", "Script editor"), c.t("Coloration, indentation, complétion, sections, recherche, plusieurs fichiers.", "Highlighting, indentation, completion, sections, search, multiple files.")),
              ("🧮", c.t("Calcul numérique", "Numerical computing"), c.t("Matrices, algèbre linéaire, statistiques, intégrales, interpolation, cellules, structures.", "Matrices, linear algebra, statistics, integrals, interpolation, cells, structs.")),
              ("📊", c.t("Graphiques", "Plots"), c.t("plot, surface, histogrammes, sous-figures, légendes, export d'images.", "plot, surface, histograms, subplots, legends, image export.")),
              ("🛡", c.t("Détection d'erreurs", "Error detection"), c.t("Fautes de frappe, parenthèses, fonctions inconnues : MiniLab explique et propose.", "Typos, brackets, unknown functions: MiniLab explains and suggests.")),
              ("🔒", c.t("Privé et hors ligne", "Private and offline"), c.t("Aucune donnée envoyée. Un mode fantôme coupe tout contact avec Internet.", "No data sent. A ghost mode cuts all Internet contact.")),
+             ("🗂", c.t("Tables et dates", "Tables and dates"), c.t("table, sortrows, summary, readtable, datenum, datestr : travaillez sur des données réelles.", "table, sortrows, summary, readtable, datenum, datestr: work on real data.")),
+             ("🎨", c.t("Interface repensée", "Redesigned interface"), c.t("Icônes plus claires, barre d'état, erreurs discrètes pendant la frappe, recherche dans les paramètres.", "Clearer icons, status bar, calm errors while typing, settings search.")),
              ("🔁", c.t("Mises à jour signées", "Signed updates"), c.t("Chaque mise à jour est vérifiée avant installation et ne peut pas être falsifiée.", "Every update is verified before installation and cannot be forged.")),
              ("🌐", c.t("Français et anglais", "French and English"), c.t("La langue suit celle de votre système, modifiable à tout moment.", "The language follows your system's, changeable at any time.")),
              ("⚡", c.t("Simple à installer", "Easy to install"), c.t("Un installateur, aucune dépendance à installer vous-même, mises à jour intégrées.", "One installer, nothing to install yourself, built-in updates."))]
-    featg = "".join(f'<article class="feat"><div class="ic">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i, t, d in feats)
+    featg = "".join(f'<article class="feat reveal"><div class="ic">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i, t, d in feats)
     Y, N, M = '<span class="yes">✔</span>', '<span class="no">✘</span>', '<span class="mid">≈</span>'
     rows = [(c.t("Prix", "Price"), c.t("Gratuit", "Free"), c.t("Payant (licence)", "Paid (licence)"), c.t("Gratuit", "Free")),
             (c.t("Fonctionne hors ligne", "Works offline"), Y, Y, Y),
@@ -162,7 +171,7 @@ def home(c):
            ("👩‍🏫", c.t("Enseignants", "Teachers"), c.t("Distribuez un outil gratuit à toute la classe, hors ligne, avec exercices corrigés.", "Give the whole class a free, offline tool with graded exercises.")),
            ("🧑‍🔬", c.t("Autodidactes", "Self-learners"), c.t("Découvrez le calcul numérique à votre rythme : guides, exemples, exercices.", "Discover numerical computing at your own pace: guides, examples, exercises.")),
            ("🧰", c.t("Ingénieurs", "Engineers"), c.t("Ouvrez et lancez un script .m rapidement, sur n'importe quel PC.", "Open and run a .m script quickly on any PC."))]
-    audg = "".join(f'<article class="feat"><div class="ic">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i, t, d in aud)
+    audg = "".join(f'<article class="feat reveal"><div class="ic">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i, t, d in aud)
     faqh = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
     return head(c, title, desc, faq_ld, kw) + top(c) + f'''
 <section class="hero"><div class="wrap"><div><span class="pill">{c.t("Version", "Version")} {VERSION} · {c.t("gratuit", "free")}</span>
@@ -171,14 +180,14 @@ def home(c):
 <p class="buttons"><a class="btn orange" href="{c.link("dl")}?auto=1">⬇ {c.t("Télécharger gratuitement", "Download for free")}</a><a class="btn ghost" href="#visite">{c.t("Visite guidée", "Guided tour")}</a></p>
 <div class="badges"><span>Windows 10/11</span><span>Linux</span><span>{c.t("Hors ligne", "Offline")}</span><span>{c.t("Sans compte", "No account")}</span></div></div>
 <img class="shotf" src="{c.asset("img/capture-editeur.png")}" alt="{c.t("Capture de MiniLab : éditeur de script, fenêtre de commande et graphique", "MiniLab screenshot: script editor, command window and plot")}" width="1280" height="772"></div></section>
-<section class="stats"><div class="wrap"><div class="stat"><b>{NFUNC}</b><span>{c.t("fonctions documentées", "documented functions")}</span></div><div class="stat"><b>{D["exercises"]}</b><span>{c.t("exercices corrigés", "graded exercises")}</span></div><div class="stat"><b>0</b><span>{c.t("donnée envoyée", "data sent")}</span></div><div class="stat"><b>FR · EN</b><span>{c.t("interface bilingue", "bilingual interface")}</span></div></div></section>
-<section id="visite"><div class="wrap"><div class="sec-head"><h2>{c.t("Une visite en cinq écrans", "A tour in five screens")}</h2><p>{c.t("Captures réelles de MiniLab " + VERSION + ".", "Real screenshots of MiniLab " + VERSION + ".")}</p></div>{tour}</div></section>
-<section class="alt"><div class="wrap"><div class="sec-head"><h2>{c.t("Tout ce qu'il faut pour programmer et comprendre", "Everything you need to program and understand")}</h2></div><div class="grid">{featg}</div></div></section>
-<section><div class="wrap"><div class="sec-head"><h2>{c.t("Pour qui ?", "Who is it for?")}</h2></div><div class="grid">{audg}</div></div></section>
-<section class="alt" id="comparaison"><div class="wrap"><div class="sec-head"><h2>{c.t("MiniLab, Matlab ou Octave ?", "MiniLab, Matlab or Octave?")}</h2><p>{c.t("Une comparaison honnête : MiniLab ne prétend pas tout remplacer.", "An honest comparison: MiniLab does not claim to replace everything.")}</p></div>
+<section class="stats"><div class="wrap"><div class="stat reveal"><b>{NFUNC}</b><span>{c.t("fonctions documentées", "documented functions")}</span></div><div class="stat reveal"><b>{D["exercises"]}</b><span>{c.t("exercices corrigés", "graded exercises")}</span></div><div class="stat reveal"><b>0</b><span>{c.t("donnée envoyée", "data sent")}</span></div><div class="stat reveal"><b>FR · EN</b><span>{c.t("interface bilingue", "bilingual interface")}</span></div></div></section>
+<section id="visite"><div class="wrap"><div class="sec-head reveal"><h2>{c.t("Une visite en cinq écrans", "A tour in five screens")}</h2><p>{c.t("Captures réelles de MiniLab " + VERSION + ".", "Real screenshots of MiniLab " + VERSION + ".")}</p></div>{tour}</div></section>
+<section class="alt"><div class="wrap"><div class="sec-head reveal"><h2>{c.t("Tout ce qu'il faut pour programmer et comprendre", "Everything you need to program and understand")}</h2></div><div class="grid">{featg}</div></div></section>
+<section><div class="wrap"><div class="sec-head reveal"><h2>{c.t("Pour qui ?", "Who is it for?")}</h2></div><div class="grid">{audg}</div></div></section>
+<section class="alt" id="comparaison"><div class="wrap"><div class="sec-head reveal"><h2>{c.t("MiniLab, Matlab ou Octave ?", "MiniLab, Matlab or Octave?")}</h2><p>{c.t("Une comparaison honnête : MiniLab ne prétend pas tout remplacer.", "An honest comparison: MiniLab does not claim to replace everything.")}</p></div>
 <div class="tablewrap"><table class="cmp"><thead><tr><th></th><th class="us">MiniLab</th><th>Matlab</th><th>GNU Octave</th></tr></thead><tbody>{tbl}</tbody></table></div>
 <div class="note"><b>{c.t("Vous cherchez à télécharger Matlab gratuitement ?", "Looking to download Matlab for free?")}</b><p>{c.t("Matlab est un logiciel commercial : il n'existe pas de version gratuite légale, et les copies piratées exposent à des virus et à des poursuites. MiniLab est une alternative gratuite et légale pour exécuter des .m, apprendre et faire des travaux pratiques. Pour une compatibilité très large, GNU Octave est aussi une excellente solution libre.", "Matlab is commercial software: there is no legal free version, and pirated copies expose you to malware and legal risk. MiniLab is a free, legal alternative to run .m files, learn and do lab work. For very broad compatibility, GNU Octave is also an excellent free option.")}</p></div></div></section>
-<section id="faq"><div class="wrap narrow"><div class="sec-head"><h2>{c.t("Questions fréquentes", "Frequently asked questions")}</h2></div>{faqh}</div></section>
+<section id="faq"><div class="wrap narrow"><div class="sec-head reveal"><h2>{c.t("Questions fréquentes", "Frequently asked questions")}</h2></div>{faqh}</div></section>
 <section class="cta-band"><div class="wrap"><h2>{c.t("Prêt à essayer ?", "Ready to try it?")}</h2><p>{c.t("Téléchargez MiniLab : gratuit, sans inscription, sans connexion.", "Download MiniLab: free, no sign-up, no connection.")}</p><p class="buttons" style="justify-content:center"><a class="btn orange" href="{c.link("dl")}?auto=1">⬇ {c.t("Télécharger", "Download")}</a><a class="btn ghost" href="{c.link("learn")}">{c.t("Premiers pas", "First steps")}</a></p></div></section>''' + foot(c)
 
 
@@ -326,7 +335,7 @@ for L in ("fr", "en"):
 not_found()
 sm = ['<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for url, prio, key, sub in sorted(pages):
-    sm.append(f"<url><loc>{{{{URL}}}}/{url}</loc><priority>{prio}</priority></url>")
+    sm.append(f"<url><loc>{{{{URL}}}}/{url}</loc>{f"<lastmod>{LASTMOD}</lastmod>" if LASTMOD else ""}<priority>{prio}</priority></url>")
 sm.append("</urlset>")
 open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm))
 print("site généré :", len(pages), "pages ->", OUT)
