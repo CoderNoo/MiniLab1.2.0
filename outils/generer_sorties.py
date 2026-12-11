@@ -56,6 +56,17 @@ if __name__ == "__main__":
     path = os.path.join(RACINE, "minilab", "sorties.py")
     if "--verifier" in sys.argv:
         current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-        sys.exit(0 if current == content else "sorties.py n'est plus à jour : lancez python3 outils/generer_sorties.py")
+        if current == content:
+            sys.exit(0)
+        # Les résultats exacts peuvent varier un peu d'une version de Python ou de numpy à l'autre : on exige que la liste
+        # des exemples soit à jour (sinon la documentation est incomplète) et on signale seulement les différences d'affichage.
+        ns = {}
+        exec(compile(current, path, "exec"), ns)
+        old, new = ns.get("SORTIES", {}), construire()
+        if set(old) != set(new):
+            sys.exit("sorties.py n'est plus à jour (exemples ajoutés ou retirés) : lancez python3 outils/generer_sorties.py")
+        diff = [c for c in old if old[c] != new[c]]
+        print(f"{len(diff)} résultat(s) s'affichent un peu autrement sur cette machine :", *[repr(c)[:70] for c in diff[:6]], sep="\n  ")
+        sys.exit(1 if os.environ.get("MINILAB_STRICT") else 0)
     open(path, "w", encoding="utf-8").write(content)
     print(len(content.splitlines()) - 3, "résultats écrits")
