@@ -151,3 +151,9 @@ Annuler/rétablir fiable partout · sauvegarde automatique et récupération apr
 | **1.3.0** | Passe finale : cohérence, essais Windows complets, éventuelles corrections, publication | annonce 1.3.0 |
 
 Chaque étape : tests verts → paquet signé par vous → publication → vérification sur une copie neuve.
+
+## Avancement au 10 décembre 2026
+
+**Fait** : moteur (≈ 60 fonctions ajoutées, performances, noms de fichiers cohérents) · outils des onglets Édition, Exécution, Données, Déboguer, Affichage, Aide · historique des versions de fichier · diagnostic intégré · mode examen · option « Économiser la mémoire » · cohérence des libellés, icônes et boîtes de dialogue (testée) · **design** : jetons uniques, jeu d'icônes SVG (139), en-têtes de fenêtres et de panneaux unifiés, erreurs discrètes pendant la frappe, barre d'état, recherche dans les Paramètres, nouvelle icône · guides détaillés des opérateurs, `varargin`/`varargout` · **tables** et **dates** · conformité (LICENCE provisoire, mentions des composants, confidentialité, non-affiliation) · tests automatiques sur Linux et Windows (`tests/tout.py`, `.github/workflows/tests.yml`).
+
+**Reste** : catégories (`categorical`) · tableaux à plus de deux dimensions · export PDF de la documentation · navigateur de plan (outline), aide contextuelle, onglets de figures multiples · icône des fichiers .m alignée sur la nouvelle icône · choix de la licence par l'auteur · vérification sur Windows (`docs/LISTE_CONTROLE_WINDOWS.md`) · rédaction du « Quoi de neuf » 1.3.0 · publication signée.
