@@ -216,7 +216,9 @@
       draw();
     };
     box = el("div", {id: "docs", className: "nofr"},
-      el("div", {className: "bar"}, el("strong", {textContent: "📘 Documentation"}), search, button(L("✕ Fermer", "✕ Close"), close)),
+      el("div", {className: "bar"}, el("strong", {textContent: "📘 Documentation"}), search,
+        el("button", {textContent: L("Exporter en PDF", "Export as PDF"), title: L("Imprime la page affichée : choisissez « Enregistrer au format PDF » comme imprimante", "Prints the displayed page: choose “Save as PDF” as the printer"), onclick: () => window.print()}),
+        button(L("✕ Fermer", "✕ Close"), close)),
       el("div", {className: "body"}, el("nav"), el("article")));
     document.body.append(box);
     draw();

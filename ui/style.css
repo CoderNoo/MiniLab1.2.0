@@ -515,3 +515,14 @@ button.tool span{display:block;min-height:25px}
 .settings-search:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
 .settings .pages section>*[hidden]{display:none}
 .none{color:var(--muted);text-align:center;margin:10px 0}
+
+/* Impression / export PDF de la documentation : seul l'article affiché sort, sur fond blanc */
+@media print{
+  body>*:not(#docs){display:none!important}
+  #docs{position:static;background:#fff;color:#000;display:block}
+  #docs .bar,#docs nav,#docs article button{display:none!important}
+  #docs .body{display:block;overflow:visible;height:auto}
+  #docs article{overflow:visible;height:auto;max-height:none;padding:0;width:auto}
+  #docs pre,#docs .card{break-inside:avoid}
+  @page{margin:16mm}
+}
