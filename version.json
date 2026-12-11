@@ -1,16 +1,22 @@
 {
- "version": "1.2.9",
- "notes": "Onglets Données, Exercices et Déboguer ; Fichiers .m (icône, double-clic, glisser-déposer) ; Détection d'erreurs renforcée",
+ "version": "1.3.0",
+ "notes": "Nouveau design et nouvelles icônes ; tables et dates ; erreurs plus discrètes ; plus de 60 fonctions ; plus rapide et plus économe en mémoire",
  "changes": [
-  "[nouveau] Onglet Déboguer : Points d'arrêt (clic sur le numéro de ligne), exécution pas à pas, entrer et sortir des fonctions, variables locales affichées pendant la pause.",
-  "[nouveau] Onglet Exercices : 13 exercices guidés, du premier calcul à Fibonacci, corrigés automatiquement avec indices et progression.",
-  "[nouveau] Onglet Données : Importer un fichier CSV avec aperçu, voir et modifier une variable dans une grille, saisir une matrice, exporter, résumé statistique.",
-  "[nouveau] Fichiers .m : Icône dédiée, double-clic pour ouvrir, glisser-déposer dans la fenêtre, et choix entre cette fenêtre, une nouvelle fenêtre ou une question à chaque fois (Paramètres > Séance).",
-  "[nouveau] Nouvelles fonctions : strvcat, readcell, writecell, importdata, dlmread, dlmwrite, permute, iqr, zscore, rescale, toeplitz, vander, hilb, cast, erfc et d'autres.",
-  "[amélioré] Détection d'erreurs : Avertit des appels avec trop d'arguments, des sorties jamais définies et des variables qui écrasent une fonction (max = 3).",
-  "[amélioré] Vos propres fonctions : Une fonction écrite dans un autre onglet ou déjà exécutée reste utilisable ; fonctions imbriquées acceptées.",
-  "[amélioré] Plus proche de Matlab : arrayfun avec UniformOutput, 'omitnan', find(x,1,'last'), ismember avec 'rows', str2num de vecteurs, transposée de cellules.",
-  "[amélioré] Mise à jour et démarrage : Fenêtre de mise à jour avec contrôles visibles, nouvel écran de démarrage et vérificateur d'intégrité (Aide).",
-  "[corrigé] Suggestions trompeuses : MiniLab ne propose plus « max » à la place d'une fonction que vous avez écrite vous-même."
+  "[nouveau] Nouveau design : Une seule apparence pour tout le logiciel (rubans, panneaux, fenêtres, thème sombre), de nouvelles icônes claires pour chaque bouton et une nouvelle icône de l'application.",
+  "[nouveau] Tables et dates : table, readtable, writetable, sortrows, head, summary… et datenum avec du texte, datevec, addtodate, eomday.",
+  "[nouveau] Barre d'état : Le dossier de travail (cliquable), le nombre de variables et l'état de votre code, toujours visibles en bas.",
+  "[nouveau] Paramètres : Un champ de recherche pour trouver un réglage en tapant un mot, et une option « Économiser la mémoire ».",
+  "[nouveau] Outils dans chaque onglet : Édition (lignes, anciennes versions d'un fichier), Exécution (jusqu'au curseur, durée, limite de temps), Données (trier, normaliser, lisser, corréler, ajuster une courbe), Déboguer (liste des points d'arrêt, aller à la ligne en pause) et Affichage (projection, concentration, plein écran, mode examen).",
+  "[nouveau] Diagnostic : Aide > Diagnostic vérifie votre installation (dossiers, bibliothèques, graphiques) et vous dit quoi faire en cas de problème.",
+  "[nouveau] Documentation : Guides détaillés des opérateurs (* / ^, comparaisons, & |, deux-points, ' ; @), de varargin et varargout, et bouton Exporter en PDF.",
+  "[nouveau] Plus de 60 fonctions ajoutées : optimset, fminunc, fsolve, lsqcurvefit, linprog, inputParser, textscan, typecast, sqrtm, logm, copyfile, movefile et d'autres.",
+  "[amélioré] Erreurs plus discrètes : Pendant que vous tapez, rien ne s'affiche en rouge ; sur la ligne en cours, un simple soulignement ; le bandeau n'apparaît qu'une fois la ligne terminée.",
+  "[amélioré] Plus rapide : Remplir une matrice, agrandir un vecteur ou une cellule dans une boucle est jusqu'à 10 fois plus rapide.",
+  "[amélioré] Moins de mémoire : Le navigateur est lancé en mode économe (environ 13 % de mémoire en moins).",
+  "[amélioré] Texte et cellules : strcmp, contains, startsWith, strrep, strfind, str2double et strcat acceptent maintenant des cellules, comme dans Matlab.",
+  "[amélioré] Boutons plus clairs : Chaque bouton porte un nom simple et une infobulle qui explique ce qu'il fait ; les confirmations nomment leur action (Supprimer, Remplacer…).",
+  "[amélioré] Licence et confidentialité : Licence PolyForm Noncommercial (usage non commercial libre), mentions des composants libres, texte de confidentialité.",
+  "[corrigé] strcmp sur une cellule : strcmp(cellule, 'texte') renvoyait toujours 0 ; il compare maintenant chaque case.",
+  "[corrigé] Interface : Le groupe « Modes » du ruban Affichage ne reste plus affiché sous tous les onglets."
  ]
 }
