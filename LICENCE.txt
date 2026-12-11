@@ -1,31 +1,50 @@
-MiniLab — licence PROVISOIRE
-============================
+MiniLab — licence / licence
+===========================
 
-Copyright (c) 2026 CoderNoo. Tous droits réservés.
+Required Notice: Copyright (c) 2026 CoderNoo (MiniLab)
 
-Cette mention est provisoire : tant que l'auteur n'a pas choisi de licence, la loi
-réserve tous les droits sur le code et les fichiers de MiniLab. Vous pouvez utiliser
-le logiciel installé tel que distribué, mais pas le copier, le modifier ni le
-redistribuer sans l'accord écrit de l'auteur.
+MiniLab est distribué sous la licence
+    PolyForm Noncommercial License 1.0.0
+    (identifiant SPDX : PolyForm-Noncommercial-1.0.0)
+dont le texte complet et officiel se trouve à l'adresse :
+    https://polyformproject.org/licenses/noncommercial/1.0.0/
 
-L'auteur doit remplacer ce fichier par la licence de son choix avant la publication
-de la version 1.3.0 (voir docs/CONFORMITE.md).
+En résumé (le texte officiel fait foi) :
+  - vous pouvez utiliser, copier, modifier et partager MiniLab pour tout usage NON COMMERCIAL
+    (personnel, études, recherche, enseignement, associations, organismes publics…) ;
+  - vous ne pouvez pas vendre MiniLab, ni l'utiliser pour une activité commerciale, sans l'accord écrit de l'auteur ;
+  - en le partageant, vous devez joindre ce fichier (adresse de la licence et ligne « Required Notice » ci-dessus) ;
+  - le logiciel est fourni « tel quel », sans garantie.
 
-MiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc.
-Matlab est une marque déposée de The MathWorks, Inc.
+Nom et marque
+-------------
+Le nom « MiniLab », son icône et son logo ne sont pas concédés par cette licence. Une version modifiée ne doit pas
+s'appeler MiniLab ni se présenter comme la version officielle ou comme approuvée par l'auteur : choisissez un autre nom
+et indiquez qu'elle est dérivée de MiniLab.
 
-Les composants libres inclus (Python, numpy, scipy, matplotlib…) restent sous leurs
-propres licences : voir THIRD_PARTY_NOTICES.md.
+Cette licence est « à source disponible » : elle n'est pas une licence « open source » au sens de l'OSI, car elle
+interdit l'usage commercial.
+
+Autres logiciels
+----------------
+MiniLab est indépendant et non affilié à The MathWorks, Inc. ; Matlab est une marque déposée de The MathWorks, Inc.
+Les composants libres inclus (Python, numpy, scipy, matplotlib…) restent sous leurs propres licences :
+voir THIRD_PARTY_NOTICES.md.
 
 ----
 
-MiniLab — PROVISIONAL licence
+MiniLab is distributed under the PolyForm Noncommercial License 1.0.0 (SPDX: PolyForm-Noncommercial-1.0.0),
+full official text at https://polyformproject.org/licenses/noncommercial/1.0.0/ — the official text prevails.
 
-Copyright (c) 2026 CoderNoo. All rights reserved.
+Required Notice: Copyright (c) 2026 CoderNoo (MiniLab)
 
-This notice is provisional: until the author chooses a licence, the law reserves all
-rights in MiniLab's code and files. You may use the software as installed and
-distributed, but not copy, modify or redistribute it without the author's written
-permission. Bundled open-source components keep their own licences (see
-THIRD_PARTY_NOTICES.md). MiniLab is independent software, not affiliated with
-The MathWorks, Inc.; Matlab is a registered trademark of The MathWorks, Inc.
+In short: you may use, copy, modify and share MiniLab for any noncommercial purpose (personal, study, research,
+teaching, charities, public bodies…); you may not sell it or use it for commercial activity without the author's
+written permission; when sharing it, include this file; it is provided "as is" without warranty.
+
+Name and trademark: the name "MiniLab", its icon and logo are not licensed. A modified version must not be called
+MiniLab nor presented as official or approved by the author: pick another name and say it derives from MiniLab.
+
+This is a "source-available" licence, not an OSI "open source" licence, because it forbids commercial use.
+MiniLab is independent software, not affiliated with The MathWorks, Inc.; Matlab is a registered trademark of
+The MathWorks, Inc. Bundled components keep their own licences (see THIRD_PARTY_NOTICES.md).

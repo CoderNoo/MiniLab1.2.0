@@ -19,9 +19,13 @@ ou un service en ligne.
 | Mises à jour signées avec les clés de l'auteur | `docs/SECURITE.md` |
 
 ## À décider par l'auteur (je ne choisis pas à sa place)
-1. **Licence de MiniLab** : `LICENCE.txt` est *provisoire* (« tous droits réservés », ce que la loi applique par défaut).
-   Choisir : logiciel fermé gratuit (licence d'utilisation), ou libre (MIT, GPL…). Le dépôt GitHub étant public,
-   l'absence de licence choisie n'autorise personne à réutiliser le code, mais ne l'empêche pas d'être lu.
+1. **Licence de MiniLab : décidée le 10 décembre 2026** — « libre sous contraintes » : **PolyForm Noncommercial 1.0.0**
+   (usage non commercial seulement) + clause de **protection du nom, de l'icône et du logo** MiniLab (voir `LICENCE.txt`).
+   Le texte officiel n'est pas recopié dans le dépôt : `LICENCE.txt` y renvoie par son adresse officielle, ce que la licence
+   permet. **À faire par l'auteur** : (a) lire le texte officiel une fois ; (b) ajouter à GitHub (Settings du dépôt) le fichier
+   `LICENSE` avec le texte complet si l'on veut que GitHub l'affiche ; (c) noter que les versions déjà publiées (≤ 1.2.9)
+   n'avaient pas de licence : la nouvelle s'applique à partir de la 1.3.0. Ce choix n'est pas une licence « open source »
+   au sens strict (l'usage commercial est interdit) : à écrire ainsi sur le site (« code source disponible »).
 2. **Nom « MiniLab »** : chercher qu'il n'existe pas déjà comme marque dans le domaine du calcul scientifique (registres
    de marques, moteurs de recherche) avant de le promouvoir davantage.
 3. **Site et pays visés** : si MiniLab est proposé commercialement ou avec de la publicité, ajouter des mentions légales

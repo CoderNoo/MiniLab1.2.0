@@ -44,3 +44,9 @@ Le dépôt doit rester public et garder son nom : les copies installées viennen
 
 Réglages, historique et fichiers non enregistrés restent sur votre ordinateur. MiniLab n'envoie ni
 fichiers ni informations ; la recherche de mise à jour contacte seulement GitHub.
+
+## Licence
+
+Code source disponible sous la licence **PolyForm Noncommercial 1.0.0** : usage non commercial libre (personnel, études,
+recherche, enseignement, associations), usage commercial sur accord écrit de l'auteur. Le nom, l'icône et le logo « MiniLab »
+ne sont pas concédés. Détails dans [LICENCE.txt](LICENCE.txt) ; composants tiers dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
