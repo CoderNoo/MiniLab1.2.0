@@ -21,8 +21,9 @@ def main():
         shutil.rmtree(os.path.join(target, name), ignore_errors=True)
         shutil.copytree(os.path.join(SOURCE, name), os.path.join(target, name),
                         ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("minilab.py", "version.json", "requirements.txt", "LISEZMOI.txt"):
-        shutil.copy2(os.path.join(SOURCE, name), target)
+    for name in ("minilab.py", "version.json", "requirements.txt", "LISEZMOI.txt", "LICENCE.txt", "THIRD_PARTY_NOTICES.md"):
+        if os.path.isfile(os.path.join(SOURCE, name)):        # les mentions légales suivent le logiciel installé
+            shutil.copy2(os.path.join(SOURCE, name), target)
     shutil.copy2(os.path.join(HERE, "Desinstaller.bat"), target)
 
     venv = os.path.join(target, "env")

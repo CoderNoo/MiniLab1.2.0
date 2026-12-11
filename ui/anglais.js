@@ -1597,5 +1597,6 @@ window.ENGLISH = {
 "{} attend une table ou une matrice.": "{} expects a table or a matrix.",
 "{} doit contenir des nombres, des textes ou des booléens.": "{} must contain numbers, text or logical values.",
 "{} doit être un vecteur. Pour transformer une matrice en table, utilisez array2table(A).": "{} must be a vector. To turn a matrix into a table, use array2table(A).",
-"{} doit être une liste (une seule colonne ou une seule ligne), pas un tableau de cellules à deux dimensions.": "{} must be a list (a single column or a single row), not a two-dimensional cell array."
+"{} doit être une liste (une seule colonne ou une seule ligne), pas un tableau de cellules à deux dimensions.": "{} must be a list (a single column or a single row), not a two-dimensional cell array.",
+"\nMiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc.\nComposants libres utilisés : voir le fichier THIRD_PARTY_NOTICES.md.": "\nMiniLab is independent software, not affiliated with The MathWorks, Inc. Matlab is a registered trademark of The MathWorks, Inc.\nOpen-source components used: see the THIRD_PARTY_NOTICES.md file."
 };

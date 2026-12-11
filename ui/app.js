@@ -1476,7 +1476,7 @@ const actions = {
     modal("Diagnostic", el("div", {}, el("div", {className: "data-scroll"}, table), el("small", {textContent: "Contrôle en lecture seule : rien n'est modifié ni envoyé."})),
       [["Copier le rapport", () => { copy(); return undefined; }], ["Fermer", null]], worst === "ok" ? "✅" : worst === "warn" ? "⚠" : "❌", "État de MiniLab");
   },
-  bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie."),
+  bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie.\nMiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc.\nComposants libres utilisés : voir le fichier THIRD_PARTY_NOTICES.md."),
   bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)", "Chercher"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
   vFontReset: () => quickSetting({police: 14}),
   vSide: () => { layout.side = !layout.side; applyLayout(); saveSession(); },

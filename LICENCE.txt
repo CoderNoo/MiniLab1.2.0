@@ -1,0 +1,31 @@
+MiniLab — licence PROVISOIRE
+============================
+
+Copyright (c) 2026 CoderNoo. Tous droits réservés.
+
+Cette mention est provisoire : tant que l'auteur n'a pas choisi de licence, la loi
+réserve tous les droits sur le code et les fichiers de MiniLab. Vous pouvez utiliser
+le logiciel installé tel que distribué, mais pas le copier, le modifier ni le
+redistribuer sans l'accord écrit de l'auteur.
+
+L'auteur doit remplacer ce fichier par la licence de son choix avant la publication
+de la version 1.3.0 (voir docs/CONFORMITE.md).
+
+MiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc.
+Matlab est une marque déposée de The MathWorks, Inc.
+
+Les composants libres inclus (Python, numpy, scipy, matplotlib…) restent sous leurs
+propres licences : voir THIRD_PARTY_NOTICES.md.
+
+----
+
+MiniLab — PROVISIONAL licence
+
+Copyright (c) 2026 CoderNoo. All rights reserved.
+
+This notice is provisional: until the author chooses a licence, the law reserves all
+rights in MiniLab's code and files. You may use the software as installed and
+distributed, but not copy, modify or redistribute it without the author's written
+permission. Bundled open-source components keep their own licences (see
+THIRD_PARTY_NOTICES.md). MiniLab is independent software, not affiliated with
+The MathWorks, Inc.; Matlab is a registered trademark of The MathWorks, Inc.
