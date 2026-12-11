@@ -100,7 +100,7 @@ ind2sub§[r, c] = ind2sub(size(A), i)§Convertit un indice unique en ligne et co
 
 # recherche§Trier, chercher, comparer§Sorting and searching
 sort§B = sort(A) // [B, i] = sort(A, 'descend')§Trie par ordre croissant ou décroissant ; i donne les positions d'origine.§Sorts ascending or descending; i gives the original positions.§[B, i] = sort([3 1 2])
-sortrows§B = sortrows(A) // B = sortrows(A, colonne)§Trie les lignes d'une matrice ; colonne négative pour l'ordre décroissant.§Sorts matrix rows; negative column for descending order.§sortrows([3 1; 1 2])
+sortrows§B = sortrows(A) // B = sortrows(A, colonne) // T2 = sortrows(T, 'Age', 'descend')§Trie les lignes d'une matrice ou d'une table ; colonne négative pour l'ordre décroissant.§Sorts the rows of a matrix or table; negative column for descending order.§sortrows([3 1; 1 2])
 unique§u = unique(A) // [u, i, j] = unique(A) // u = unique(A, 'stable') // u = unique(A, 'rows')§Valeurs distinctes, triées ; i et j disent d'où elles viennent (u = A(i), A = u(j)). 'stable' garde l'ordre d'apparition, 'rows' compare des lignes entières.§Distinct values, sorted; i and j tell where they come from (u = A(i), A = u(j)). 'stable' keeps the order of appearance, 'rows' compares whole rows.§unique([3 1 3 2])
 find§i = find(x) // i = find(x, n)§Indices des éléments non nuls ou vrais ; s'emploie avec une condition.§Indices of non-zero or true elements; used with a condition.§find([5 0 7] > 1)
 ismember§tf = ismember(x, ensemble)§Indique si chaque élément appartient à un ensemble.§Tells whether each element belongs to a set.§ismember(2, [1 2 3])

@@ -79,6 +79,21 @@ class ParserObj:
         self.results, self.unmatched, self.defaults = Struct(), Struct(), []
 
 
+class TableObj:
+    """table : des colonnes nommées de même longueur (nombres, booléens ou textes), comme dans MATLAB.
+    Chaque colonne est un tableau n×1, ou une Cell n×1 de textes. Une table se copie à chaque modification."""
+
+    def __init__(self, names=None, cols=None):
+        self.names, self.cols = list(names or []), dict(cols or {})
+
+    @property
+    def nrows(self):
+        return size_of(self.cols[self.names[0]])[0] if self.names else 0
+
+    def copy(self):
+        return TableObj(self.names, self.cols)
+
+
 class MapObj:
     """containers.Map : dictionnaire partagé (comme dans MATLAB, deux variables désignent la même Map)."""
 
@@ -118,7 +133,7 @@ def numeric(v):
         return v.astype(float) if v.dtype == bool else v
     if isinstance(v, Char):
         return v.a
-    kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction", MapObj: "une Map"}
+    kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction", MapObj: "une Map", TableObj: "une table (prenez une colonne : T.nom)"}
     raise MError(f"Opération impossible sur {kind.get(type(v), 'cette valeur')}.")
 
 
@@ -127,6 +142,8 @@ def size_of(v):
         return v.shape
     if isinstance(v, (Char, Cell)):
         return v.a.shape
+    if isinstance(v, TableObj):
+        return (v.nrows, len(v.names))
     return (1, 1)
 
 
@@ -134,7 +151,7 @@ def class_of(v):
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
     return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
-            MapObj: "containers.Map", ParserObj: "inputParser"}[type(v)]
+            MapObj: "containers.Map", ParserObj: "inputParser", TableObj: "table"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -270,6 +287,8 @@ def summary(v, long=False):
         return "[]"
     if isinstance(v, ParserObj):
         return "inputParser"
+    if isinstance(v, TableObj):
+        return f"table {v.nrows}x{len(v.names)}"
     if isinstance(v, MapObj):
         return f"Map ({len(v.d)} clés)"
     if isinstance(v, Func):
@@ -297,6 +316,37 @@ def cell_inner(x, long=False):
     return f"{r}×{c} {class_of(x)}"
 
 
+def table_cell_text(col, i, long=False):
+    if isinstance(col, Cell):
+        item = col.a[i, 0]
+        return "'" + item.text() + "'" if isinstance(item, Char) else cell_inner(item, long)
+    x = col[i, 0]
+    if col.dtype == bool:
+        return str(int(x))
+    return fmt_scalar(x, long) if long or np.isnan(x) or np.isinf(x) else (str(int(x)) if x == int(x) and abs(x) < 1e15 else f"{x:.5g}")
+
+
+def table_text(t, long=False):
+    """Une table comme MATLAB : titre « 3×2 table », noms de colonnes, soulignement, lignes."""
+    r, c = t.nrows, len(t.names)
+    if not c:
+        return f"  {r}×{c} empty table"
+    shown = min(r, 200)
+    columns = []
+    for name in t.names:
+        col = t.cols[name]
+        left = isinstance(col, Cell)
+        cells = [table_cell_text(col, i, long) for i in range(shown)]
+        width = max([len(name)] + [len(x) for x in cells])
+        pad = (lambda x: x.ljust(width)) if left else (lambda x: x.rjust(width))
+        columns.append((pad(name), "_" * width, [pad(x) for x in cells]))
+    lines = ["    ".join(col[0] for col in columns), "    ".join(col[1] for col in columns)]
+    lines += ["    ".join(col[2][i] for col in columns) for i in range(shown)]
+    if r > shown:
+        lines.append(f"    … {r - shown} lignes de plus (utilisez head(T, k) ou T(1:k, :))")
+    return f"  {r}×{c} table\n\n" + "\n".join("    " + line for line in lines)
+
+
 def cell_rows(v, long=False):
     inner = [[cell_inner(v.a[i, j], long) for j in range(v.a.shape[1])] for i in range(v.a.shape[0])]
     widths = [max(len(row[j]) for row in inner) for j in range(v.a.shape[1])]
@@ -321,6 +371,8 @@ def display(v, name=None, long=False, compact=False):
     elif isinstance(v, Cell):
         r, c = v.a.shape
         body = (cell_rows(v, long) if not name else f"  {r}×{c} cell array\n\n" + cell_rows(v, long)) if v.a.size else f"  {r}×{c} cell array" if r or c else "     {}"
+    elif isinstance(v, TableObj):
+        body = table_text(v, long)
     elif isinstance(v, ParserObj):
         body = f"  inputParser with properties:\n\n      FunctionName: {v.function_name or '(aucun)'}\n    KeepUnmatched: {'true' if v.keep_unmatched else 'false'}\n"
     elif isinstance(v, MapObj):

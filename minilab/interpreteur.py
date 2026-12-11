@@ -5,9 +5,9 @@ import sys
 import numpy as np
 
 from .analyse import MError, parse
-from .valeurs import (Char, Cell, Struct, Func, MapObj, ParserObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
+from .valeurs import (Char, Cell, Struct, Func, MapObj, ParserObj, TableObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
-from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte  # noqa: F401  (le second ajoute des fonctions)
+from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -55,7 +55,7 @@ def friendly_error(name, exc, args=()):
     if "ufunc" in text or "must be real number" in text or "complex" in text:
         return f"{who} n'accepte pas les nombres complexes."
     kinds = ", ".join(dict.fromkeys(class_of(a) for a in args if hasattr(a, "__class__") and type(a) in
-                                    (np.ndarray, Char, Cell, Struct, Func, StructArray, MapObj, Integer)))
+                                    (np.ndarray, Char, Cell, Struct, Func, StructArray, MapObj, Integer, TableObj)))
     if isinstance(exc, (AttributeError, TypeError)) and kinds:
         return f"{who} n'accepte pas ces types d'arguments ({kinds}). Tapez help {name} pour voir l'usage." if name else \
             f"{who} n'est pas possible avec ces types de valeurs."
@@ -377,6 +377,9 @@ class Interpreter:
         (kind, arg), rest = chain[0], chain[1:]
         if kind == ".":
             arg = self.field_name(arg)
+        if isinstance(current, TableObj):
+            from .fonctions_tables import table_assign
+            return table_assign(self, current, kind, arg, rest, value)
         if isinstance(current, ParserObj) and kind == "." and not rest:
             from .fonctions_optim import set_parser_property
             set_parser_property(current, arg, value)
@@ -784,6 +787,16 @@ class Interpreter:
                     self.call_name(arg, call_args, 0)
                 else:
                     raise MError(f"inputParser n'a pas de propriété « {arg} » (Results, Unmatched, UsingDefaults, FunctionName, KeepUnmatched, addRequired, addOptional, addParameter, parse).")
+                i += 1
+                continue
+            if isinstance(value, TableObj):
+                from .fonctions_tables import table_member, table_index, table_brace
+                if kind == ".":
+                    value = table_member(value, arg)
+                elif kind == "()":
+                    value = table_index(self, value, self.index_args(value, arg))
+                else:
+                    value = table_brace(self, value, self.index_args(value, arg))
                 i += 1
                 continue
             if isinstance(value, MapObj):

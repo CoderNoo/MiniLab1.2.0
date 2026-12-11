@@ -610,6 +610,11 @@ def var_table(it, name):
     v = it.base.vars.get(name)
     if v is None:
         raise ValueError(f"La variable « {name} » n'existe pas.")
+    from .valeurs import TableObj, table_cell_text
+    if isinstance(v, TableObj):
+        names = v.names[:40]
+        grid = [list(names)] + [[table_cell_text(v.cols[k], i, it.long) for k in names] for i in range(min(v.nrows, 199))]
+        return {"rows": grid, "size": [v.nrows, len(v.names)], "editable": False, "class": "table", "header": True}
     if isinstance(v, Cell):
         grid = [[summary(c, it.long)[:30] for c in r] for r in v.a[:200, :40]]
         return {"rows": grid, "size": list(v.a.shape), "editable": False, "class": "cell"}

@@ -43,7 +43,7 @@ addpath,rmpath§addpath('dossier')§Accepté par compatibilité : MiniLab cherch
 path,which§{n} nom§Affiche le dossier courant ou l'emplacement d'une fonction.§Shows the current folder or where a function lives.§which sin
 filesep,pathsep§c = {n}§Séparateur de dossiers du système (/ ou \) ou de chemins.§System folder separator (/ or \) or path separator.§filesep
 fileparts§[dossier, nom, ext] = fileparts(chemin)§Découpe un chemin en dossier, nom et extension.§Splits a path into folder, name and extension.§[d, n, e] = fileparts('tp1/notes.csv')
-datenum§d = datenum(a, m, j, h, mi, s)§Convertit une date en nombre de jours (utile pour calculer des écarts).§Converts a date to a number of days (useful for computing differences).§datenum(2020, 1, 1)
+datenum§d = datenum(a, m, j, h, mi, s) // d = datenum('2026-12-10') // d = datenum('10/12/2026', 'dd/mm/yyyy')§Convertit une date (chiffres ou texte) en nombre de jours : utile pour trier et calculer des écarts.§Converts a date (numbers or text) to a number of days: useful for sorting and computing differences.§datenum('2026-12-10') - datenum('2026-01-01')
 datestr§texte = datestr(d) // datestr(d, 'yyyy-mm-dd HH:MM:SS')§Met une date en forme de texte.§Formats a date as text.§datestr(datenum(2020, 3, 15, 10, 30, 0), 'yyyy-mm-dd HH:MM:SS')
 etime§s = etime(t1, t0)§Secondes écoulées entre deux dates [a m j h mi s] (comme celles de clock).§Seconds elapsed between two dates [y m d h mi s] (like those from clock).§etime([2020 1 1 0 0 30], [2020 1 1 0 0 0])
 cputime§t = cputime§Temps de calcul consommé depuis le début, en secondes.§Computing time used so far, in seconds.§
@@ -188,6 +188,22 @@ addRequired§addRequired(p, 'nom', validateur)§Déclare un argument obligatoire
 addOptional§addOptional(p, 'nom', défaut, validateur)§Déclare un argument optionnel positionnel, avec sa valeur par défaut.§Declares an optional positional argument, with its default value.§p = inputParser; addOptional(p, 'n', 5); parse(p); p.Results.n
 addParameter,addParamValue§{n}(p, 'nom', défaut, validateur)§Déclare une paire 'nom', valeur facultative, avec sa valeur par défaut.§Declares an optional 'name', value pair, with its default value.§p = inputParser; {n}(p, 'mode', 'fast'); parse(p, 'mode', 'slow'); p.Results.mode
 parse§parse(p, arg1, arg2, …)§Vérifie les arguments reçus et remplit p.Results (valeurs), p.UsingDefaults (valeurs par défaut utilisées) et p.Unmatched.§Checks the arguments received and fills p.Results (values), p.UsingDefaults (default values used) and p.Unmatched.§p = inputParser; addParameter(p, 'k', 1); parse(p); p.UsingDefaults
+# fichiers
+datevec§v = datevec(d) // [a, m, j, h, mi, s] = datevec('2026-12-10')§Découpe une date (nombre ou texte) en année, mois, jour, heure, minute, seconde.§Splits a date (number or text) into year, month, day, hour, minute, second.§datevec(datenum(2026, 12, 10, 18, 30, 0))
+addtodate§d2 = addtodate(d, 1, 'month')§Ajoute des années, mois, jours, heures, minutes ou secondes à une date (31 janvier + 1 mois = fin février).§Adds years, months, days, hours, minutes or seconds to a date (31 January + 1 month = end of February).§datestr(addtodate(datenum(2026, 1, 31), 1, 'month'), 'yyyy-mm-dd')
+eomday§j = eomday(annee, mois)§Nombre de jours d'un mois (tient compte des années bissextiles).§Number of days in a month (leap years included).§eomday(2028, 2)
+# tables§Tables de données§Data tables
+table§T = table(col1, col2, 'VariableNames', {'Nom', 'Age'})§Range des colonnes nommées de même longueur (nombres ou textes) : T.Age, T(2, :), T(T.Age > 20, :).§Stores named columns of equal length (numbers or text): T.Age, T(2, :), T(T.Age > 20, :).§Nom = {'Ana'; 'Luc'}; Age = [20; 31]; T = table(Nom, Age, 'VariableNames', {'Nom', 'Age'}); T(T.Age > 25, :)
+array2table§T = array2table(A, 'VariableNames', {'a', 'b'})§Transforme une matrice en table : chaque colonne de la matrice devient une colonne nommée.§Turns a matrix into a table: each matrix column becomes a named column.§array2table(magic(3), 'VariableNames', {'a', 'b', 'c'})
+table2array§A = table2array(T)§Ramène une table numérique à une matrice.§Brings a numeric table back to a matrix.§T = array2table([1 2; 3 4]); table2array(T)
+istable§istable(x)§Vrai si x est une table.§True if x is a table.§istable(array2table([1 2]))
+height,width§h = height(T) // w = width(T)§Nombre de lignes (height) ou de colonnes (width) d'une table ou d'une matrice.§Number of rows (height) or columns (width) of a table or matrix.§height(magic(4))
+head,tail§T2 = head(T, k) // T2 = tail(T, k)§Les k premières (head) ou dernières (tail) lignes ; 8 par défaut.§The first (head) or last (tail) k rows; 8 by default.§head(array2table((1:20)'), 3)
+summary§summary(T)§Affiche, pour chaque colonne, le minimum, la médiane et le maximum (nombre de valeurs différentes pour un texte).§Shows, for each column, the minimum, median and maximum (number of distinct values for text).§summary(array2table([1 5; 3 9; 2 7], 'VariableNames', {'x', 'y'}))
+removevars§T2 = removevars(T, 'colonne') // T2 = removevars(T, {'a', 'b'})§Retire une ou plusieurs colonnes d'une table.§Removes one or more columns from a table.§T = array2table([1 2 3], 'VariableNames', {'a', 'b', 'c'}); removevars(T, 'b')
+renamevars§T2 = renamevars(T, 'ancien', 'nouveau')§Renomme une ou plusieurs colonnes.§Renames one or more columns.§T = array2table([1 2], 'VariableNames', {'a', 'b'}); renamevars(T, 'a', 'x')
+readtable§T = readtable('fichier.csv')§Lit un fichier CSV (séparateur , ; ou tabulation) : la première ligne donne les noms des colonnes.§Reads a CSV file (separator , ; or tab): the first line gives the column names.§writetable(array2table([1 2; 3 4], 'VariableNames', {'a', 'b'}), 'essai_table.csv'); readtable('essai_table.csv')
+writetable§writetable(T, 'fichier.csv')§Enregistre une table dans un fichier CSV (demande confirmation si le fichier existe).§Saves a table to a CSV file (asks for confirmation if the file exists).§writetable(array2table([1 2; 3 4]), 'essai_table2.csv')
 """
 
 # Détails : noms§entrées fr§entrées en§sorties fr§sorties en§erreurs fréquentes fr§en§exemples supplémentaires (séparés par @@)
