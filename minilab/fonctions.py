@@ -659,9 +659,26 @@ def _det(it, a, n):
 builtin("det", "det(A)", "Déterminant")(_det)
 builtin("rank", "rank(A)", "Rang")(lambda it, a, n: num(np.linalg.matrix_rank(numeric(a[0]))))
 builtin("trace", "trace(A)", "Trace")(lambda it, a, n: num(np.trace(square(a[0]))))
-builtin("norm", "norm(x, p)", "Norme")(lambda it, a, n: num(np.linalg.norm(
-    numeric(a[0]).flatten() if 1 in size_of(a[0]) else numeric(a[0]),
-    scalar(a[1]) if len(a) > 1 else 2)))
+@builtin("norm", "norm(x, p)", "Norme")
+def _norm(it, a, n):
+    x = numeric(a[0])
+    vector = 1 in size_of(a[0])
+    kind = 2
+    if len(a) > 1:
+        try:
+            kind = scalar(a[1])
+        except MError:
+            kind = text_of(a[1]).strip().lower()
+            if kind not in ("fro", "inf"):
+                raise MError("norm : le type de norme doit être un nombre, 'fro' ou 'inf'.")
+            kind = np.inf if kind == "inf" else "fro"
+    if vector:
+        x = x.flatten()
+        if kind == "fro":
+            kind = 2
+    elif not (kind in (1, 2, "fro") or kind == np.inf):
+        raise MError("norm : pour une matrice, p vaut 1, 2, Inf ou 'fro'.")
+    return num(np.linalg.norm(x, kind))
 builtin("dot", "dot(a, b)", "Produit scalaire")(
     lambda it, a, n: num(np.vdot(numeric(a[0]).flatten(), numeric(a[1]).flatten())))
 builtin("cross", "cross(a, b)", "Produit vectoriel")(lambda it, a, n: num(np.cross(
