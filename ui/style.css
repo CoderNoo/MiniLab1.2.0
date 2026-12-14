@@ -526,3 +526,12 @@ button.tool span{display:block;min-height:25px}
   #docs pre,#docs .card{break-inside:avoid}
   @page{margin:16mm}
 }
+/* accessibilité : focus visible au clavier, mouvement réduit, thème natif, défilement dans les fenêtres */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+#src:focus-visible,#cmd:focus-visible,#code:focus-visible{outline:none}
+[role=button]{cursor:pointer}
+button,[role=button],select,summary,label.pick{touch-action:manipulation}
+body{color-scheme:light}body.sombre{color-scheme:dark}
+body.sombre select,body.sombre input,body.sombre textarea{background-color:var(--card);color:var(--ink)}
+dialog,.sheet,#notifPanel,#complete,.pages{overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

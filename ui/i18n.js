@@ -4,7 +4,7 @@
 const I18N = (() => {
   let lang = "fr", exact = null, patterns = null;
   const SKIP = "#src,#hl,#cmd,#files,#tabs,#vars tbody,#history,#out>span:not(.block):not(.sys),#out pre,.detail pre,.detail code,.browser ul,textarea,.nofr";
-  const ATTRIBUTES = ["title", "placeholder"];
+  const ATTRIBUTES = ["title", "placeholder", "aria-label"];
   const seen = new WeakMap();                       // nœud -> {fr, shown}
   function build() {
     exact = new Map(); patterns = [];

@@ -1,3 +1,4 @@
+:root{color-scheme:light dark}
 :root{--accent:#1f6fd0;--accent-d:#1757a8;--navy:#14263f;--navy2:#1f3a5f;--orange:#ffb333;--green:#2e9e5b;--bg:#f6f8fc;--card:#fff;--soft:#eef2f8;--line:#d9dfea;--ink:#1c2330;--muted:#576378;--r-lg:18px;--r-md:12px;--r-sm:8px;--shadow:0 14px 40px #14263f1f;--shadow-s:0 4px 14px #14263f14}
 @media(prefers-color-scheme:dark){:root{--bg:#10131a;--card:#1a1f29;--soft:#222937;--line:#39404f;--ink:#e6eaf1;--muted:#a0abbe;--shadow:0 14px 40px #0008;--shadow-s:0 4px 14px #0006}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -23,7 +24,7 @@ code,pre,kbd{font-family:Consolas,"Cascadia Mono","SFMono-Regular",monospace}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
 .hero h1{max-width:640px}.lead{font-size:19px;max-width:620px;color:#d6e8ff}
 .pill{display:inline-block;background:#ffffff24;border:1px solid #ffffff55;border-radius:16px;padding:4px 14px;font-size:13px}
-.hero .shotf{border-radius:var(--r-lg);box-shadow:0 24px 60px #000a;border:1px solid #ffffff33;transform:perspective(1400px) rotateY(-5deg);transition:.4s}
+.hero .shotf{border-radius:var(--r-lg);box-shadow:0 24px 60px #000a;border:1px solid #ffffff33;transform:perspective(1400px) rotateY(-5deg);transition:transform .4s}
 .hero .shotf:hover{transform:none}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero .shotf{transform:none}}
 .buttons{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 10px}
@@ -105,7 +106,7 @@ footer{background:var(--navy);color:#bcc9dd;padding:50px 0 26px;font-size:15px}f
 .js .reveal.in{opacity:1;transform:none}
 details{transition:background .2s}details[open]{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .progress{position:fixed;left:0;top:0;height:3px;width:0;background:var(--orange);z-index:30;transition:width .1s}
-.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow-s);opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s;z-index:20}
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow-s);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s;z-index:20}
 .totop.on{opacity:1;pointer-events:auto;transform:none}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal{opacity:1;transform:none}}

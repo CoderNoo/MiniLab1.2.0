@@ -1628,5 +1628,7 @@ window.ENGLISH = {
 "strcmp(cellule, 'texte') renvoyait toujours 0 ; il compare maintenant chaque case.": "strcmp(cell, 'text') always returned 0; it now compares each cell.",
 "Interface": "Interface",
 "Le groupe « Modes » du ruban Affichage ne reste plus affiché sous tous les onglets.": "The “Modes” group of the View ribbon no longer stays displayed under every tab.",
-"Nouveau design et nouvelles icônes ; tables et dates ; erreurs plus discrètes ; plus de 60 fonctions ; plus rapide et plus économe en mémoire": "New design and new icons; tables and dates; quieter errors; more than 60 functions; faster and lighter on memory"
+"Nouveau design et nouvelles icônes ; tables et dates ; erreurs plus discrètes ; plus de 60 fonctions ; plus rapide et plus économe en mémoire": "New design and new icons; tables and dates; quieter errors; more than 60 functions; faster and lighter on memory",
+"Éditeur de script": "Script editor",
+"Ligne de commande": "Command line"
 };

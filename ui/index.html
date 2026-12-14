@@ -85,21 +85,21 @@
 <main>
   <aside id="left">
     <h2 data-ic="folder">Dossier courant</h2>
-    <input id="folder" title="Collez un chemin puis Entrée" spellcheck="false">
+    <input id="folder" aria-label="Dossier courant" title="Collez un chemin puis Entrée" spellcheck="false">
     <ul id="files"></ul>
   </aside>
   <div class="vsplit" id="splitLeft"></div>
   <section id="center">
     <div id="tabs"></div>
     <div id="find" hidden>
-      <input id="fText" placeholder="Rechercher"><input id="fRepl" placeholder="Remplacer par">
+      <input id="fText" aria-label="Rechercher" placeholder="Rechercher"><input id="fRepl" aria-label="Remplacer par" placeholder="Remplacer par">
       <button id="fNext">Suivant</button><button id="fOne">Remplacer</button><button id="fAll">Tout</button><button id="fClose">✕</button><span id="fInfo"></span>
     </div>
     <div id="editor">
       <pre id="gutter"></pre>
       <div id="code">
         <pre id="hl" aria-hidden="true"></pre>
-        <textarea id="src" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
+        <textarea id="src" aria-label="Éditeur de script" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea>
       </div>
     </div>
     <div id="pos"></div>
@@ -109,7 +109,7 @@
       <h2 data-ic="terminal"><span>Fenêtre de commande</span><span class="hact"><button id="bConCopy" title="Copier tout le contenu de la console">copier</button><button id="bConClear" title="Effacer la console (Ctrl+L)">effacer</button></span></h2>
       <div id="scroll">
         <div id="out"></div>
-        <div id="line"><span id="prompt">&gt;&gt;</span><textarea id="cmd" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+        <div id="line"><span id="prompt">&gt;&gt;</span><textarea id="cmd" aria-label="Ligne de commande" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
       </div>
     </div>
   </section>

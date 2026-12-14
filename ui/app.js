@@ -20,7 +20,15 @@ async function api(name, data = {}) {
   if (j.error) throw new Error(j.error);
   return j;
 }
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props); e.append(...kids);
+  /* un élément cliquable qui n'est pas un bouton reste utilisable au clavier et lisible par un lecteur d'écran */
+  if (props.onclick && !/^(button|a|input|select|textarea|summary)$/i.test(tag)) { e.setAttribute("role", "button"); e.tabIndex = 0; }
+  return e;
+};
+document.addEventListener("keydown", ev => {
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute && ev.target.getAttribute("role") === "button" && !/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); ev.target.click(); }
+});
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 let functions = {}, keywords = [], history = [], histPos = 0, variables = [], folder = "";
@@ -88,7 +96,7 @@ function show(i) {
 }
 function tabs() {
   $("tabs").replaceChildren(...docs.map((d, i) => {
-    const x = el("span", {textContent: "✕", onclick: e => { e.stopPropagation(); closeDoc(i); }});
+    const x = el("span", {textContent: "✕", title: "Fermer l'onglet", onclick: e => { e.stopPropagation(); closeDoc(i); }});
     return el("div", {className: "tab" + (i === cur ? " on" : ""), onclick: () => show(i), title: d.path || ""},
       d.name + (d.content !== d.saved ? " •" : ""), x);
   }));

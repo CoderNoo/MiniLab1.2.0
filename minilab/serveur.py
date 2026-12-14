@@ -817,7 +817,14 @@ def make_server(files=(), port=0):
             self.send_header("Content-Type", kind if kind.startswith("image/") else kind + "; charset=utf-8")
             # l'interface ne peut contacter que MiniLab lui-même
             self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; "
-                             "style-src 'self' 'unsafe-inline'")
+                             "style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; "
+                             "frame-ancestors 'none'; object-src 'none'")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
