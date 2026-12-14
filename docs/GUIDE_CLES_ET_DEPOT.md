@@ -33,7 +33,12 @@ MiniLab est empaqueté avec PyInstaller, que certains antivirus signalent à tor
 2. Compare l'empreinte SHA-256 publiée sur le site (la page `verifier.html` permet de le faire sans rien envoyer).
 3. Garde la page « Windows m'avertit » du site à jour avec des captures.
 4. Publie le code source et la liste des dépendances (déjà fait : `THIRD_PARTY_NOTICES.md`).
-5. **Plus tard**, quand il y aura de vrais utilisateurs : certificat de signature de code (plusieurs centaines de dollars par an) ou signature via un service d'éditeur de confiance. C'est la seule solution durable contre SmartScreen.
+5. **Signature de code** (vérifié le 14 décembre 2026, à revérifier avant d'agir) :
+   - *Azure Artifact Signing* (environ 10 $/mois) : particuliers uniquement aux États-Unis et au Canada, abonnement Azure payant requis. **Non disponible depuis Haïti** pour un particulier.
+   - *SignPath Foundation* (gratuit) : exige une licence open source reconnue par l'OSI. La licence actuelle (PolyForm Noncommercial) n'en est pas une : **non éligible** sans changer de licence.
+   - *Certificat OV* (150 à 300 $/an, disponible partout) : la seule voie payante accessible. Même un certificat EV ne supprime plus l'avertissement SmartScreen d'emblée : la réputation se construit avec les téléchargements.
+   - *Microsoft Store* : inscription gratuite pour les particuliers (environ 200 pays, à confirmer pour Haïti). Un paquet MSIX est signé gratuitement par Microsoft et ne déclenche pas SmartScreen. À étudier : compatibilité avec notre système de mise à jour intégré (le Store gère ses propres mises à jour).
+6. **Déjà en place** dans `outils/construire.py` : pas de compression UPX, dossier (et non fichier unique auto-extractible), métadonnées de version et icône. **À tester en CI** : compiler soi-même le chargeur PyInstaller, ce qui change l'empreinte commune à des milliers de programmes et réduit beaucoup les fausses alertes.
 
 ## 3. Changer le nom ou l'adresse du dépôt
 
