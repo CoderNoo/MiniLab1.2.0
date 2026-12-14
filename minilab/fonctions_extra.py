@@ -9,6 +9,7 @@ import time
 import numpy as np
 
 from .analyse import MError
+from .protection import check_write
 from .valeurs import (Char, Cell, Struct, Func, MapObj, num, numeric, size_of, scalar, integer, text_of, display, is_int)
 from .fonctions import BUILTINS, builtin, format_text, unescape
 from .fonctions_plus import column, row, bool_, cell_of
@@ -291,6 +292,8 @@ def _fopen(it, a, n):
     if mode not in ("r", "w", "a", "r+", "w+", "a+"):
         raise MError("fopen : mode inconnu (utilisez 'r', 'w' ou 'a').")
     path = real_path(it, as_text(a[0]))
+    if mode != "r":
+        check_write(path)
     if len(files) >= 20:
         raise MError("Trop de fichiers ouverts (20) : fermez-en avec fclose.")
     if mode.startswith("w") and os.path.exists(path):
@@ -394,6 +397,7 @@ def _delete(it, a, n):
     if str(it.read(f"Supprimer définitivement « {name} » ? (o/n) ")).strip().lower() not in ("o", "oui", "y", "yes"):
         it.write("Suppression annulée.\n")
         return
+    check_write(path)
     os.remove(path)
 
 
@@ -955,6 +959,7 @@ def save_figure(it, path, kind=None):
     if os.path.exists(full) and str(it.read(f"« {path} » existe : le remplacer ? (o/n) ")).strip().lower() not in ("o", "oui", "y", "yes"):
         it.write("Enregistrement annulé.\n")
         return
+    check_write(full)
     fig.tight_layout()
     fig.savefig(full, format=ext)
     it.write(f"Figure enregistrée : {path}\n")

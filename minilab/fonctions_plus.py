@@ -9,6 +9,7 @@ import re
 import numpy as np
 
 from .analyse import MError, KEYWORDS
+from .protection import check_write
 from .valeurs import (Char, Cell, Struct, StructArray, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, cast_int, display, is_int)
 from .fonctions import BUILTINS, builtin, elementwise, two, binary, unary, limit
@@ -798,6 +799,7 @@ builtin("fullfile", "fullfile(dossier, nom)")(lambda it, a, n: Char.of(os.path.j
 
 @builtin("mkdir", "mkdir nom")
 def _mkdir(it, a, n):
+    check_write(path_of(it, a[0]))
     try:
         os.makedirs(path_of(it, a[0]), exist_ok=True)
     except OSError as e:
@@ -844,6 +846,7 @@ def write_numbers(it, matrix, name_value):
             raise MError("Enregistrement annulé : le fichier existant est conservé.")
     it.overwritten = seen | {path}
     m = numeric(matrix)
+    check_write(path)
     try:
         with open(path, "w", encoding="utf-8") as f:
             for r in m:

@@ -6,6 +6,7 @@ import shutil
 import numpy as np
 
 from .analyse import MError
+from .protection import check_write
 from .valeurs import Char, Struct, num, numeric, scalar, text_of
 from .fonctions import builtin
 from .fonctions_plus import column, bool_, evaluator, path_of, vector
@@ -179,6 +180,7 @@ def _copyfile(it, a, n):
     if os.path.exists(target) and not os.path.isdir(target) and not confirm(it, f"« {os.path.basename(target)} » existe déjà. Remplacer ? (o/n) "):
         it.write("Copie annulée.\n")
         return bool_(False)
+    check_write(target)
     try:
         shutil.copytree(src, target, dirs_exist_ok=True) if os.path.isdir(src) else shutil.copy2(src, target)
     except (OSError, shutil.Error) as e:
@@ -197,6 +199,7 @@ def _movefile(it, a, n):
     if os.path.exists(target) and not confirm(it, f"« {os.path.basename(target)} » existe déjà. Remplacer ? (o/n) "):
         it.write("Déplacement annulé.\n")
         return bool_(False)
+    check_write(target); check_write(src)
     try:
         if os.path.isfile(target):
             os.remove(target)
@@ -213,6 +216,7 @@ def _rmdir(it, a, n):
     path = path_of(it, a[0])
     if not os.path.isdir(path):
         raise MError(f"Dossier introuvable : « {text_of(a[0])} ».")
+    check_write(path)
     recursive = len(a) > 1 and text_of(a[1]).lower() == "s"
     if os.path.dirname(path) == path or path == os.path.expanduser("~"):
         raise MError("rmdir : ce dossier est protégé.")

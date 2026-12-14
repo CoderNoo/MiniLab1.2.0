@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 from .analyse import MError
+from .protection import check_write
 from .valeurs import Char, Cell, num, numeric, scalar, integer, text_of, cast_int
 from .fonctions import BUILTINS, builtin, elementwise
 from .fonctions_plus import _char, bool_, row
@@ -178,6 +179,7 @@ def _dlmread(it, a, n):
 def _dlmwrite(it, a, n):
     delimiter = text_of(a[2]).replace("\\t", "\t") if len(a) > 2 else ","
     path = path_of(it, a[0])
+    check_write(path)
     try:
         with open(path, "w", encoding="utf-8") as f:
             for r in numeric(a[1]):
@@ -189,6 +191,7 @@ def _dlmwrite(it, a, n):
 @builtin("writecell", "writecell(C, 'donnees.csv')")
 def _writecell(it, a, n):
     path = path_of(it, a[1])
+    check_write(path)
     try:
         with open(path, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)

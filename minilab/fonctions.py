@@ -8,6 +8,7 @@ import base64
 import numpy as np
 
 from .analyse import MError, KEYWORDS
+from .protection import check_write
 from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer, FORMATS)
 
@@ -1335,6 +1336,7 @@ def _save(it, args, nargout):
     if not data:
         raise MError("save : aucune variable à enregistrer.")
     path = mat_path(it, args)
+    check_write(path)
     ours = getattr(it, "saved_files", set())      # créés pendant cette séance : pas de question répétée
     if os.path.exists(path) and path not in ours:
         answer = it.read(f"Le fichier « {os.path.basename(path)} » existe déjà. Le remplacer ? (o/n) ")

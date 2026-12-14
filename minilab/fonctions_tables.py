@@ -7,6 +7,7 @@ import re
 import numpy as np
 
 from .analyse import MError
+from .protection import check_write
 from .valeurs import Char, Cell, Struct, TableObj, num, numeric, size_of, display
 from .fonctions import BUILTINS, builtin
 from .fonctions_plus import bool_, cell_of
@@ -337,6 +338,7 @@ def _writetable(it, a, n):
         answer = it.read(f"Le fichier « {as_text(a[1])} » existe : le remplacer ? (o/n) ")
         if str(answer).strip().lower() not in ("o", "oui", "y", "yes"):
             return []
+    check_write(path)
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(t.names)
