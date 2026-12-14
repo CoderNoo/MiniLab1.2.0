@@ -140,7 +140,7 @@
   function showCtx(x, y, items) {
     ctx.replaceChildren(...items.filter(Boolean).map(it => it === "-" ? el("hr") :
       el("button", {role: "menuitem", disabled: !!it.off, onclick: () => { closeCtx(); it.run(); }},
-        (() => { const m = el("span", {className: "mi"}); if (window.MiniIcons.known(it.icon)) m.innerHTML = window.MiniIcons.byEmoji(it.icon, 16); else m.textContent = it.icon || ""; return m; })(), el("span", {className: "ml", textContent: it.label}), el("kbd", {textContent: it.key || ""}))));
+        (() => { const m = el("span", {className: "mi"}); if (window.MiniIcons.known(it.icon)) m.innerHTML = mlHTML(window.MiniIcons.byEmoji(it.icon, 16)); else m.textContent = it.icon || ""; return m; })(), el("span", {className: "ml", textContent: it.label}), el("kbd", {textContent: it.key || ""}))));
     ctx.hidden = false;
     const r = ctx.getBoundingClientRect();
     ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 4)) + "px";

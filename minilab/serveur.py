@@ -818,7 +818,7 @@ def make_server(files=(), port=0):
             # l'interface ne peut contacter que MiniLab lui-même
             self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; "
                              "style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; "
-                             "frame-ancestors 'none'; object-src 'none'")
+                             "frame-ancestors 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types minilab")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
@@ -837,6 +837,9 @@ def make_server(files=(), port=0):
                 self.close_connection = True
 
         def local_host(self):
+            # Fetch Metadata : une requête déclenchée par un autre site est refusée d'office
+            if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
+                return False
             return self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
 
         def do_GET(self):

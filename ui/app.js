@@ -115,7 +115,7 @@ function render() {
   marks = new Map();
   for (const p of list) if (marks.get(p.line) !== "error") marks.set(p.line, p.severity);
   liveLines = new Set(list.filter(p => p.live).map(p => p.line));
-  $("hl").innerHTML = highlight(src.value) + "\n\n";
+  $("hl").innerHTML = mlHTML(highlight(src.value) + "\n\n");
   const n = src.value.split("\n").length;
   const breaks = (d && d.breaks) || new Set(), paused = d && debugDoc === d ? debugLine : 0;
   const gutter = Array.from({length: n}, (_, i) => {
@@ -124,7 +124,7 @@ function render() {
     const tip = esc(list.filter(p => p.line === i + 1).map(p => p.message).join(" | ")).replace(/"/g, "&quot;");
     return `<span class="${cls}" title="${tip}">${i + 1}</span>`;
   }).join("\n");
-  if (gutter !== lastGutter) $("gutter").innerHTML = lastGutter = gutter;
+  if (gutter !== lastGutter) $("gutter").innerHTML = mlHTML(lastGutter = gutter);
   drawProblems(list);
   drawStatusBar();
   sync();
@@ -496,7 +496,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
       className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation"].includes(label) ? "" : "primary",
       onclick: () => finish(typeof value === "function" ? value() : value)})));
     const tile = el("span", {className: "sheet-icon"});
-    tile.innerHTML = window.MiniIcons ? window.MiniIcons.byEmoji(icon, 22) : "";
+    tile.innerHTML = mlHTML(window.MiniIcons ? window.MiniIcons.byEmoji(icon, 22) : "");
     const [chip, tagline] = variant.includes("hero") ? subtitle.split("|") : ["", subtitle];
     const head = el("div", {className: "sheet-head"}, tile,
       el("div", {}, el("h3", {textContent: title}),
@@ -914,7 +914,7 @@ async function installWithProgress(version, action, online) {
   if ($("dlg").open) $("dlg").close();
   document.activeElement.blur();
   $("overlay").replaceChildren(el("div", {className: "upd"},
-    el("div", {className: "sheet-head upd-head"}, (() => { const t = el("span", {className: "sheet-icon"}); t.innerHTML = window.MiniIcons.svg("refresh", 22); return t; })(),
+    el("div", {className: "sheet-head upd-head"}, (() => { const t = el("span", {className: "sheet-icon"}); t.innerHTML = mlHTML(window.MiniIcons.svg("refresh", 22)); return t; })(),
       el("div", {}, el("h3", {textContent: "Mise à jour de MiniLab"}), el("p", {textContent: version ? "Version " + version : "Fichier de mise à jour"}))),
     el("div", {className: "upd-body"}, el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items),
       el("p", {className: "reassure", textContent: "🔒 Rien n'est installé tant que tous les contrôles ne sont pas réussis."}))));
@@ -1014,7 +1014,7 @@ async function whatsNew(items) {
     if (!list.length) return "";
     return el("section", {className: "feat-group"},
       el("h4", {className: "kind " + kind}, el("span", {textContent: NEWS_KINDS[kind][1]}), el("b", {textContent: list.length})),
-      ...list.map(e => el("div", {className: "feat"}, (() => { const t = el("div", {className: "ic"}); t.innerHTML = window.MiniIcons.svg(e.icon, 20); return t; })(),
+      ...list.map(e => el("div", {className: "feat"}, (() => { const t = el("div", {className: "ic"}); t.innerHTML = mlHTML(window.MiniIcons.svg(e.icon, 20)); return t; })(),
         el("div", {}, el("strong", {textContent: e.title}), e.detail ? el("span", {textContent: e.detail}) : ""))));
   });
   const done = modal("Quoi de neuf dans MiniLab ?", el("div", {className: "whatsnew"}, ...sections),
@@ -1133,7 +1133,7 @@ function openSettings(startTab = 0) {
   const nav = el("nav"), content = el("div", {className: "pages"});
   let open = i => pages.forEach((_, k) => { nav.children[k].classList.toggle("on", k === i); content.children[k].hidden = k !== i; });
   pages.forEach(([name, items], i) => {
-    nav.append(el("button", {onclick: () => { info.textContent = ""; open(i); }}, (() => { const t = el("i"); t.innerHTML = window.MiniIcons.svg(SETTINGS_ICONS[name] || "gear", 18); return t; })(), el("span", {textContent: name})));
+    nav.append(el("button", {onclick: () => { info.textContent = ""; open(i); }}, (() => { const t = el("i"); t.innerHTML = mlHTML(window.MiniIcons.svg(SETTINGS_ICONS[name] || "gear", 18)); return t; })(), el("span", {textContent: name})));
     content.append(el("section", {}, ...items));
   });
   let current = typeof startTab === "number" ? startTab : 0;
@@ -1504,7 +1504,7 @@ addEventListener("langue", () => $("toasts").replaceChildren());   // pas de mes
 // Une icône de notification : dessin du jeu d'icônes si on le connaît, texte sinon.
 // Une ligne de la liste de fichiers : icône dessinée + nom (le nom reste du texte simple).
 function entryLi(isDir, name, handlers) {
-  const i = el("i"); i.innerHTML = window.MiniIcons.svg(isDir ? "folder" : "file", 16);
+  const i = el("i"); i.innerHTML = mlHTML(window.MiniIcons.svg(isDir ? "folder" : "file", 16));
   const li = el("li", handlers, i, el("span", {textContent: name}));
   li.dataset.dir = isDir ? "1" : "0";
   return li;
@@ -1512,7 +1512,7 @@ function entryLi(isDir, name, handlers) {
 const SETTINGS_ICONS = {"Apparence": "palette", "Séance": "history", "Mises à jour": "refresh", "Confidentialité": "lock", "Réinitialiser": "reset", "Aide": "infoCircle"};
 function glyph(icon) {
   const i = el("i");
-  if (window.MiniIcons && window.MiniIcons.known(icon)) i.innerHTML = window.MiniIcons.byEmoji(icon, 18); else i.textContent = icon;
+  if (window.MiniIcons && window.MiniIcons.known(icon)) i.innerHTML = mlHTML(window.MiniIcons.byEmoji(icon, 18)); else i.textContent = icon;
   return i;
 }
 function toast(icon, text, action) {

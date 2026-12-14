@@ -1,3 +1,5 @@
+/* Trusted Types : seules les écritures HTML passant par cette fonction sont acceptées par le navigateur (le texte venant de l'utilisateur est toujours échappé avant). */
+window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.createPolicy("minilab", {createHTML: s => s}); return s => p ? p.createHTML(s) : s; } catch (e) { return s => s; } })();
 /* Jeu d'icônes MiniLab : un seul style (traits, 24×24) pour toute l'interface.
    Chaque bouton à icône reçoit son dessin d'après son identifiant ; les emojis ne servent plus. */
 (() => {
@@ -179,11 +181,11 @@
   const apply = root => {
     (root || document).querySelectorAll("h2[data-ic]").forEach(h => {
       if (h.querySelector(":scope > svg")) return;
-      h.insertAdjacentHTML("afterbegin", svg(h.dataset.ic, 15));
+      h.insertAdjacentHTML("afterbegin", mlHTML(svg(h.dataset.ic, 15)));
     });
     (root || document).querySelectorAll("button[id] > i").forEach(i => {
       const name = B[i.parentElement.id];
-      if (name && !i.querySelector("svg")) i.innerHTML = svg(name);
+      if (name && !i.querySelector("svg")) i.innerHTML = mlHTML(svg(name));
     });
   };
   window.MiniIcons = {svg, apply, known: e => e in E, byEmoji: (e, size) => svg(E[e] || "info", size), has: n => n in P, names: () => Object.keys(P), map: B};

@@ -16,6 +16,9 @@ def check(n, ok):
 check("page d'accueil servie", req("GET", "/")[0] == 200)
 check("Host étranger refusé (DNS rebinding) en GET", req("GET", "/", host="evil.example")[0] == 404)
 check("Host étranger refusé en POST même avec jeton", req("POST", "/api/ping", host="evil.example", headers={"X-Jeton": token}, body=b"{}")[0] == 403)
+check("requête venant d'un autre site refusée (Fetch Metadata)", req("POST", "/api/ping", headers={"X-Jeton": token, "Sec-Fetch-Site": "cross-site"}, body=b"{}")[0] == 403 and req("GET", "/", headers={"Sec-Fetch-Site": "same-site"})[0] == 404)
+check("requête du même site acceptée", req("GET", "/", headers={"Sec-Fetch-Site": "same-origin"})[0] == 200)
+check("Trusted Types exigés par la CSP", "require-trusted-types-for 'script'" in req("GET", "/")[1]["Content-Security-Policy"])
 check("POST sans jeton refusé", req("POST", "/api/ping", body=b"{}")[0] == 403)
 check("POST avec faux jeton refusé", req("POST", "/api/ping", headers={"X-Jeton": "x" * 32}, body=b"{}")[0] == 403)
 for p in ("/../minilab/serveur.py", "/minilab/serveur.py", "/%2e%2e/version.json", "/ui/../LICENCE.txt", "/api/init", "/manifest.json"):
