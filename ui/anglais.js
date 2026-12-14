@@ -1630,5 +1630,13 @@ window.ENGLISH = {
 "Le groupe « Modes » du ruban Affichage ne reste plus affiché sous tous les onglets.": "The “Modes” group of the View ribbon no longer stays displayed under every tab.",
 "Nouveau design et nouvelles icônes ; tables et dates ; erreurs plus discrètes ; plus de 60 fonctions ; plus rapide et plus économe en mémoire": "New design and new icons; tables and dates; quieter errors; more than 60 functions; faster and lighter on memory",
 "Éditeur de script": "Script editor",
-"Ligne de commande": "Command line"
+"Ligne de commande": "Command line",
+"Aucun dossier ni fichier de ce type ici.": "No folder or file of this type here.",
+"Vie privée": "Privacy",
+"Indépendance": "Independence",
+"Composants libres": "Open-source components",
+"Calcul scientifique, libre et hors ligne": "Scientific computing, free and offline",
+"Dossier protégé : MiniLab refuse de modifier ce dossier (programme MiniLab, réglages ou système). Choisissez un dossier de travail, par exemple Documents.": "Protected folder: MiniLab refuses to modify this folder (MiniLab program, settings or system). Choose a working folder, for example Documents.",
+"norm : le type de norme doit être un nombre, 'fro' ou 'inf'.": "norm: the norm type must be a number, 'fro' or 'inf'.",
+"norm : pour une matrice, p vaut 1, 2, Inf ou 'fro'.": "norm: for a matrix, p is 1, 2, Inf or 'fro'."
 };

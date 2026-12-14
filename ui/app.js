@@ -456,12 +456,16 @@ function handle(ev) {
 }
 
 /* ---------------------------------------------------------------- panneaux */
+let varMemory = new Map();
 function drawVars() {
   const plottable = variables.filter(v => (v.class === "double" || v.class === "logical") && v.size !== "1x1" && v.size !== "0x0");
   const previous = $("gVar").value;
   $("gVar").replaceChildren(...(plottable.length ? plottable.map(v => el("option", {value: v.name, textContent: `${v.name} (${v.size})`})) : [el("option", {value: "", textContent: "aucun tableau"})]));
   if (plottable.some(v => v.name === previous)) $("gVar").value = previous;
-  $("vars").querySelector("tbody").replaceChildren(...variables.map(v => el("tr", {onclick: async () => {
+  const seen = new Map(variables.map(v => [v.name, v.value + "|" + v.size]));
+  const changed = v => varMemory.size > 0 && varMemory.get(v.name) !== v.value + "|" + v.size;
+  setTimeout(() => { varMemory = seen; }, 0);
+  $("vars").querySelector("tbody").replaceChildren(...variables.map(v => el("tr", {className: changed(v) ? "flash" : "", onclick: async () => {
     const r = await api("variable", {name: v.name});
     modal(v.name, el("pre", {textContent: r.text}), [["Fermer", null]], "🔢", `${v.size} ${v.class}`);
   }}, ...[v.name, v.value, v.size, v.class].map(t => el("td", {textContent: t, title: t})))));
@@ -527,7 +531,8 @@ async function pick(title, saveName, ext = null) {
       at = where.value = r.folder; error.textContent = "";
       list.replaceChildren(entryLi(true, "..", {onclick: () => fill(r.parent)}),
         ...r.dirs.map(d => entryLi(true, d, {onclick: () => fill(join(at, d))})),
-        ...r.files.map(f => entryLi(false, f, {onclick: () => { input.value = f; }, ondblclick: () => { input.value = f; submit(); }})));
+        ...r.files.map(f => entryLi(false, f, {onclick: () => { input.value = f; }, ondblclick: () => { input.value = f; submit(); }})),
+        ...(r.dirs.length || r.files.length ? [] : [el("li", {className: "empty", textContent: "Aucun dossier ni fichier de ce type ici."})]));
     } catch (e) { fail(e); }
   }
   async function go() {                       // chemin saisi : dossier ou fichier
@@ -1484,7 +1489,11 @@ const actions = {
     modal("Diagnostic", el("div", {}, el("div", {className: "data-scroll"}, table), el("small", {textContent: "Contrôle en lecture seule : rien n'est modifié ni envoyé."})),
       [["Copier le rapport", () => { copy(); return undefined; }], ["Fermer", null]], worst === "ok" ? "✅" : worst === "warn" ? "⚠" : "❌", "État de MiniLab");
   },
-  bAbout: () => message("ℹ", "MiniLab " + version, "Données : " + dataFolder + "\nTout reste sur votre ordinateur : aucun compte, aucune télémétrie.\nMiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc.\nComposants libres utilisés : voir le fichier THIRD_PARTY_NOTICES.md."),
+  bAbout: () => modal("MiniLab " + version, el("dl", {className: "about"},
+    ...[["Données", dataFolder], ["Vie privée", "Tout reste sur votre ordinateur : aucun compte, aucune télémétrie."],
+      ["Indépendance", "MiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc."],
+      ["Composants libres", "Composants libres utilisés : voir le fichier THIRD_PARTY_NOTICES.md."]].flatMap(([k, v]) => [el("dt", {textContent: k}), el("dd", {textContent: v})])),
+    [["Fermer", null]], "ℹ", "Calcul scientifique, libre et hors ligne"),
   bLookfor: async () => { const w = await askText("Chercher une fonction", "", "Mot-clé (ex. moyenne, matrix, plot)", "Chercher"); if (w) { $("cmd").value = "lookfor " + w.replace(/[^\wÀ-ÿ ]/g, ""); $("cmd").focus(); } },
   vFontReset: () => quickSetting({police: 14}),
   vSide: () => { layout.side = !layout.side; applyLayout(); saveSession(); },

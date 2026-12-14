@@ -18,7 +18,7 @@
   async function showWelcome() {
     const first = !settings.visite;
     const then = action => () => { closeWelcome(); if (first) quickSetting({visite: true}); action(); };
-    const tile = (icon, text, action) => el("button", {className: "tile", onclick: then(action)}, el("i", {textContent: icon}), el("span", {textContent: text}));
+    const tile = (icon, text, action) => el("button", {className: "tile", onclick: then(action)}, (() => { const i = el("i"); i.innerHTML = mlHTML(window.MiniIcons.byEmoji(icon, 26)); return i; })(), el("span", {textContent: text}));
     const language = el("select", {}, el("option", {value: "fr", textContent: "Français"}), el("option", {value: "en", textContent: "English"}));
     language.className = "nofr";
     language.insertBefore(el("option", {value: "auto", textContent: "Auto"}), language.firstChild);
@@ -37,7 +37,7 @@
         language),
       el("div", {className: "inner"},
         highlights.length ? el("div", {className: "news"},
-          el("h3", {textContent: "✨ Ajouts et améliorations"}),
+          el("h3", {}, (() => { const i = el("span", {className: "h-ic"}); i.innerHTML = mlHTML(window.MiniIcons.svg("spark", 16)); return i; })(), "Ajouts et améliorations"),
           el("ul", {}, ...highlights.map(t => el("li", {textContent: t.replace(/^\[[^\]]+\]\s*/, "").split(" : ")[0].replace(/\.$/, "")}))),
           el("div", {className: "buttons"}, button("Tout voir", () => whatsNew(changes)), updateButton)) : "",
         el("div", {className: "tiles"}, tile("📄", "Nouveau script", () => newDoc()), tile("📂", "Ouvrir un fichier", open),

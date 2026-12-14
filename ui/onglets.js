@@ -178,7 +178,8 @@ for (const tab of $("menu").children) if (tab.dataset.tab === "exercices") tab.a
 async function chooseExercise() {
   await loadExercises();
   const items = exercises.map(e => el("li", {className: "ex-item", onclick: () => { $("dlg").finish(e); }},
-    el("b", {textContent: (e.done ? "✔ " : "○ ") + e.title[lang()]}), el("span", {className: "stars", textContent: " " + "★".repeat(e.level) + "☆".repeat(3 - e.level)}),
+    (() => { const m = el("span", {className: "ex-mark" + (e.done ? " done" : "")}); m.innerHTML = mlHTML(window.MiniIcons.svg(e.done ? "check" : "circle", 16)); return m; })(),
+    el("b", {textContent: e.title[lang()]}), el("span", {className: "stars", textContent: " " + "★".repeat(e.level) + "☆".repeat(3 - e.level)}),
     el("small", {textContent: e.statement[lang()]})));
   const e = await modal("Exercices guidés", el("ul", {className: "ex-list"}, ...items), [["Fermer", null]], "🎓", "Choisissez un exercice : il s'ouvre dans l'éditeur avec son énoncé");
   if (!e) return;
