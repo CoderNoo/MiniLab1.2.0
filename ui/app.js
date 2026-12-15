@@ -29,6 +29,7 @@ const el = (tag, props = {}, ...kids) => {
 document.addEventListener("keydown", ev => {
   if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute && ev.target.getAttribute("role") === "button" && !/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); ev.target.click(); }
 });
+const IND = () => " ".repeat([2, 3, 4, 8].includes(settings.tabulation) ? settings.tabulation : 4);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 let functions = {}, keywords = [], history = [], histPos = 0, variables = [], folder = "";
@@ -191,12 +192,12 @@ src.addEventListener("keydown", e => {
   if (completeKey(e, true)) return;
   const a = src.selectionStart, v = src.value;
   const lineStart = v.lastIndexOf("\n", a - 1) + 1;
-  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert("    "); }
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert(IND()); }
   else if (e.key === "Enter" && !e.ctrlKey) {                     // indentation automatique
     e.preventDefault();
     const line = v.slice(lineStart, a);
     let indent = line.match(/^\s*/)[0];
-    if (/^\s*(if|for|while|switch|function|try|else|elseif|case|otherwise|catch)\b/.test(line) && !/\bend\s*[;,]?\s*(%.*)?$/.test(line)) indent += "    ";
+    if (/^\s*(if|for|while|switch|function|try|else|elseif|case|otherwise|catch)\b/.test(line) && !/\bend\s*[;,]?\s*(%.*)?$/.test(line)) indent += IND();
     insert("\n" + indent);
   } else if (e.ctrlKey && (e.key === "/" || e.key === ":")) {      // commenter / décommenter
     e.preventDefault();
@@ -489,6 +490,23 @@ async function files() {
 }
 async function chdir(path) { if (busy) return; try { folder = (await api("chdir", {folder: path})).folder; files(); } catch (e) { print(e.message + "\n", "err"); } }
 
+async function newProject() {
+  const input = el("input", {placeholder: "mon_projet", spellcheck: false}), error = el("p", {className: "error"});
+  const create = async () => {
+    const name = input.value.trim();
+    if (!/^[\w .-]+$/u.test(name)) { error.textContent = "Donnez un nom simple : lettres, chiffres, tirets et espaces."; return; }
+    try { const r = await api("mkdir", {folder, name}); $("dlg").finish(r.path); }
+    catch (e) { error.textContent = /exist/i.test(e.message) ? "Ce dossier existe déjà : choisissez un autre nom." : e.message; }
+  };
+  input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); create(); } };
+  const result = modal("Nouveau projet", el("div", {}, el("p", {textContent: "Un projet est un dossier de travail. MiniLab le crée dans le dossier courant, puis s'y place."}), input, error),
+    [["Annuler", null]], "📁", "Dossier courant : " + folder);
+  $("dlg").querySelector(".actions").append(el("button", {textContent: "Créer le projet", className: "primary", onclick: create}));
+  input.focus();
+  const path = await result;
+  if (!path) return;
+  await chdir(path); newDoc();
+}
 /* ---------------------------------------------------------------- fichiers */
 function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") {
   const d = $("dlg");
@@ -862,6 +880,9 @@ function applySettings() {
   if ($("vExam")) $("vExam").classList.toggle("on", !!settings.examen);
   if ($("vProject")) $("vProject").classList.toggle("on", !!beforeProjection);
   document.body.classList.toggle("sombre", settings.theme === "sombre");
+  document.body.classList.toggle("compact", settings.densite === "compact");
+  document.body.classList.toggle("sans-animation", settings.animations === false);
+  $("statusbar").style.display = settings.barre_etat === false ? "none" : "";
   lineHeight = Math.round(settings.police * 1.45);
   document.documentElement.style.setProperty("--fs", settings.police + "px");
   document.documentElement.style.setProperty("--lh", lineHeight + "px");
@@ -1066,6 +1087,9 @@ function openSettings(startTab = 0) {
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
     economie_memoire: check("economie_memoire"),
+    densite: select(settings.densite, [["confortable", "Confortable"], ["compact", "Compact"]]),
+    animations: check("animations"), barre_etat: check("barre_etat"),
+    tabulation: select(String(settings.tabulation || 4), [["2", "2 espaces"], ["3", "3 espaces"], ["4", "4 espaces"], ["8", "8 espaces"]]),
     limite_temps: el("input", {type: "number", min: 0, max: 86400, value: settings.limite_temps || 0}),
     fenetre_lancement: select(settings.fenetre_lancement, [["derniere", "Retrouver la dernière taille et position"], ["maximisee", "Toujours maximisée"], ["standard", "Toujours à la taille standard"]]),
     ouverture: select(settings.ouverture, [["meme", "Dans cette fenêtre (nouvel onglet)"], ["nouvelle", "Dans une nouvelle fenêtre"], ["demander", "Me demander à chaque fois"]]),
@@ -1076,7 +1100,7 @@ function openSettings(startTab = 0) {
     maj_auto: check("maj_auto")};
   const row = (text, control, help) => el("label", {className: "row"}, el("span", {}, text, help ? el("small", {textContent: help}) : ""), control);
   const info = el("p", {className: "error"});
-  const read = () => Object.fromEntries(Object.entries(f).map(([k, c]) => [k, c.type === "checkbox" ? c.checked : k === "police" ? parseInt(c.value, 10) || 14 : k === "limite_temps" ? Math.max(0, parseInt(c.value, 10) || 0) : c.value.trim()]));
+  const read = () => Object.fromEntries(Object.entries(f).map(([k, c]) => [k, c.type === "checkbox" ? c.checked : k === "police" ? parseInt(c.value, 10) || 14 : k === "tabulation" ? parseInt(c.value, 10) || 4 : k === "limite_temps" ? Math.max(0, parseInt(c.value, 10) || 0) : c.value.trim()]));
   const apply = async () => { settings = (await api("settings", {settings: read()})).settings; applySettings(); scheduleCheck(50); };
   const guard = fn => async () => { info.textContent = "Patientez…"; try { await fn(); } catch (e) { info.textContent = e.message; } };
   const button = (text, fn) => el("button", {textContent: text, onclick: guard(fn)});
@@ -1105,6 +1129,10 @@ function openSettings(startTab = 0) {
   });
   const pages = [
     ["Apparence", [row("Langue", f.langue), row("Thème", f.theme), row("Taille du texte", f.police), row("Format des nombres", f.format),
+      row("Densité de l'interface", f.densite, "Compact : plus de place pour le code sur un petit écran"),
+      row("Animations", f.animations, "Mouvements légers à l'ouverture des fenêtres et au survol"),
+      row("Barre d'état", f.barre_etat, "La ligne en bas de la fenêtre : dossier, variables, état du code")]],
+    ["Éditeur", [row("Taille des tabulations", f.tabulation, "Espaces insérés par la touche Tab et par l'indentation automatique"),
       row("Propositions de fonctions", f.propositions), row("Signaler les erreurs pendant la frappe", f.verification)]],
     ["Séance", [row("Reprendre ma séance au démarrage", f.rouvrir, "Onglets, console, dossier courant"),
       row("Restaurer les variables", f.variables, "Nombres, booléens et textes"), row("Conserver l'historique", f.historique),
@@ -1158,7 +1186,10 @@ function openSettings(startTab = 0) {
   };
   open = i => { current = i; search.value = ""; for (const sec of content.children) for (const it of sec.children) it.hidden = false; none.hidden = true; open0(i); };
   open(current);
-  sheet("⚙", "Paramètres", "MiniLab " + version, el("div", {}, search, el("div", {className: "settings"}, nav, content), none, info), [["Annuler", false], ["Enregistrer", true]]);
+  const original = {...settings};
+  for (const k of ["theme", "police", "densite", "animations", "barre_etat"]) f[k].addEventListener("change", () => { settings = {...settings, ...Object.fromEntries([k].map(x => [x, read()[x]]))}; applySettings(); });
+  sheet("⚙", "Paramètres", "MiniLab " + version, el("div", {}, search, el("div", {className: "settings"}, nav, content), none, info), [["Annuler", false], ["Enregistrer", true]])
+    .then(saved => { if (!saved) { settings = original; applySettings(); } });
   $("dlg").classList.add("wide");
   $("dlg").querySelector(".primary").onclick = guard(async () => { await apply(); $("dlg").finish(true); });
 }
@@ -1200,7 +1231,7 @@ function indentCode(text) {
   return lines.map(raw => {
     const t = raw.trim();
     if (comment) { if (t === "%}") comment = false; return raw; }
-    if (t === "%{") { comment = true; return "    ".repeat(stack.reduce((n, k) => n + (k === "switch" ? 2 : 1), 0)) + t; }
+    if (t === "%{") { comment = true; return IND().repeat(stack.reduce((n, k) => n + (k === "switch" ? 2 : 1), 0)) + t; }
     if (brackets > 0) { for (const c of stripCode(t)) brackets += "([{".includes(c) ? 1 : ")]}".includes(c) ? -1 : 0; return raw; }
     const code = stripCode(t);
     const level = () => stack.reduce((n, k) => n + (k === "switch" ? 2 : k === "bare" ? 0 : 1), 0);
@@ -1227,7 +1258,7 @@ function indentCode(text) {
     const extra = continued ? 1 : 0;
     continued = /\.\.\./.test(t.replace(/'[^']*'/g, "")) && !/^%/.test(t);
     brackets = Math.max(0, depth);
-    return t ? "    ".repeat(Math.max(0, own + extra)) + t : "";
+    return t ? IND().repeat(Math.max(0, own + extra)) + t : "";
   }).join("\n");
 }
 // ne remplace que la partie modifiée : « Rétablir » reste fiable dans la zone de texte
@@ -1518,7 +1549,7 @@ function entryLi(isDir, name, handlers) {
   li.dataset.dir = isDir ? "1" : "0";
   return li;
 }
-const SETTINGS_ICONS = {"Apparence": "palette", "Séance": "history", "Mises à jour": "refresh", "Confidentialité": "lock", "Réinitialiser": "reset", "Aide": "infoCircle"};
+const SETTINGS_ICONS = {"Apparence": "palette", "Éditeur": "file", "Séance": "history", "Mises à jour": "refresh", "Confidentialité": "lock", "Réinitialiser": "reset", "Aide": "infoCircle"};
 function glyph(icon) {
   const i = el("i");
   if (window.MiniIcons && window.MiniIcons.known(icon)) i.innerHTML = mlHTML(window.MiniIcons.byEmoji(icon, 18)); else i.textContent = icon;

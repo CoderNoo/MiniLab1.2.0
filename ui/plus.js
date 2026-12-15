@@ -29,25 +29,50 @@
     try { examples = (await api("list", {folder})).files.filter(f => /^(demo_|aire_)/.test(f)); } catch (e) {}
     const highlights = (changes || []).filter(t => !/^\[(amélioré|corrigé)\]/i.test(t)).slice(0, 4);
     const updateButton = !$("bUpdate").hidden ? button("⬇ " + $("bUpdate").textContent.replace("⬇ ", ""), then(() => $("bUpdate").click()), "primary") : "";
-    welcome.replaceChildren(el("div", {className: "card hero"},
+    const ic = (name, size = 26) => { const i = el("i"); i.innerHTML = mlHTML(window.MiniIcons.svg(name, size)); return i; };
+    const tile2 = (name, text, hint, action) => el("button", {className: "tile", onclick: then(action)}, ic(name), el("span", {}, el("b", {textContent: text}), el("small", {textContent: hint})));
+    const last = recent.length ? recent[0] : "";
+    const others = recent.slice(1, 4);
+    const dirOf = p => p.slice(0, Math.max(0, p.length - base(p).length - 1)) || "/";
+    const resume = last
+      ? el("div", {className: "resume"}, ic("play", 22), el("div", {className: "who"}, el("small", {textContent: "Reprendre où vous en étiez"}), el("b", {textContent: base(last), title: last}), el("small", {className: "nofr", textContent: dirOf(last)})),
+          button("Rouvrir", then(() => openPath(last)), "primary"))
+      : el("div", {className: "resume none"}, ic("spark", 22), el("div", {className: "who"}, el("b", {textContent: "Bienvenue !"}), el("small", {textContent: "Commencez par un exemple ou un nouveau script."})));
+    const TIPS = ["F5 exécute le fichier ; Ctrl+Entrée exécute seulement la section en cours (entre deux lignes %%).",
+      "Un point-virgule à la fin d'une ligne cache son résultat.", "Survolez un nom de variable dans l'éditeur pour voir sa valeur.",
+      "F1 sur le nom d'une fonction ouvre sa fiche dans la documentation.", "Double-cliquez sur une commande de l'historique pour la relancer.",
+      "Cliquez sur un numéro de ligne pour poser un point d'arrêt, puis lancez Déboguer."];
+    const tip = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
+    welcome.replaceChildren(el("div", {className: "card hero v2"},
       el("div", {className: "banner hero-banner"},
         el("img", {src: "/icone.png", width: 64, height: 64, alt: ""}),
         el("div", {className: "titles"}, el("h2", {textContent: "Bienvenue dans MiniLab"}), el("p", {textContent: "Écrivez, exécutez et comprenez vos calculs."}),
-          el("span", {className: "ver", textContent: "Version " + version})),
-        language),
+          el("span", {className: "ver", textContent: "Version " + version}))),
       el("div", {className: "inner"},
-        highlights.length ? el("div", {className: "news"},
-          el("h3", {}, (() => { const i = el("span", {className: "h-ic"}); i.innerHTML = mlHTML(window.MiniIcons.svg("spark", 16)); return i; })(), "Ajouts et améliorations"),
-          el("ul", {}, ...highlights.map(t => el("li", {textContent: t.replace(/^\[[^\]]+\]\s*/, "").split(" : ")[0].replace(/\.$/, "")}))),
-          el("div", {className: "buttons"}, button("Tout voir", () => whatsNew(changes)), updateButton)) : "",
-        el("div", {className: "tiles"}, tile("📄", "Nouveau script", () => newDoc()), tile("📂", "Ouvrir un fichier", open),
-          tile("🕘", "Fichiers récents", showRecent), tile("📘", "Documentation", () => window.openDocs())),
-        examples.length ? el("div", {className: "examples"}, el("span", {textContent: "Exemples :"}),
-          ...examples.slice(0, 4).map(f => { const b = button(f, then(() => openExample(f))); b.className = "nofr"; return b; })) : "",
-        el("label", {className: "again"}, again, el("span", {textContent: "Afficher cette page au démarrage"})),
-        el("div", {className: "foot"}, ...(first
-          ? [button("Passer", then(() => {})), button("Commencer la prise en main", then(startTour), "primary")]
-          : [button("Revoir la prise en main", then(startTour)), button("Fermer", closeWelcome, "primary")])))));
+        resume,
+        el("div", {className: "tiles"},
+          tile2("filePlus", "Nouveau script", "Un fichier vide", () => newDoc()),
+          tile2("folderOpen", "Nouveau projet", "Un dossier de travail", () => newProject()),
+          tile2("folder", "Ouvrir un fichier", "Un script .m", open),
+          tile2("clock", "Fichiers récents", "Les derniers ouverts", showRecent),
+          tile2("download", "Importer des données", "CSV, texte, tableur", () => { document.querySelector('#menu button[data-tab="donnees"]').click(); $("dImport").click(); }),
+          tile2("trophy", "Exercices", "S'entraîner avec correction", () => { document.querySelector('#menu button[data-tab="exercices"]').click(); $("xNext").click(); }),
+          tile2("book", "Documentation", "Chaque fonction expliquée", () => window.openDocs()),
+          tile2("compass", "Prise en main", "Visite en 8 étapes", startTour)),
+        el("div", {className: "cols"},
+          el("div", {className: "col"},
+            others.length ? el("div", {className: "mini"}, el("h4", {textContent: "Autres fichiers récents"}),
+              ...others.map(p => { const b = button(base(p), then(() => openPath(p))); b.title = p; b.className = "link nofr"; return b; })) : "",
+            examples.length ? el("div", {className: "mini"}, el("h4", {textContent: "Exemples"}),
+              ...examples.slice(0, 4).map(f => { const b = button(f, then(() => openExample(f))); b.className = "link nofr"; return b; })) : "",
+            el("div", {className: "tip"}, ic("bulb", 16), el("span", {}, el("b", {textContent: "Astuce du jour"}), el("small", {textContent: tip})))),
+          el("div", {className: "col"},
+            highlights.length ? el("div", {className: "news"},
+              el("h3", {}, (() => { const i = el("span", {className: "h-ic"}); i.innerHTML = mlHTML(window.MiniIcons.svg("spark", 16)); return i; })(), "Ajouts et améliorations"),
+              el("ul", {}, ...highlights.map(t => el("li", {textContent: t.replace(/^\[[^\]]+\]\s*/, "").split(" : ")[0].replace(/\.$/, "")}))),
+              el("div", {className: "buttons"}, button("Tout voir", () => whatsNew(changes)), updateButton)) : "")),
+        el("div", {className: "foot"}, el("label", {className: "again"}, again, el("span", {textContent: "Afficher cette page au démarrage"})), language,
+          ...(first ? [button("Passer", then(() => {})), button("Commencer la prise en main", then(startTour), "primary")] : [button("Fermer", closeWelcome, "primary")])))));
     welcome.hidden = false;
     welcome.querySelector(".primary").focus();
   }

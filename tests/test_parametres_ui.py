@@ -16,5 +16,5 @@ with sync_playwright() as p:
     pg.fill(".settings-search","zzzz"); pg.wait_for_timeout(200); none=pg.evaluate("()=>!document.querySelector('.none').hidden")
     pg.fill(".settings-search",""); pg.wait_for_timeout(200); back=vis()
     b.close()
-ok = base[0] > 1 and sum(q1) == 1 and q1[1] == 1 and none and back == base and not errs
+ok = base[0] > 1 and sum(q1) == 1 and q1[2] == 1 and none and back == base and not errs
 print("recherche dans les paramètres :", "OK" if ok else f"ECHEC {base} {q1} {none} {back} {errs}"); sys.exit(0 if ok else 1)

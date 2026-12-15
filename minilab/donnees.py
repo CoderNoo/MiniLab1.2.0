@@ -22,7 +22,8 @@ DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": T
             "historique": True, "maj_url": UPDATE_URL, "maj_auto": True, "dossier": "",
             "verification": True, "rouvrir": True, "variables": True, "schema": 2,
             "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False,
-            "ouverture": "meme", "fenetre_lancement": "derniere", "limite_temps": 0, "examen": False, "economie_memoire": True}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
+            "ouverture": "meme", "fenetre_lancement": "derniere", "limite_temps": 0, "examen": False, "economie_memoire": True,
+            "animations": True, "densite": "confortable", "tabulation": 4, "barre_etat": True}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
 
 
 def load(name, default):
@@ -90,6 +91,10 @@ def settings(changes=None):
     if result["fenetre_lancement"] not in ("derniere", "maximisee", "standard"):
         result["fenetre_lancement"] = "derniere"
     result["police"] = min(24, max(11, result["police"]))
+    if result["densite"] not in ("confortable", "compact"):
+        result["densite"] = "confortable"
+    if result["tabulation"] not in (2, 3, 4, 8):
+        result["tabulation"] = 4
     if changes is not None:
         save("reglages.json", result)
     return result
