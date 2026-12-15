@@ -12,6 +12,8 @@ VERSION = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))[
 REPO = "CoderNoo/MiniLab1.2.0"
 FUNCS, CATS, REL = D["functions"], D["categories"], D["releases"]
 NFUNC = len(FUNCS)
+import hashlib
+ASSETV = hashlib.md5(b"".join(open(os.path.join(SRC, f), "rb").read() for f in ("style.css", "site.js"))).hexdigest()[:8]  # change à chaque modification : les téléphones ne gardent pas une ancienne feuille de style
 esc = html.escape
 slug = lambda n: re.sub(r"\W", "_", n)
 
@@ -55,7 +57,7 @@ def head(c, title, desc, extra_ld="", kw="", noindex=False):
 <link rel="alternate" hreflang="fr" href="{alt("fr")}"><link rel="alternate" hreflang="en" href="{alt("en")}"><link rel="alternate" hreflang="x-default" href="{alt("fr")}">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:site_name" content="MiniLab"><meta property="og:locale" content="{"en_US" if c.L == "en" else "fr_FR"}"><meta property="og:image" content="{{{{URL}}}}/img/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}"><meta name="twitter:image" content="{{{{URL}}}}/img/partage.png"><meta property="og:url" content="{url}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10279a"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff" href="{c.asset("fonts/bitter.woff")}" crossorigin><link rel="preload" as="font" type="font/woff" href="{c.asset("fonts/sourcesans.woff")}" crossorigin><link rel="icon" href="{c.asset("favicon.png")}"><link rel="stylesheet" href="{c.asset("style.css")}"><script>document.documentElement.classList.add("js")</script>
+<meta name="theme-color" content="#10279a"><meta name="color-scheme" content="light dark"><link rel="preload" as="font" type="font/woff" href="{c.asset("fonts/bitter.woff")}" crossorigin><link rel="preload" as="font" type="font/woff" href="{c.asset("fonts/sourcesans.woff")}" crossorigin><link rel="icon" href="{c.asset("favicon.png")}"><link rel="stylesheet" href="{c.asset("style.css")}?v={ASSETV}"><script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{ld}</script></head>'''
 
 
@@ -79,7 +81,7 @@ def foot(c):
 {col(c.t("Projet", "Project"), [(c.link("sec"), c.t("Sécurité et vie privée", "Security and privacy")), (c.asset("verifier.html") + ("?lang=en" if c.L == "en" else ""), c.t("Vérifier un fichier", "Check a file")), (g, "GitHub"), (g + "/issues", c.t("Signaler un problème", "Report an issue"))])}
 </div><p class="legal">{c.t("MiniLab est un logiciel indépendant, non affilié à The MathWorks, Inc. Matlab est une marque déposée de The MathWorks, Inc.", "MiniLab is independent software, not affiliated with The MathWorks, Inc. Matlab is a registered trademark of The MathWorks, Inc.")}</p></div></footer>
 <script>window.MINILAB_REPO="{REPO}";window.MINILAB_L={json.dumps({"sha": c.t("Empreinte SHA-256 :", "SHA-256 fingerprint:"), "reco": c.t("Recommandé pour votre système", "Recommended for your system"), "auto": c.t("Votre téléchargement démarre… sinon,", "Your download is starting… if not,"), "autoLink": c.t("cliquez ici.", "click here.")}, ensure_ascii=False)};</script>
-<script src="{c.asset("site.js")}" defer></script></body></html>'''
+<script src="{c.asset("site.js")}?v={ASSETV}" defer></script></body></html>'''
 
 
 def write(c, body_html, prio="0.8"):
