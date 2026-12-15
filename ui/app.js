@@ -331,6 +331,7 @@ function fit() { cmd.rows = cmd.value.split("\n").length; }
 function setCmd(v) { cmd.value = v; fit(); cmd.focus(); cmd.setSelectionRange(v.length, v.length); }
 function setBusy(b) {
   busy = b;
+  document.body.classList.toggle("busy", b);
   for (const id of ["bRun", "bRun2", "bSel", "bRunSection", "bNextSection", "bClearVars"]) $(id).disabled = b;
   for (const x of document.querySelectorAll('.ribbon[data-panel="graphiques"] button:not(#gShow):not(#gCopy):not(#gPng):not(#gSvg):not(#gPdf)')) x.disabled = b;
   $("bStop").disabled = $("bStop2").disabled = !b;
@@ -466,6 +467,7 @@ function drawVars() {
   const seen = new Map(variables.map(v => [v.name, v.value + "|" + v.size]));
   const changed = v => varMemory.size > 0 && varMemory.get(v.name) !== v.value + "|" + v.size;
   setTimeout(() => { varMemory = seen; }, 0);
+  if (!variables.length) { $("vars").querySelector("tbody").replaceChildren(el("tr", {className: "empty-row"}, el("td", {colSpan: 4, textContent: "Aucune variable pour l'instant. Tapez x = 3 dans la fenêtre de commande, puis Entrée."}))); return; }
   $("vars").querySelector("tbody").replaceChildren(...variables.map(v => el("tr", {className: changed(v) ? "flash" : "", onclick: async () => {
     const r = await api("variable", {name: v.name});
     modal(v.name, el("pre", {textContent: r.text}), [["Fermer", null]], "🔢", `${v.size} ${v.class}`);
@@ -849,7 +851,7 @@ async function gotoLine() {
   const n = parseInt(await result, 10);
   if (n > 0) goLine(Math.min(n, src.value.split("\n").length));
 }
-const SHORTCUTS = [["Ctrl+C", "Arrêter l'exécution (sans texte sélectionné)"], ["F5", "Enregistrer et exécuter le fichier"],
+const SHORTCUTS = [["Ctrl+P", "Chercher une action, un fichier ou une fonction"], ["Ctrl+C", "Arrêter l'exécution (sans texte sélectionné)"], ["F5", "Enregistrer et exécuter le fichier"],
   ["F9", "Exécuter la sélection"], ["Ctrl+S / Ctrl+Maj+S", "Enregistrer / Enregistrer sous"], ["Ctrl+O", "Ouvrir"],
   ["Ctrl+Alt+N", "Nouveau fichier"], ["Alt+W", "Fermer l'onglet"], ["Ctrl+Z / Ctrl+Y", "Annuler / Rétablir"],
   ["Ctrl+F", "Rechercher et remplacer"], ["Ctrl+G", "Aller à la ligne"], ["Ctrl+/ ou Ctrl+R", "Commenter / décommenter"], ["Ctrl+Entrée", "Exécuter la section %%"], ["Ctrl+I", "Indenter le fichier"],

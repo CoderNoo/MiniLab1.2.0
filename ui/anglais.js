@@ -1679,5 +1679,16 @@ window.ENGLISH = {
 "Créer le projet": "Create project",
 "Donnez un nom simple : lettres, chiffres, tirets et espaces.": "Give a simple name: letters, digits, dashes and spaces.",
 "Ce dossier existe déjà : choisissez un autre nom.": "This folder already exists: choose another name.",
-"Dossier courant : ": "Current folder: "
+"Dossier courant : ": "Current folder: ",
+"Que voulez-vous faire ?": "What do you want to do?",
+"Chercher une action, un fichier ou une fonction (Ctrl+P)": "Search for an action, a file or a function (Ctrl+P)",
+"Tapez une action, un fichier ou une fonction…": "Type an action, a file or a function…",
+"Rien ne correspond. Essayez un autre mot (exécuter, graphique, importer…).": "Nothing matches. Try another word (run, plot, import…).",
+"↑↓ pour choisir": "↑↓ to choose",
+"Entrée pour valider": "Enter to confirm",
+"Échap pour fermer": "Esc to close",
+"Fichier récent": "Recent file",
+"Fonction": "Function",
+"Palette de commandes": "Command palette",
+"Aucune variable pour l'instant. Tapez x = 3 dans la fenêtre de commande, puis Entrée.": "No variables yet. Type x = 3 in the command window, then press Enter."
 };

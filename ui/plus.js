@@ -329,4 +329,57 @@
   $("bWelcome").onclick = showWelcome;
   $("bTour").onclick = startTour;
   window.startPlus = async () => { if (!settings.visite || (settings.accueil && docs.every(d => !d.content))) { await showWelcome(); return true; } return false; };
+
+  /* ------------------------------------------------------------ palette « Que voulez-vous faire ? » (Ctrl+P) */
+  const palette = el("div", {id: "palette", hidden: true});
+  document.body.append(palette);
+  const plainText = x => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  let palSel = 0, palItems = [], palInput = null, palList = null;
+  const closePalette = () => { palette.hidden = true; palette.replaceChildren(); };
+  function paletteSources() {
+    const tabName = {}; for (const b of $("menu").children) tabName[b.dataset.tab] = b.textContent;
+    const acts = [...document.querySelectorAll(".ribbon button[id]")].filter(b => !b.disabled && b.querySelector("span")).map(b => ({
+      kind: "action", icon: (window.MiniIcons.map || {})[b.id] || "dot", label: b.querySelector("span").textContent.trim(),
+      hint: tabName[b.closest(".ribbon").dataset.panel] || "", extra: b.title || "", run: () => b.click()}));
+    const files = recent.map(p => ({kind: "file", icon: "file", label: base(p), hint: "Fichier récent", extra: p, run: () => openPath(p)}));
+    const fns = Object.keys(functions).map(n => ({kind: "function", icon: "fx", label: n, hint: "Fonction", extra: functions[n].usage || "", run: () => window.openDocs(n)}));
+    return {acts, files, fns};
+  }
+  function paletteFilter(q) {
+    const {acts, files, fns} = paletteSources(), words = plainText(q).split(/\s+/).filter(Boolean);
+    const score = it => { const hay = plainText(it.label + " " + it.hint + " " + it.extra); if (!words.every(w => hay.includes(w))) return -1;
+      const l = plainText(it.label); return (l === words.join(" ") ? 5 : 0) + (words.some(w => l.startsWith(w)) ? 3 : 0) + (words.every(w => l.includes(w)) ? 2 : 0); };
+    if (!words.length) return [...acts.slice(0, 6), ...files.slice(0, 3)];
+    const rank = list => list.map(it => [score(it), it]).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0]).map(([, it]) => it);
+    return [...rank(acts).slice(0, 7), ...rank(files).slice(0, 3), ...(words.join("").length >= 2 ? rank(fns).slice(0, 5) : [])].slice(0, 12);
+  }
+  function drawPalette() {
+    palItems = paletteFilter(palInput.value); palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+    palList.replaceChildren(...(palItems.length ? palItems.map((it, i) => {
+      const ico = el("i"); ico.innerHTML = mlHTML(window.MiniIcons.has(it.icon) ? window.MiniIcons.svg(it.icon, 18) : window.MiniIcons.svg("dot", 18));
+      return el("li", {className: i === palSel ? "on" : "", onclick: () => choosePalette(i), onmousemove: () => { if (palSel !== i) { palSel = i; drawPalette(); } }},
+        ico, el("span", {className: "lb nofr", textContent: it.label}), el("small", {textContent: it.hint}));
+    }) : [el("li", {className: "empty", textContent: "Rien ne correspond. Essayez un autre mot (exécuter, graphique, importer…)."})]));
+    const cur = palList.querySelector(".on"); if (cur) cur.scrollIntoView({block: "nearest"});
+  }
+  function choosePalette(i) { const it = palItems[i]; if (!it) return; closePalette(); setTimeout(() => it.run(), 0); }
+  function openPalette() {
+    if ($("dlg").open || !$("welcome").hidden) return;
+    palInput = el("input", {type: "search", placeholder: "Tapez une action, un fichier ou une fonction…", spellcheck: false, autocomplete: "off", "aria-label": "Que voulez-vous faire ?"});
+    palList = el("ul", {role: "listbox"});
+    palInput.oninput = () => { palSel = 0; drawPalette(); };
+    palInput.onkeydown = e => {
+      if (e.key === "ArrowDown") { e.preventDefault(); palSel = Math.min(palItems.length - 1, palSel + 1); drawPalette(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); palSel = Math.max(0, palSel - 1); drawPalette(); }
+      else if (e.key === "Enter") { e.preventDefault(); choosePalette(palSel); }
+      else if (e.key === "Escape") { e.preventDefault(); closePalette(); cmd.focus(); }
+    };
+    palette.onclick = e => { if (e.target === palette) closePalette(); };
+    palette.replaceChildren(el("div", {className: "pal-card"}, palInput, palList,
+      el("div", {className: "pal-foot"}, el("span", {textContent: "↑↓ pour choisir"}), el("span", {textContent: "Entrée pour valider"}), el("span", {textContent: "Échap pour fermer"}))));
+    palette.hidden = false; palSel = 0; drawPalette(); palInput.focus();
+  }
+  $("bPalette").querySelector("i").innerHTML = mlHTML(window.MiniIcons.svg("search", 16));
+  $("bPalette").onclick = openPalette;
+  addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") { e.preventDefault(); palette.hidden ? openPalette() : closePalette(); } });
 })();
