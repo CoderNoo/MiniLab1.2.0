@@ -637,8 +637,6 @@ body.busy header::after{content:"";position:absolute;left:0;bottom:0;height:3px;
 #vars tr.empty-row td{color:var(--muted);text-align:center;padding:22px 14px;font-size:12px;line-height:1.5;white-space:normal;cursor:default}
 #vars tr.empty-row:hover{background:transparent}
 .tab{transition:background .15s}
-.tab.on{animation:tabIn .18s ease-out}
-@keyframes tabIn{from{transform:translateY(2px);opacity:.7}to{transform:none;opacity:1}}
 button.primary,button.run{transition:filter .15s,transform .12s}
 button.primary:hover:not(:disabled),button.run:hover:not(:disabled){filter:brightness(1.08)}
 button.primary:active:not(:disabled),button.run:active:not(:disabled){transform:scale(.97)}
