@@ -1,15 +1,15 @@
 {
- "version": "1.3.1",
- "notes": "Interface plus vivante (icônes en couleur, animations, nouvel accueil) ; palette Ctrl+P ; sécurité renforcée ; norm corrigée",
+ "version": "1.3.2",
+ "notes": "Affichage et graphiques fidèles à Matlab ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés ; animation d'onglet corrigée",
  "changes": [
-  "[nouveau] Palette de commandes : Ctrl+P (ou la loupe en haut) cherche une action, un fichier récent ou une fonction.",
-  "[nouveau] Écran de bienvenue : Reprendre le dernier script, créer un projet, importer des données, faire un exercice, avec une astuce du jour.",
-  "[nouveau] Réglages d'affichage : Densité compacte ou confortable, animations, barre d'état et taille des tabulations, avec aperçu immédiat.",
-  "[amélioré] Icônes en couleur : Une couleur par onglet, des tuiles plus lisibles et un thème sombre ajusté.",
-  "[amélioré] Animations légères : Ouverture des fenêtres, survol, barre lumineuse pendant un calcul et mise en évidence des variables modifiées.",
-  "[amélioré] Fenêtres harmonisées : À propos, exercices, dossiers vides et variables vides affichent des messages clairs.",
-  "[amélioré] Sécurité : Le navigateur intégré est mieux protégé, et un programme .m ne peut plus modifier les fichiers de MiniLab ni le système.",
-  "[amélioré] Accessibilité : Navigation au clavier, cadre de focus visible et champs nommés pour les lecteurs d'écran.",
-  "[corrigé] norm : norm accepte maintenant 'fro', 'inf', 1, 2 et Inf pour les matrices."
+  "[corrigé] Onglets : L'animation de l'onglet ne se rejoue plus à chaque modification de l'éditeur.",
+  "[amélioré] Lancer sans enregistrer : Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous ».",
+  "[amélioré] Noms de fichiers : Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.",
+  "[amélioré] Erreurs : Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.",
+  "[amélioré] Barre du haut : Le bouton Exécuter reste sur la même ligne, même sur écran étroit.",
+  "[amélioré] Graphiques : Couleurs, axes encadrés, graduations vers l'intérieur, résolution plus fine, jet et parula, commande shading.",
+  "[amélioré] Fenêtre des figures : Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur.",
+  "[amélioré] Affichage des résultats : Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab.",
+  "[amélioré] Fichiers .m : Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème."
  ]
 }

@@ -1,0 +1,542 @@
+# Cas de comparaison MiniLab / Matlab. Une ligne = un programme ; « ;; » sépare les lignes d'un même programme.
+# Les lignes qui commencent par # sont ignorées. Ce fichier est lu par reference_matlab.m (Matlab) et par comparer_matlab.py (MiniLab).
+x = 5
+x = -5
+x = 100
+x = 1000
+x = 12345
+x = 99999
+x = 100000
+x = 123456789
+x = 1e10
+x = 0.5
+x = -0.5
+x = 1/3
+x = pi
+x = -pi
+x = 100.5
+x = 1000.5
+x = 12345.678
+x = 99999.5
+x = 100000.5
+x = 0.001
+x = 0.0001
+x = 1e-5
+x = 1e-10
+x = 1e5+0.5
+x = NaN
+x = Inf
+x = -Inf
+x = 1e300*10
+x = []
+x = zeros(0,3)
+x = zeros(3,0)
+x = 1:0
+x = ''
+x = {}
+x = true
+x = false
+x = 3 > 2
+x = int8(5)
+x = int8(-5)
+x = uint8(200)
+x = int32(100000)
+x = single(pi)
+x = single(1/3)
+x = 3+4i
+x = 3-4i
+x = -3.5+0.25i
+x = 1e5+1i
+x = [1 2 3]
+x = [1;2;3]
+x = [1 2;3 4]
+x = [1 -2 3]
+x = [10 -20 300]
+x = [1 1000]
+x = [1 100000]
+x = [1 1000000]
+x = [1 2.5]
+x = [1 -2.5]
+x = [1 2.5; -3 4]
+x = [0.1 0.22 0.333]
+x = [0.001 0.002]
+x = [0.001 1]
+x = [1e-5 1]
+x = [1e5 1]
+x = [1.5 100000]
+x = [1.5 1000]
+x = [1.5 10000]
+x = [99999.5 1]
+x = [1e10 1]
+x = [1e-10 1]
+x = [NaN 1 2]
+x = [NaN 1.5 2]
+x = [Inf 1 2]
+x = [Inf -Inf]
+x = [1 NaN Inf]
+x = [0.5 NaN]
+x = [1+2i 3-4i]
+x = [1.5+2i 3-4i]
+x = [true false true]
+x = [true;false]
+x = int8([1 2 3])
+x = int8([1;2;3])
+x = int16([100 -200; 3 4])
+x = uint8([1 2;3 4])
+x = single([1.5 2.5])
+x = 'hello'
+x = 'a'
+x = ['abc';'def']
+x = "text"
+x = {1,'a'}
+x = {1,2;3,4}
+x = {[1 2 3], 'abc'; {1}, 2.5}
+x = cell(2,2)
+s.a = 1; s.b = 'x'; s
+s.a = [1 2 3]; s.b = {1,'a'}; s
+s(2).a = 1; s
+f = @(x) x.^2
+f = @sin
+x = 1:20
+x = (1:30)*1.5
+x = rand(3) > 2
+x = magic(4)
+x = magic(4)*100
+x = magic(4)/3
+x = magic(4)*1e5
+x = magic(4)*1e-3
+x = eye(3)
+x = ones(2,3)*0.1
+x = -magic(3)
+x = [1e-3 5e-3 1e-2]
+x = (1:5)'/7
+x = [0.5; 100.25]
+x = [1000.5 2]
+x = [-1000.5 2]
+x = 1:5
+x = 0:0.25:1
+x = linspace(0,1,5)
+x = [1e3 1e-3]
+x = [123456 0.5]
+x = 7/3*[1 10 100 1000]
+x = [1;10;100]*pi
+x = repmat(pi,2,2)
+x = repmat(-pi,2,2)
+x = rand(2,30) > 5
+x = ans
+2+2
+a = 3; a'
+x = 5;
+disp(5)
+disp(-5)
+disp(100)
+disp(12345)
+disp(pi)
+disp(-pi)
+disp(1e5)
+disp(0.001)
+disp(1e-10)
+disp(NaN)
+disp(true)
+disp(int8(5))
+disp(3+4i)
+disp([1 2 3])
+disp([1 2.5])
+disp([1 -2.5])
+disp([1;2])
+disp(magic(3))
+disp([1e5 1])
+disp([0.001 0.002])
+disp('abc')
+disp(['abc';'def'])
+disp({1,2})
+disp([])
+disp(zeros(0,3))
+disp(1:0)
+disp(@sin)
+disp("text")
+x = [1 2;3 4]; disp(x')
+s.a=1; disp(s)
+c={1,'a'}; disp(c)
+format long;; x = pi
+format long;; x = 1/3
+format long;; x = [pi 1]
+format long;; x = single(pi)
+format long;; x = 100.5
+format long;; x = [1.5 2.25]
+format long;; x = 1e5+0.5
+format short e;; x = pi
+format long e;; x = pi
+format short g;; x = pi
+format short g;; x = [pi 1e5 1e-5]
+format long g;; x = pi
+format bank;; x = pi
+format rat;; x = 0.75
+format compact;; x = 5
+format compact;; x = [1 2;3 4]
+format compact;; s.a = 1; s
+format hex;; x = 1
+format +;; x = [1 -1 0]
+fprintf('%d\n', 3)
+fprintf('%d\n', 3.5)
+fprintf('%d\n', pi)
+fprintf('%d\n', -2)
+fprintf('%d\n', 1e10)
+fprintf('%d\n', 2^53)
+fprintf('%d\n', NaN)
+fprintf('%d\n', Inf)
+fprintf('%i\n', 7)
+fprintf('%u\n', 7)
+fprintf('%u\n', -7)
+fprintf('%f\n', pi)
+fprintf('%e\n', pi)
+fprintf('%g\n', pi)
+fprintf('%g\n', 100000)
+fprintf('%g\n', 1000000)
+fprintf('%g\n', 0.0001)
+fprintf('%g\n', 0.00001)
+fprintf('%10.4f|\n', pi)
+fprintf('%-10.4f|\n', pi)
+fprintf('%+d\n', 5)
+fprintf('%05d\n', 42)
+fprintf('%x\n', 255)
+fprintf('%o\n', 8)
+fprintf('%c\n', 'a')
+fprintf('%c\n', 65)
+fprintf('%s\n', 'abc')
+fprintf('%s\n', 65)
+fprintf('%s\n', pi)
+fprintf('%s\n', 3.5)
+fprintf('%d\n', 'a')
+fprintf('%5s|\n', 'ab')
+fprintf('%-5s|\n', 'ab')
+fprintf('%.2s\n', 'abcdef')
+fprintf('%d %d\n', 1, 2, 3)
+fprintf('%d %d\n', [1 2;3 4])
+fprintf('%d\n', [])
+fprintf('hello\n')
+fprintf('%%|\n')
+fprintf('\\|\n')
+fprintf("a\tb\n")
+fprintf('a\tb\n')
+fprintf(1, '%d\n', 5)
+fprintf('%d, ', [1 2 3]); fprintf('\n')
+fprintf('%s: %d\n', 'a', 1, 'b', 2)
+fprintf('%d\n', true)
+fprintf('%f\n', int8(5))
+fprintf('%d\n', int8(5))
+fprintf('%.3d\n', 5)
+fprintf('%5.1f%%\n', 45.678)
+fprintf('%e\n', 0)
+fprintf('%g\n', 0)
+fprintf('%g\n', 123456789)
+fprintf('%G\n', 1e-10)
+fprintf('%E\n', 12345.6789)
+fprintf('%bx\n', 1)
+sprintf('%d', 3)
+sprintf('%d', 3.5)
+sprintf('%s', 'abc')
+sprintf('%d,', [1 2 3])
+sprintf('%.2f', pi)
+sprintf('%5.1f', pi)
+x = sprintf('a\nb')
+x = sprintf('%c%c%c', 72, 105, 33)
+num2str(pi)
+num2str(3)
+num2str(-3)
+num2str(1e10)
+num2str(123456789)
+num2str(1.23456789)
+num2str(0.1)
+num2str(100.5)
+num2str(1e-5)
+num2str(1e5)
+num2str(pi, 8)
+num2str(pi, '%10.5f')
+num2str([1 2 3])
+num2str([1.5 2.5])
+num2str([1 2;3 4])
+num2str(1+2i)
+num2str(true)
+num2str('abc')
+num2str(int8(5))
+num2str(NaN)
+num2str(Inf)
+num2str(-0.5)
+num2str(1/3)
+num2str(12345.6789)
+num2str(99999.5)
+num2str([0.1 0.22 0.333])
+num2str([1 10 100])
+num2str([1;22;333])
+mat2str([1 2;3 4])
+mat2str([1.5 2])
+mat2str(pi)
+mat2str(pi, 4)
+mat2str([true false])
+mat2str('abc')
+mat2str([])
+mat2str([1+2i 3])
+mat2str(int8([1 2]))
+int2str(2.7)
+int2str(-2.5)
+int2str(3.5)
+disp(num2str(pi, 10))
+str2num('[1 2 3]')
+str2double('3.5')
+str2double('abc')
+str2double('1e3')
+str2double({'1','x'})
+x = round(2.5)
+x = round(-2.5)
+x = round(0.5)
+x = fix(-2.7)
+x = mod(-1,3)
+x = mod(5,0)
+x = rem(-1,3)
+x = mod(5.5,2)
+x = idivide(int32(7), int32(2))
+x = idivide(int32(7), int32(2), 'floor')
+x = int32(7)/int32(2)
+x = int8(127)+int8(1)
+x = int8(-128)-int8(1)
+x = uint8(5)-uint8(10)
+x = int8(5)*2.6
+x = int8(5)/int8(2)
+x = 5/0
+x = -5/0
+x = 0/0
+x = 1e308*10
+x = bitand(12,10)
+x = bitshift(1,3)
+x = floor(-0.5)
+x = sign(-3)
+x = sqrt(-4)
+x = (-8)^(1/3)
+x = log(-1)
+x = log(0)
+x = exp(1)
+x = 2^0.5
+x = 10^-2
+x = 1e3
+x = 0.1+0.2
+x = 0.1+0.2 == 0.3
+x = abs(0.1+0.2-0.3) < eps
+x = eps
+x = realmax
+x = realmin
+x = intmax
+x = intmin
+x = intmax('uint8')
+x = flintmax
+x = pi*1e5
+x = pi/1e5
+x = [pi*1e5 1]
+x = 1/7
+x = 22/7
+x = factorial(10)
+x = factorial(20)
+x = nchoosek(5,2)
+x = primes(30)
+x = cumsum(1:5)
+x = cumprod(1:10)
+x = sum([1 2;3 4])
+x = sum([1 2;3 4],2)
+x = mean([1 2;3 4])
+x = std([1 2 3 4])
+x = var([1 2 3 4])
+x = median([3 1 2])
+x = max([1 5 3])
+x = max([1 5; 7 2])
+x = min([4 2 8],[],2)
+x = sort([3 1 2],'descend')
+x = find([0 1 0 1])
+x = any([0 0 1])
+x = all([1 1 0])
+x = cross([1 0 0],[0 1 0])
+x = dot([1 2 3],[4 5 6])
+x = kron([1 2],[1;1])
+x = det(magic(3))
+x = inv([1 2;3 4])
+x = [1 2;3 4]\[5;6]
+x = rank(magic(4))
+x = trace(magic(3))
+x = norm([3 4])
+x = norm(magic(3))
+x = eig([2 0;0 3])
+x = eig([0 1;-1 0])
+x = svd([1 2;3 4])
+x = [1 2;3 4]^2
+x = [1 2;3 4].^2
+x = 2.^[1 2 3]
+x = [1 2 3]'
+x = [1 2 3].'
+x = [1+2i 3]'
+x = [1+2i 3].'
+x = polyfit([1 2 3],[2 4 6],1)
+x = polyval([1 0 -1],2)
+x = roots([1 -3 2])
+x = conv([1 1],[1 -1])
+x = interp1([1 2 3],[10 20 30],2.5)
+x = trapz([1 2 3])
+x = diff([1 4 9 16])
+x = prod([1 2 3 4])
+x = floor(log10(12345))
+x = numel(zeros(3,4))
+x = size(zeros(3,4))
+[r,c] = size(zeros(3,4))
+x = length(zeros(3,7))
+x = ndims(zeros(3,4))
+x = zeros(2,2,2)
+x = ones(2,3,2)
+x = cat(3,[1 2],[3 4])
+x = reshape(1:8,2,2,2)
+x = squeeze(ones(1,1,3))
+x = strcat('a','b')
+x = [65 66 67]
+x = char([65 66 67])
+x = double('A')
+x = upper('abc')
+x = strrep('hello','l','L')
+x = strsplit('a,b,c',',')
+x = strjoin({'a','b'},'-')
+x = regexprep('abc123','\d','X')
+x = strtrim('  ab  ')
+x = fliplr([1 2 3])
+x = length('hello')
+x = strcmp('a','a')
+x = isempty([])
+x = ischar('a')
+x = class(1)
+x = class('a')
+x = class(true)
+x = class(int8(1))
+x = class({})
+x = class(@sin)
+x = class(struct())
+x = class(1:3)
+x = datestr(0)
+x = numel('hello world')
+x = repmat('ab',1,3)
+x = ['abc', 'def']
+x = ['abc'; 'xyz']
+x = blanks(3)
+x = isspace('a b')
+x = lower('ABC')
+x = fliplr('abc')
+x = sum('abc')
+x = 'a' + 1
+x = ['a' 66]
+x = 1:3 == [1 5 3]
+x = ~[1 0 1]
+x = xor(true,false)
+x = true + true
+x = class(true + true)
+x = 5 & 3
+x = isequal([1 2],[1 2])
+x = isnan([1 NaN])
+x = isinf([1 Inf])
+x = nnz([1 0 2])
+x = cumsum([1 2;3 4],2)
+x = triu(magic(3))
+x = tril(magic(3))
+x = diag([1 2 3])
+x = diag(magic(3))'
+x = circshift(1:5,2)
+x = unique([3 1 2 1 3])
+x = ismember(2,[1 2 3])
+x = setdiff([1 2 3 4],[2 4])
+x = union([1 2],[2 3])
+x = intersect([1 2 3],[2 3 4])
+x = histc([1 2 2 3],1:3)
+x = accumarray([1;2;1],[10;20;30])
+x = floor(linspace(0,10,4))
+x = rot90([1 2;3 4])
+x = flipud([1;2;3])
+x = mean(magic(4))
+x = mean(magic(4),2)
+x = mean(magic(4)(:))
+x = round(pi*100)/100
+x = round(123.456,1)
+x = round(-0.4)
+x = jet(4)
+x = jet(7)
+x = parula(3)
+x = gray(3)
+x = hot(4)
+x = hsv(3)
+x = cool(3)
+x = bone(3)
+x = copper(3)
+x = autumn(3)
+x = spring(3)
+x = summer(3)
+x = winter(3)
+x = pink(3)
+x = hot(8)
+x = jet(64); x(1:3,:)
+x = parula(64); x(1:3,:)
+x = parula(64); x(end,:)
+x = parula(64); x(32,:)
+t = table([1;2],{'a';'b'}); t
+t = table([1.5;2],[3;4],'VariableNames',{'x','y'}); t
+x = containers.Map(); x('a') = 1; x
+x = struct('a',{1,2,3}); x
+x = struct('a',1,'b','t')
+x = {1,'a';[1 2 3],{2}}
+x = {@sin, 'abc'}
+x = {[]}
+x = {zeros(0,3)}
+x = {int8(5), true}
+x = {1+2i}
+x = {[1 2;3 4]}
+x = {1.5}
+x = {-1}
+x = {'abc'; 'de'}
+x = {1:20}
+x = {struct('a',1)}
+x = {{1,2},{3}}
+x = linspace(0,1,12)
+x = (1:12)*1000.5
+x = rand(3,40) > 2
+x = 1:40
+x = (1:25)'*0.1; x'
+x = (1:11)*0.1
+x = int8(1:30)
+x = repmat('a',1,100)
+x = [1e15 1]
+x = [1e15 1.5]
+x = 123456.789
+x = 0.000123456
+x = [0.000123456 1]
+x = 1234567
+x = 1234567.89
+x = -1234567.89
+x = [1 2;3 4]*1e6
+x = [1 2;3 4]*1e-6
+x = [0.1 0.25]*1e5
+x = 100*[1.5 2.5]
+x = 1000*[1.5 2.5]
+x = 10000*[1.5 2.5]
+x = 100000*[1.5 2.5]
+x = [5 NaN 3]'
+x = [0.5 Inf]
+x = -[0.5 Inf]
+x = [1 -Inf 3]
+x = [-1.5 2.5]
+x = [-100 2.5]
+x = [-0.001 1]
+x = -[1 2;3 4]
+x = [0 0 0]
+x = [0 0.5]
+x = zeros(2)
+x = 0
+x = -0
+x = 0.0
+x = [1e-20 1]
+x = [3 4]*1i
+x = 1i
+x = -1i
+x = 0.5i
+x = 1e6i
+x = [1+1e-5i 2]
