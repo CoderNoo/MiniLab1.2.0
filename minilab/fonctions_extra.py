@@ -1014,7 +1014,7 @@ def _shading(it, a, n):
     ax = it.figures.axes()
     for coll in ax.collections:                         # faceted garde le quadrillage noir de surf ; flat et interp l'enlèvent
         try:
-            coll.set_edgecolor("#000000" if mode == "faceted" else "none")
+            coll.set_edgecolor("#3a4458" if mode == "faceted" else "none")
         except Exception:
             pass
     it.figures.dirty.add(it.figures.current)

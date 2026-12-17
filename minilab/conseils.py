@@ -34,6 +34,60 @@ ADVICE = [
 def advice(message):
     return next((tip for pattern, tip in ADVICE if re.search(pattern, message)), "")
 
+import re as _re
+
+_MATLAB_REGLES = [
+    (_re.compile(r"\b(endif|endwhile|endfor|endfunction|endswitch|end_try_catch|end_unwind_protect)\b"),
+     "Matlab ne connaît pas cette fin de bloc : écrivez simplement « end »."),
+    (_re.compile(r"!="), "Matlab refuse « != » : écrivez « ~= »."),
+    (_re.compile(r"(?<![\w.])printf\s*\("), "Matlab n'a pas « printf » : écrivez « fprintf »."),
+    (_re.compile(r"\b\w+\s*(\+\+|--)\s*(;|$)"), "Matlab n'a pas « ++ » ni « -- » : écrivez « i = i + 1 »."),
+    (_re.compile(r"[A-Za-z_]\w*\s*(\+=|-=|\*=|/=)"), "Matlab n'a pas « += », « -= », « *= » ni « /= » : écrivez « x = x + … »."),
+    (_re.compile(r"\)\("), "Matlab refuse deux parenthèses collées sur un tableau, comme « magic(4)(2) » : passez par une variable."),
+    (_re.compile(r"\b(unwind_protect|do\s*$|until\b)"), "Cette structure existe sous Octave mais pas sous Matlab."),
+]
+
+
+def _sans_textes(ligne):
+    """Remplace les textes entre quotes par des espaces et coupe au commentaire « % » ; la quote de transposition n'est pas un texte."""
+    sortie, i, n, prec = [], 0, len(ligne), ""
+    while i < n:
+        c = ligne[i]
+        if c == "%":
+            break
+        if c == '"' or (c == "'" and not (prec.isalnum() or prec in "_)]}'.")):
+            fin = c
+            j = i + 1
+            while j < n:
+                if ligne[j] == fin:
+                    if j + 1 < n and ligne[j + 1] == fin:
+                        j += 2
+                        continue
+                    break
+                j += 1
+            sortie.append(" " * (min(j, n - 1) - i + 1))
+            i, prec = j + 1, "'"
+            continue
+        sortie.append(c)
+        if not c.isspace():
+            prec = c
+        i += 1
+    return "".join(sortie)
+
+
+def matlab_incompatible(code):
+    """Avertissements : ce que MiniLab accepte mais que Matlab refuserait, pour qu'un fichier MiniLab s'ouvre aussi dans Matlab."""
+    avis = []
+    for numero, ligne in enumerate(code.splitlines(), 1):
+        brut = _sans_textes(ligne)
+        if "#" in brut:
+            avis.append({"severity": "warning", "line": numero, "message": "Matlab n'accepte pas « # » pour un commentaire : écrivez « % »."})
+            brut = brut.split("#", 1)[0]
+        for motif, message in _MATLAB_REGLES:
+            if motif.search(brut):
+                avis.append({"severity": "warning", "line": numero, "message": message})
+    return avis[:20]
+
 
 def check(it, code, path=None, libs=None):
     """Retourne les problèmes visibles sans exécuter le code."""
@@ -47,7 +101,7 @@ def check(it, code, path=None, libs=None):
     except RecursionError:
         return [{"severity": "error", "line": 1, "message": "Expression trop imbriquée."}]
     try:
-        return unknown_names(it, body, functions, path, libs, libs)
+        return sorted(unknown_names(it, body, functions, path, libs, libs) + matlab_incompatible(code), key=lambda p: p["line"])[:40]
     except RecursionError:
         return []
 

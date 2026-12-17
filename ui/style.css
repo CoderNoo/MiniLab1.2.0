@@ -653,5 +653,5 @@ button.primary:active:not(:disabled),button.run:active:not(:disabled){transform:
 #history li.empty{padding:12px 14px}
 @media(max-width:1150px){#top{flex-wrap:nowrap}#menu{flex:1 1 0;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}#menu::-webkit-scrollbar{display:none}#status{display:none}}
 @media(max-width:760px){#top strong{display:none}}
-#figView{background:#f0f0f0}
+#figView{background:#fff}
 #figures{top:112px;right:24px}

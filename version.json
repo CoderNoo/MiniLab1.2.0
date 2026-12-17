@@ -1,15 +1,16 @@
 {
  "version": "1.3.2",
- "notes": "Affichage et graphiques fidèles à Matlab ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés ; animation d'onglet corrigée",
+ "notes": "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés",
  "changes": [
   "[corrigé] Onglets : L'animation de l'onglet ne se rejoue plus à chaque modification de l'éditeur.",
   "[amélioré] Lancer sans enregistrer : Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous ».",
   "[amélioré] Noms de fichiers : Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.",
   "[amélioré] Erreurs : Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.",
   "[amélioré] Barre du haut : Le bouton Exécuter reste sur la même ligne, même sur écran étroit.",
-  "[amélioré] Graphiques : Couleurs, axes encadrés, graduations vers l'intérieur, résolution plus fine, jet et parula, commande shading.",
+  "[amélioré] Graphiques : Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading.",
   "[amélioré] Fenêtre des figures : Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur.",
   "[amélioré] Affichage des résultats : Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab.",
+  "[nouveau] Compatibilité Matlab : MiniLab signale dans l'éditeur ce que Matlab refuserait (#, !=, printf, endif, ++, +=, magic(4)(2)).",
   "[amélioré] Fichiers .m : Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème."
  ]
 }

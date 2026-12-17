@@ -1369,7 +1369,7 @@ def _load(it, args, nargout):
 
 # ------------------------------------------------------------------ graphiques
 RENDER_DPI = 200                      # l'image envoyée à l'écran fait deux fois la taille affichée (100 dpi)
-FOND_FIGURE = "#f0f0f0"               # gris de la fenêtre de figure de Matlab ; les fichiers enregistrés restent sur fond blanc
+FOND_FIGURE = "#ffffff"               # fond des figures : blanc, identique à celui des fichiers enregistrés
 PARULA = [(0.2422, 0.1504, 0.6603), (0.2810, 0.3228, 0.9579), (0.1786, 0.5289, 0.9682), (0.0689, 0.6948, 0.8394),
           (0.2161, 0.7843, 0.5923), (0.6720, 0.7793, 0.2227), (0.9970, 0.7659, 0.2199), (0.9769, 0.9839, 0.0805)]
 _STYLE_OK = []
@@ -1390,26 +1390,28 @@ def jet_colors(m):
 
 
 def style_matlab():
-    """Donne aux graphiques l'allure de Matlab : couleurs, axes encadrés, graduations vers l'intérieur, grille discrète."""
+    """Style graphique propre à MiniLab (les commandes restent celles de Matlab) : palette validée
+    daltoniens, axes ouverts, grille en filet, traits de 2 px, légende sans cadre."""
     if _STYLE_OK:
         return
     import matplotlib
     from matplotlib.colors import LinearSegmentedColormap, ListedColormap
-    encre = "#262626"
+    encre, discret, filet, axe = "#1c2330", "#5d6a80", "#e7ebf2", "#c2c9d6"
     matplotlib.rcParams.update({
-        "axes.prop_cycle": matplotlib.cycler(color=["#0072BD", "#D95319", "#EDB120", "#7E2F8E", "#77AC30", "#4DBEEE", "#A2142F"]),
+        "axes.prop_cycle": matplotlib.cycler(color=["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]),
         "figure.facecolor": FOND_FIGURE, "axes.facecolor": "white", "savefig.facecolor": "white",
-        "axes.edgecolor": encre, "axes.linewidth": 0.6, "axes.labelcolor": encre, "text.color": encre,
-        "xtick.color": encre, "ytick.color": encre, "xtick.direction": "in", "ytick.direction": "in",
-        "xtick.top": True, "ytick.right": True, "xtick.major.size": 3.5, "ytick.major.size": 3.5,
-        "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.visible": False,
-        "axes.grid": False, "grid.color": encre, "grid.alpha": 0.15, "grid.linewidth": 0.6, "grid.linestyle": "-",
-        "axes.axisbelow": False, "axes.autolimit_mode": "round_numbers", "axes.xmargin": 0, "axes.ymargin": 0,
-        "axes.titleweight": "bold", "axes.titlesize": 11, "axes.labelsize": 10, "axes.titlepad": 8,
-        "font.size": 10, "font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"],
-        "lines.linewidth": 1.2, "lines.markersize": 6, "legend.frameon": True, "legend.fancybox": False,
-        "legend.edgecolor": encre, "legend.framealpha": 1.0, "legend.fontsize": 9, "legend.borderpad": 0.5,
-        "image.cmap": "parula", "figure.dpi": 100, "patch.linewidth": 0.6, "axes.unicode_minus": True,
+        "axes.edgecolor": axe, "axes.linewidth": 0.9, "axes.labelcolor": discret, "text.color": encre,
+        "xtick.color": discret, "ytick.color": discret, "xtick.direction": "out", "ytick.direction": "out",
+        "xtick.top": False, "ytick.right": False, "xtick.major.size": 4, "ytick.major.size": 4,
+        "xtick.major.width": 0.9, "ytick.major.width": 0.9, "xtick.minor.visible": False,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.grid": True, "grid.color": filet, "grid.alpha": 1.0, "grid.linewidth": 0.8, "grid.linestyle": "-",
+        "axes.axisbelow": True, "axes.autolimit_mode": "round_numbers", "axes.xmargin": 0, "axes.ymargin": 0.03,
+        "axes.titleweight": "bold", "axes.titlesize": 12, "axes.titlelocation": "left", "axes.labelsize": 10, "axes.titlepad": 12,
+        "font.size": 10, "font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"],
+        "lines.linewidth": 2, "lines.markersize": 7, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round",
+        "legend.frameon": False, "legend.fontsize": 9.5, "legend.borderpad": 0.4, "legend.labelcolor": encre,
+        "image.cmap": "parula", "figure.dpi": 100, "patch.linewidth": 0.8, "axes.unicode_minus": True,
     })
     for axe in "xyz":                                   # panneaux des graphiques 3D : blancs comme dans Matlab
         try:

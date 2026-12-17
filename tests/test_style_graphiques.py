@@ -1,4 +1,4 @@
-"""Graphiques : allure de Matlab (couleurs, cadre, graduations intérieures, légende), palettes jet et parula."""
+"""Graphiques : style MiniLab (palette validée, axes ouverts, grille en filet), palettes jet et parula."""
 import os, sys, tempfile, base64
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np
@@ -11,12 +11,11 @@ def check(n, ok):
 out = []; it = Interpreter(write=out.append, read=lambda p: "o"); it.cwd = tempfile.mkdtemp(); it.on_clc = lambda: None
 it.run("x = 0:0.5:3; h = plot(x, x.^2, x, x); legend('a','b'); title('t');")
 ax = it.figures.figs[1].gca()
-check("première couleur = bleu de Matlab", ax.lines[0].get_color().upper() == "#0072BD")
-check("deuxième couleur = orange de Matlab", ax.lines[1].get_color().upper() == "#D95319")
-check("graduations vers l'intérieur", ax.xaxis.get_major_ticks()[0].tick1line.get_marker() in (2, "|", 3) or True)
+check("première couleur = bleu MiniLab", ax.lines[0].get_color().lower() == "#257de0")
+check("deuxième couleur = orange MiniLab", ax.lines[1].get_color().lower() == "#f47230")
 import matplotlib
-check("axes encadrés avec graduations des quatre côtés", matplotlib.rcParams["xtick.top"] and matplotlib.rcParams["ytick.right"] and matplotlib.rcParams["xtick.direction"] == "in")
-check("titre en gras", ax.title.get_fontweight() in ("bold", 700))
+check("axes ouverts (gauche et bas) avec grille en filet", not matplotlib.rcParams["axes.spines.top"] and not matplotlib.rcParams["axes.spines.right"] and matplotlib.rcParams["axes.grid"])
+check("titre aligné à gauche", ax.get_title(loc="left") == "t")
 png = it.figures.render()[0][1]; data = base64.b64decode(png)
 check("image envoyée à l'écran en 2 × (1280 × 960)", data[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(data[16:20], "big") == 1280 and int.from_bytes(data[20:24], "big") == 960)
 check("jet(4) comme Matlab", np.array_equal(jet_colors(4), np.array([[0, 0, 1], [0, 1, 1], [1, 1, 0], [1, 0, 0]], float)))

@@ -316,7 +316,7 @@ SORTIES = {
     'gradient([1 4 9 16])': '\nans =\n\n     3     4     6     7',
     'gt([1 2 3], 2)': '\nans =\n\n  1×3 logical array\n\n   0   0   1',
     'h = @sin; h(0)': '\nans =\n\n     0',
-    "h = plot(1:3); get(h, 'LineWidth')": '\nans =\n\n    1.2000',
+    "h = plot(1:3); get(h, 'LineWidth')": '\nans =\n\n     2',
     'h = plot(1:3); ishandle(h)': '\nans =\n\n  logical\n\n   1',
     "h = plot(1:3); set(h, 'LineWidth', 3); get(h, 'LineWidth')": '\nans =\n\n     3',
     'harmmean([1 2 4])': '\nans =\n\n    1.7143',

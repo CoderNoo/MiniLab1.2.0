@@ -888,7 +888,7 @@ def surface_data(a, name):
     return x, y, z
 
 
-builtin("surf", "surf(X, Y, Z)")(lambda it, a, n: axes3d(it).plot_surface(*surface_data(a, "surf"), cmap="parula", edgecolor="#000000", linewidth=0.3) and None)
+builtin("surf", "surf(X, Y, Z)")(lambda it, a, n: axes3d(it).plot_surface(*surface_data(a, "surf"), cmap="parula", edgecolor="#3a4458", linewidth=0.25) and None)
 builtin("mesh", "mesh(X, Y, Z)")(lambda it, a, n: axes3d(it).plot_wireframe(*surface_data(a, "mesh"), rstride=1, cstride=1, linewidth=0.8) and None)
 
 
