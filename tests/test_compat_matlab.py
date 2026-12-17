@@ -46,7 +46,7 @@ CASES=[
 ("disp(class(1:3)); disp(rms([3 4]))","double\n    3.5355\n"),
 ("function r=two(a,b,varargin)\nr=1;\nend\ndisp(nargin('two'))","    -3\n"),
 ("function varargout=vv()\nvarargout{1}=1;\nend\ndisp(nargout('vv'))","    -1\n"),
-("format long\nx=1/3\nformat short\ny=1/3","x = 0.333333333333333\ny = 0.3333\n"),
+("format long\nx=1/3\nformat short\ny=1/3","\nx =\n\n   0.333333333333333\n\n\ny =\n\n    0.3333\n\n"),
 ("x=-0.5; fprintf('%d\\n',round(x))","-1\n"),
 ("a.b=1; a.c='t'; disp(isfield(a,'c')); disp(numfields(a))","     1\n     2\n"),
 ("disp(corrcoef([1 2 3],[2 4 7]))","    1.0000    0.9934\n    0.9934    1.0000\n"),

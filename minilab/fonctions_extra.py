@@ -1008,10 +1008,20 @@ def _zlim(it, a, n):
 
 @builtin("shading", "shading interp")
 def _shading(it, a, n):
+    mode = as_text(a[0]).lower() if a else "faceted"
+    if mode not in ("faceted", "flat", "interp"):
+        raise MError("shading : choisissez faceted, flat ou interp.")
+    ax = it.figures.axes()
+    for coll in ax.collections:                         # faceted garde le quadrillage noir de surf ; flat et interp l'enlèvent
+        try:
+            coll.set_edgecolor("#000000" if mode == "faceted" else "none")
+        except Exception:
+            pass
+    it.figures.dirty.add(it.figures.current)
     return None
 
 
-_CMAPS = {"parula": "viridis", "jet": "jet", "hot": "hot", "gray": "gray", "cool": "cool", "spring": "spring",
+_CMAPS = {"parula": "parula", "jet": "jet", "hot": "hot", "gray": "gray", "cool": "cool", "spring": "spring",
           "summer": "summer", "autumn": "autumn", "winter": "winter", "bone": "bone", "copper": "copper",
           "hsv": "hsv", "viridis": "viridis", "turbo": "turbo", "pink": "pink"}
 
@@ -1021,6 +1031,11 @@ def _cmap_function(label, mpl_name):
     def f(it, a, n):
         import matplotlib
         count = int(scalar(a[0])) if a else 64
+        if label == "jet":
+            from .fonctions import jet_colors
+            return num(jet_colors(count))
+        from .fonctions import style_matlab
+        style_matlab()
         return num(np.asarray(matplotlib.colormaps[mpl_name](np.linspace(0, 1, count))[:, :3], dtype=float))
     return f
 
@@ -1039,13 +1054,15 @@ def _colormap(it, a, n):
             raise MError("colormap attend un nom ou une matrice à 3 colonnes (rouge, vert, bleu entre 0 et 1).")
         cmap = matplotlib.colors.ListedColormap(np.clip(m.astype(float), 0, 1))
     else:
-        name = as_text(a[0]).lower() if a else "viridis"
+        name = as_text(a[0]).lower() if a else "parula"
         cmap = _CMAPS.get(name, name)
+        from .fonctions import style_matlab
+        style_matlab()
     try:
         for obj in list(ax.images) + list(ax.collections):
             obj.set_cmap(cmap)
     except ValueError:
-        raise MError(f"colormap : « {name} » inconnu (essayez jet, parula→viridis, hot, gray, cool).")
+        raise MError(f"colormap : « {name} » inconnu (essayez jet, parula, hot, gray, cool).")
     it.figures.dirty.add(it.figures.current)
 
 

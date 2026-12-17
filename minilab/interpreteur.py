@@ -915,8 +915,13 @@ class Interpreter:
 
     def call_file(self, name, path, args, nargout):
         try:
-            with open(path, encoding="utf-8-sig", errors="replace") as f:
-                source = f.read()
+            with open(path, "rb") as f:                 # un .m écrit par Matlab sous Windows peut être en cp1252 (accents des commentaires)
+                raw = f.read()
+            try:
+                source = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                source = raw.decode("cp1252", errors="replace")
+            source = source.replace("\r\n", "\n").replace("\r", "\n")
             body, functions = parse(source)
         except MError as e:
             e.file = e.file or name + ".m"

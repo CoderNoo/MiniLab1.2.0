@@ -251,20 +251,25 @@ def fmt_array(a, long=False, compact=False):
             top, low = finite.max(), finite[finite > 0].min() if np.any(finite > 0) else 0
             if top >= 1e3 and fmt == "short" and (low == 0 or top / low < 1e5):
                 scale = 10.0 ** int(np.floor(np.log10(top)))
-                prefix = f"  1.0e{int(np.log10(scale)):+03d} *\n"
+                prefix = f"   1.0e{int(np.log10(scale)):+03d} *\n"
             elif low and top / low >= 1e5 or top >= 1e5:
                 fmt = "short e" if fmt == "short" else "long e"
     if is_int(a):
         cells = [[str(int(x)) for x in row] for row in shown]
     else:
         cells = [[fmt_scalar(x, fmt, scale, not whole) if a.dtype != bool else str(int(x)) for x in row] for row in shown]
-    widths = [max(len(r[j]) for r in cells) for j in range(len(cells[0]))]
-    whole_numbers = a.dtype == bool or is_int(a) or whole and all(re.fullmatch(r"-?\d+", c) for r in cells for c in r)
-    w = max(6, max(widths) + 3) if whole_numbers else max(widths) + (4 if fmt == "short" else 3)
+    widths = [max(len(r[j].lstrip("-")) for r in cells) for j in range(len(cells[0]))]
+    whole_numbers = a.dtype == bool or is_int(a) or whole and all(re.fullmatch(r"-?\d+|-?NaN|-?Inf", c) for r in cells for c in r)
+    if a.dtype == bool:
+        w = max(widths) + 3
+    elif is_int(a):
+        w = max(widths) + 2
+    else:
+        w = max(6, max(widths) + 3) if whole_numbers else max(widths) + (4 if fmt == "short" else 3)
     if fmt in ("hex", "+", "bank", "rat", "short g", "long g"):
         w = max(widths) + 3
     per = max(1, 80 // w)
-    out = [prefix.rstrip("\n")] if prefix else []
+    out = [prefix.rstrip("\n"), ""] if prefix else []
     for start in range(0, shown.shape[1], per):
         if shown.shape[1] > per:
             out.append(f"  Colonnes {start + 1} à {min(start + per, shown.shape[1])}")
@@ -353,32 +358,101 @@ def cell_rows(v, long=False):
     return "\n".join("    " + "    ".join("{" + row[j].ljust(widths[j]) + "}" for j in range(len(row))) for row in inner)
 
 
+def class_header(v):
+    """Ligne d'en-tête que Matlab ajoute pour les logiques, entiers, single et tableaux vides (sinon « »)."""
+    if not isinstance(v, np.ndarray):
+        return ""
+    r, c = (v.shape + (1, 1))[:2] if v.ndim >= 2 else (1, v.size)
+    kind = "row vector" if r == 1 else "column vector" if c == 1 else "matrix"
+    if v.size == 0 and (r or c):
+        return f"  {r}×{c} empty {'logical' if v.dtype == bool else v.dtype.name if is_int(v) or v.dtype == np.float32 else 'double'} {kind}"
+    if v.dtype == bool:
+        return "  logical" if v.size == 1 else f"  {r}×{c} logical array"
+    if is_int(v) or v.dtype == np.float32:
+        cls = "single" if v.dtype == np.float32 else v.dtype.name
+        return f"  {cls}" if v.size == 1 else f"  {r}×{c} {cls} {kind}"
+    return ""
+
+
+def _assemble(name, header, body, compact):
+    """Mise en page de Matlab : ligne vide, « x = », ligne vide, valeur, ligne vide (format loose) ou sans lignes vides (format compact)."""
+    if compact:
+        return f"{name} =\n" + (header + "\n" if header else "") + body
+    return f"\n{name} =\n\n" + (header + ("\n\n" if body else "\n") if header else "") + (body + "\n" if body else "")
+
+
+def _scalar_body(x, dtype, long):
+    """Valeur seule : Matlab n'utilise jamais le facteur « 1.0e+03 * » pour un scalaire."""
+    fmt = kind_of(long)
+    if dtype == bool:
+        return "   " + str(int(x))
+    if np.issubdtype(dtype, np.integer):
+        return "  " + str(int(x))
+    if np.iscomplexobj(x) and x.imag != 0 and fmt in ("short", "long"):
+        digits = 4 if fmt == "short" else 15
+        def part(t):
+            if not np.isfinite(t) or abs(t) >= 1e5 or (t and abs(t) < 1e-3):
+                return f"{t:.{digits}e}" if np.isfinite(t) else fmt_scalar(t, fmt)
+            return f"{t:.{digits}f}"
+        re_, im_ = part(float(x.real)), part(abs(float(x.imag)))
+        return f"{re_.rjust(len(re_.lstrip('-')) + 3)} {'+' if x.imag >= 0 else '-'} {im_}i"
+    text = fmt_scalar(x, long)
+    plain = text.lstrip("-")
+    if re.fullmatch(r"\d+|NaN|Inf", plain):
+        return text.rjust(max(6, len(plain) + 3))
+    return text.rjust(len(plain) + (3 if "e" in plain else 4 if fmt == "short" else 3))
+
+
 def display(v, name=None, long=False, compact=False):
-    head = f"{name} =" if name else ""
+    """Texte affiché pour une valeur, comme dans la fenêtre de commande de Matlab (sans le retour à la ligne final)."""
+    header = ""
     if isinstance(v, np.ndarray):
-        if v.size == 1:
-            s = str(int(v.flat[0])) if v.dtype == bool else fmt_scalar(v.flat[0], long)
-            return f"{head} {s}" if name else f"   {s}"
-        body = fmt_array(v, long)
+        header = class_header(v)
+        if v.size == 0 and header:
+            body = ""
+        elif v.size == 1:
+            body = _scalar_body(v.reshape(-1)[0], v.dtype, long)
+        else:
+            body = fmt_array(v, long)
     elif isinstance(v, Char):
-        if v.a.shape[0] <= 1:
-            return f"{head} {v.text()}" if name else v.text()
-        body = "\n".join(v.lines())
+        if v.a.size == 0:
+            header = f"  {v.a.shape[0]}×{v.a.shape[1]} empty char array" if v.a.shape[0] or v.a.shape[1] else ""
+            body = "" if header else "    ''"
+        elif v.a.shape[0] == 1:
+            if not name:
+                return v.text()
+            body = f"    '{v.text()}'"
+        else:
+            if not name:
+                return "\n".join(v.lines())
+            header = f"  {v.a.shape[0]}×{v.a.shape[1]} char array"
+            body = "\n".join(f"    '{line}'" for line in v.lines())
     elif isinstance(v, StructArray):
         r, c = v.a.shape
         fields = v.a.flat[0].f if v.a.size else {}
-        body = f"  {r}x{c} struct array with fields:\n" + "\n".join(f"    {k}" for k in fields)
+        header = f"  {r}×{c} struct array with fields:"
+        body = "\n".join(f"    {k}" for k in fields)
     elif isinstance(v, Cell):
         r, c = v.a.shape
-        body = (cell_rows(v, long) if not name else f"  {r}×{c} cell array\n\n" + cell_rows(v, long)) if v.a.size else f"  {r}×{c} cell array" if r or c else "     {}"
+        if v.a.size:
+            header = f"  {r}×{c} cell array" if name else ""
+            body = cell_rows(v, long)
+        else:
+            header, body = (f"  {r}×{c} cell array", "") if r or c else ("", "     {}")
     elif isinstance(v, TableObj):
         body = table_text(v, long)
     elif isinstance(v, ParserObj):
-        body = f"  inputParser with properties:\n\n      FunctionName: {v.function_name or '(aucun)'}\n    KeepUnmatched: {'true' if v.keep_unmatched else 'false'}\n"
+        header = "  inputParser with properties:"
+        body = f"      FunctionName: {v.function_name or '(aucun)'}\n    KeepUnmatched: {'true' if v.keep_unmatched else 'false'}"
     elif isinstance(v, MapObj):
-        body = f"  containers.Map with properties:\n\n      Count: {len(v.d)}\n    KeyType: {v.key_type}\n  ValueType: {v.value_type}\n"
+        header = "  containers.Map with properties:"
+        body = f"      Count: {len(v.d)}\n    KeyType: {v.key_type}\n  ValueType: {v.value_type}"
     elif isinstance(v, Struct):
+        header = "  struct with fields:"
         body = "\n".join(f"    {k}: {summary(x, long)}" for k, x in v.f.items())
+    elif isinstance(v, Func):
+        header = "  function_handle with value:"
+        body = "    " + summary(v)
     else:
         body = "    " + summary(v)
-    return (f"{head}\n{body}" if compact else f"{head}\n{body}\n") if name else body
+    return _assemble(name, header, body, compact) if name else body

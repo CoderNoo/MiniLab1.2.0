@@ -1368,6 +1368,72 @@ def _load(it, args, nargout):
 
 
 # ------------------------------------------------------------------ graphiques
+RENDER_DPI = 200                      # l'image envoyée à l'écran fait deux fois la taille affichée (100 dpi)
+FOND_FIGURE = "#f0f0f0"               # gris de la fenêtre de figure de Matlab ; les fichiers enregistrés restent sur fond blanc
+PARULA = [(0.2422, 0.1504, 0.6603), (0.2810, 0.3228, 0.9579), (0.1786, 0.5289, 0.9682), (0.0689, 0.6948, 0.8394),
+          (0.2161, 0.7843, 0.5923), (0.6720, 0.7793, 0.2227), (0.9970, 0.7659, 0.2199), (0.9769, 0.9839, 0.0805)]
+_STYLE_OK = []
+
+
+def jet_colors(m):
+    """Palette jet(m) calculée comme le fait jet.m de Matlab."""
+    n = int(np.ceil(m / 4))
+    u = np.concatenate([np.arange(1, n + 1) / n, np.ones(max(n - 1, 0)), np.arange(n, 0, -1) / n])
+    g = int(np.ceil(n / 2)) - (1 if m % 4 == 1 else 0) + np.arange(1, len(u) + 1)
+    r, b = g + n, g - n
+    g, r, b = g[g <= m], r[r <= m], b[b >= 1]
+    J = np.zeros((m, 3))
+    J[r - 1, 0] = u[:len(r)]
+    J[g - 1, 1] = u[:len(g)]
+    J[b - 1, 2] = u[len(u) - len(b):]
+    return J
+
+
+def style_matlab():
+    """Donne aux graphiques l'allure de Matlab : couleurs, axes encadrés, graduations vers l'intérieur, grille discrète."""
+    if _STYLE_OK:
+        return
+    import matplotlib
+    from matplotlib.colors import LinearSegmentedColormap, ListedColormap
+    encre = "#262626"
+    matplotlib.rcParams.update({
+        "axes.prop_cycle": matplotlib.cycler(color=["#0072BD", "#D95319", "#EDB120", "#7E2F8E", "#77AC30", "#4DBEEE", "#A2142F"]),
+        "figure.facecolor": FOND_FIGURE, "axes.facecolor": "white", "savefig.facecolor": "white",
+        "axes.edgecolor": encre, "axes.linewidth": 0.6, "axes.labelcolor": encre, "text.color": encre,
+        "xtick.color": encre, "ytick.color": encre, "xtick.direction": "in", "ytick.direction": "in",
+        "xtick.top": True, "ytick.right": True, "xtick.major.size": 3.5, "ytick.major.size": 3.5,
+        "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.minor.visible": False,
+        "axes.grid": False, "grid.color": encre, "grid.alpha": 0.15, "grid.linewidth": 0.6, "grid.linestyle": "-",
+        "axes.axisbelow": False, "axes.autolimit_mode": "round_numbers", "axes.xmargin": 0, "axes.ymargin": 0,
+        "axes.titleweight": "bold", "axes.titlesize": 11, "axes.labelsize": 10, "axes.titlepad": 8,
+        "font.size": 10, "font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"],
+        "lines.linewidth": 1.2, "lines.markersize": 6, "legend.frameon": True, "legend.fancybox": False,
+        "legend.edgecolor": encre, "legend.framealpha": 1.0, "legend.fontsize": 9, "legend.borderpad": 0.5,
+        "image.cmap": "parula", "figure.dpi": 100, "patch.linewidth": 0.6, "axes.unicode_minus": True,
+    })
+    for axe in "xyz":                                   # panneaux des graphiques 3D : blancs comme dans Matlab
+        try:
+            matplotlib.rcParams[f"axes3d.{axe}axis.panecolor"] = (1, 1, 1, 0)
+        except Exception:
+            pass
+    from matplotlib.ticker import ScalarFormatter
+    appel = ScalarFormatter.__call__
+
+    def sans_zeros(self, x, pos=None):                  # graduations « 0.5 » et non « 0.50 », comme Matlab
+        texte = appel(self, x, pos)
+        if "." in texte and "e" not in texte.lower() and "×" not in texte:
+            texte = texte.rstrip("0").rstrip(".")
+        return "0" if texte in ("−0", "-0") else texte
+    ScalarFormatter.__call__ = sans_zeros
+    parula = LinearSegmentedColormap.from_list("parula", PARULA, N=256)
+    for name, cmap in (("parula", parula), ("jet", ListedColormap(jet_colors(256), name="jet"))):
+        try:
+            matplotlib.colormaps.register(cmap, name=name, force=True)
+        except Exception:
+            pass
+    _STYLE_OK.append(True)
+
+
 class Figures:
     """Figures matplotlib rendues en images PNG."""
 
@@ -1388,6 +1454,7 @@ class Figures:
             from matplotlib.figure import Figure
         except ImportError:
             raise MError("Les graphiques nécessitent matplotlib (pip install matplotlib).")
+        style_matlab()
         return Figure
 
     def figure(self, n=None):
@@ -1396,7 +1463,7 @@ class Figures:
         if n not in self.figs:
             if len(self.figs) >= 20:
                 raise MError("Trop de figures ouvertes (20) : utilisez « close all ».")
-            self.figs[n] = self.plt()(figsize=(6.4, 4.6), dpi=100)
+            self.figs[n] = self.plt()(figsize=(6.4, 4.8), dpi=100)
             self.dirty.add(n)
         self.current = n
         return self.figs[n]
@@ -1426,7 +1493,7 @@ class Figures:
             if n in self.figs:
                 buf = io.BytesIO()
                 self.figs[n].tight_layout()
-                self.figs[n].savefig(buf, format="png")
+                self.figs[n].savefig(buf, format="png", dpi=RENDER_DPI, facecolor=FOND_FIGURE)   # 2 × la taille affichée : net sur les écrans Retina
                 out.append((n, base64.b64encode(buf.getvalue()).decode()))
         self.dirty.clear()
         return out
