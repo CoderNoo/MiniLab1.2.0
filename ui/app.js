@@ -146,7 +146,7 @@ function drawProblems(list) {
   panel.replaceChildren(...list.map(p => {
     const row = el("div", {className: p.severity, onclick: () => goLine(p.line, p.col)},
       el("b", {textContent: (p.severity === "error" ? "✖ " : "⚠ ") + "Ligne " + p.line}),
-      el("span", {}, p.message + " ", el("small", {textContent: p.advice || ""})));
+      el("span", {title: p.message}, p.message + " ", el("small", {textContent: p.runtime ? "" : p.advice || ""})));
     if (p.fix) for (const word of p.fix[1].slice(0, 3))
       row.append(el("button", {textContent: `Remplacer par ${word}`, onclick: e => { e.stopPropagation(); applyFix(p.line, p.fix[0], word); }}));
     return row;
@@ -414,7 +414,7 @@ function showError(ev, restored = false) {
   if (ev.advice) block.append(el("div", {className: "tip", textContent: "Conseil : " + ev.advice}));
   for (const [name, line] of ev.calls || []) block.append(el("div", {textContent: `  appelée depuis la ligne ${line} (fonction ${name})`}));
   const find = () => docs.findIndex(d => d.name === ev.file);
-  const mine = {severity: "error", line: ev.line, col: ev.col, message: "À l'exécution : " + ev.message, advice: ev.advice, fix: ev.fix};
+  const mine = {severity: "error", line: ev.line, col: ev.col, message: "À l'exécution : " + ev.message, advice: ev.advice, fix: ev.fix, runtime: true};
   const reveal = async () => {
     if (find() < 0) await openPath(join(folder, ev.file));
     const i = find();
@@ -634,10 +634,23 @@ document.addEventListener("drop", async e => {
   tabs(); saveDrafts();
 }, true);
 async function open() { const p = await pick("Ouvrir un fichier .m"); if (p) openPath(p); }
+function badFileName(name) {
+  if (/[<>:"\/\\|?*\u0000-\u001f]/.test(name)) return "Un nom de fichier ne peut pas contenir  < > : \" / \\ | ? *";
+  if (/[. ]$/.test(name)) return "Un nom de fichier ne peut pas finir par un point ou une espace.";
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name)) return "Ce nom est réservé par Windows : choisissez-en un autre.";
+  const m = /^(.*)\.m$/i.exec(name);
+  if (m && !/^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(m[1])) return "Un fichier .m doit commencer par une lettre et ne contenir que des lettres, des chiffres et _ (sans espace ni accent). Sinon Matlab ne pourra pas l'exécuter. Exemple : calcul_aire.m";
+  return "";
+}
 async function save(as = false) {
   const d = doc();
   let path = d.path, fresh = false;
-  if (!path || as) { path = await pick("Enregistrer sous", d.name); fresh = true; if (!path) return false; }
+  if (!path || as) {
+    path = await pick("Enregistrer sous", d.name); fresh = true; if (!path) return false;
+    if (!/\.[A-Za-z0-9]+$/.test(base(path))) path += ".m";
+    const bad = badFileName(base(path));
+    if (bad) { message("⚠", "Nom de fichier refusé", bad); return false; }
+  }
   try {
     const content = d.content;
     let r = await api("save", {path, content, new: fresh && path !== d.path, expect: path === d.path ? d.saved : null});
@@ -659,9 +672,12 @@ async function save(as = false) {
 async function runFile() {
   if (busy) return;
   const d = doc();
-  if (!d.content.trim() || !await save()) return;
-  const dir = d.path.slice(0, d.path.length - d.name.length - 1) || "/";
-  await chdir(/^[A-Za-z]:$/.test(dir) ? dir + "\\" : dir);
+  if (!d.content.trim()) return;
+  if (d.path) {                                   // un script sans titre s'exécute tel quel, sans fenêtre « Enregistrer sous »
+    if (!await save()) return;
+    const dir = d.path.slice(0, d.path.length - d.name.length - 1) || "/";
+    await chdir(/^[A-Za-z]:$/.test(dir) ? dir + "\\" : dir);
+  }
   d.runtime = null; render();
   print(">> " + d.name.replace(/\.m$/i, "") + "\n", "echo");
   run(d.content, {file: d.name, echo: false});
@@ -676,15 +692,31 @@ function runSelection() {
 const figures = new Map();
 let figCurrent = 0;
 let figZoom = 0;                                  // 0 = ajusté à la fenêtre
+const FIG_RS = 2;                                    // l'image reçue fait 2 × la taille affichée (netteté sur les écrans Retina)
 function applyZoom() {
   const img = $("figImg"), view = $("figView");
   if (!img.naturalWidth) return;
-  if (figZoom === 0) { const k = Math.min(view.clientWidth / img.naturalWidth, view.clientHeight / img.naturalHeight, 1); img.style.width = Math.max(40, img.naturalWidth * k) + "px"; $("figZoom").textContent = Math.round(k * 100) + " %"; }
-  else { img.style.width = img.naturalWidth * figZoom + "px"; $("figZoom").textContent = Math.round(figZoom * 100) + " %"; }
+  const nw = img.naturalWidth / FIG_RS, nh = img.naturalHeight / FIG_RS;
+  if (figZoom === 0) { const k = Math.min(view.clientWidth / nw, view.clientHeight / nh, 1); img.style.width = Math.max(40, nw * k) + "px"; $("figZoom").textContent = Math.round(k * 100) + " %"; }
+  else { img.style.width = nw * figZoom + "px"; $("figZoom").textContent = Math.round(figZoom * 100) + " %"; }
 }
 function zoomFig(step) {
-  const img = $("figImg"); let z = figZoom || (img.naturalWidth ? img.clientWidth / img.naturalWidth : 1);
+  const img = $("figImg"); let z = figZoom || (img.naturalWidth ? img.clientWidth / (img.naturalWidth / FIG_RS) : 1);
   figZoom = Math.min(8, Math.max(.1, step === 1 ? z : z * step)); applyZoom();
+}
+function figPlace() {                                // la fenêtre de figure se rouvre là où l'utilisateur l'avait laissée
+  const f = $("figures");
+  try {
+    const p = JSON.parse(localStorage.getItem("minilab.fig") || "null");
+    if (p && p.left >= 0 && p.top >= 0 && p.left < innerWidth - 120 && p.top < innerHeight - 80) {
+      Object.assign(f.style, {left: p.left + "px", top: p.top + "px", right: "auto"});
+      if (p.w > 360 && p.h > 260) Object.assign(f.style, {width: Math.min(p.w, innerWidth - 20) + "px", height: Math.min(p.h, innerHeight - 20) + "px"});
+    }
+  } catch (e) {}
+}
+function figRemember() {
+  const r = $("figures").getBoundingClientRect();
+  try { localStorage.setItem("minilab.fig", JSON.stringify({left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height)})); } catch (e) {}
 }
 function showFigure(n) {
   figCurrent = n;
@@ -692,6 +724,7 @@ function showFigure(n) {
   $("figImg").src = "data:image/png;base64," + figures.get(n);
   $("figTabs").replaceChildren(...[...figures.keys()].map(k => el("button", {className: k === n ? "on" : "", onclick: () => showFigure(k)},
     "Figure " + k, el("span", {className: "fx", textContent: "✕", title: "Fermer cette figure", onclick: e => { e.stopPropagation(); api("figclose", {number: k}).catch(() => {}); }}))));
+  if ($("figures").hidden) figPlace();
   $("figures").hidden = false;
 }
 const b64Blob = (b64, mime) => { const bin = atob(b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new Blob([bytes], {type: mime}); };
@@ -730,8 +763,9 @@ $("figures").querySelector(".bar").onpointerdown = e => {
   const f = $("figures"), r = f.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
   const move = ev => { f.style.left = ev.clientX - dx + "px"; f.style.top = Math.max(0, ev.clientY - dy) + "px"; f.style.right = "auto"; };
   addEventListener("pointermove", move);
-  addEventListener("pointerup", () => removeEventListener("pointermove", move), {once: true});
+  addEventListener("pointerup", () => { removeEventListener("pointermove", move); figRemember(); }, {once: true});
 };
+new ResizeObserver(() => { if (!$("figures").hidden) figRemember(); }).observe($("figures"));
 $("split").onpointerdown = () => {
   const move = ev => {
     const r = $("center").getBoundingClientRect();

@@ -646,3 +646,12 @@ button.primary:active:not(:disabled),button.run:active:not(:disabled){transform:
 @media(max-width:1600px){.palette-btn{width:auto;min-width:0;padding:3px 9px}.palette-btn span,.palette-btn kbd{display:none}}
 #top button{white-space:nowrap}#menu{flex-wrap:nowrap}#menu button{flex:none}
 @media(max-width:1150px){#top{flex-wrap:wrap}#menu{flex-wrap:wrap}}
+
+/* audit 1.3.2 : bandeau d'erreur sur une ligne, barre du haut stable, textes vides lisibles, fenêtre de graphique */
+#problems b{white-space:nowrap;flex:none}#problems span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#history li.empty,#vars tr.empty-row td{font-family:system-ui,"Segoe UI",sans-serif;text-align:left}
+#history li.empty{padding:12px 14px}
+@media(max-width:1150px){#top{flex-wrap:nowrap}#menu{flex:1 1 0;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}#menu::-webkit-scrollbar{display:none}#status{display:none}}
+@media(max-width:760px){#top strong{display:none}}
+#figView{background:#f0f0f0}
+#figures{top:112px;right:24px}
