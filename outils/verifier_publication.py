@@ -48,5 +48,12 @@ sig = bytes.fromhex(info.get("signature", "")) if re.fullmatch(r"[0-9a-f]{128}",
 cle = bytes.fromhex(signature.CLE_SIGNATURE) if signature.enabled() else b""
 verifier(bool(sig) and signature.verify(cle, signature.update_message(info["version"], info["url"], info["sha256"]), sig),
          "signature du manifest.json valide")
+# la page « Nouveautés » du site vient de site/donnees.json : elle doit déjà contenir cette version
+try:
+    donnees_site = json.load(open(os.path.join(RACINE, "site", "donnees.json"), encoding="utf-8"))
+    derniere = donnees_site["releases"][0]["version"] if donnees_site.get("releases") else None
+except (OSError, ValueError):
+    derniere = None
+verifier(derniere == info["version"], f"page Nouveautés du site à jour (version {derniere}) : sinon lancez python outils/exporter_donnees_site.py")
 print("\n".join(problemes) or "Publication : tout est bon")
 sys.exit(1 if problemes else 0)

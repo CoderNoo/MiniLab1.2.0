@@ -1,5 +1,5 @@
 {
-"version": "1.3.0",
+"version": "1.3.2",
 "categories": [
 [
 "elementaire",
@@ -136,7 +136,7 @@
 "fr": "Infini, résultat par exemple de 1/0.",
 "en": "Infinity, the result of 1/0 for instance.",
 "example": "1/0",
-"out": "ans = Inf",
+"out": "\nans =\n\n   Inf",
 "see": [
 "inf"
 ],
@@ -168,7 +168,7 @@
 "fr": "« Not a Number » : résultat indéfini comme 0/0.",
 "en": "Not a Number: undefined result such as 0/0.",
 "example": "0/0",
-"out": "ans = NaN",
+"out": "\nans =\n\n   NaN",
 "see": [
 "nan"
 ],
@@ -185,7 +185,7 @@
 "fr": "Valeur absolue ; pour un nombre complexe, son module.",
 "en": "Absolute value; for a complex number, its magnitude.",
 "example": "abs([-3 4])",
-"out": "ans =\n     3     4",
+"out": "\nans =\n\n     3     4",
 "see": [],
 "but": [
 "La valeur absolue : la distance à zéro, sans le signe. Sert aux écarts et aux erreurs.",
@@ -237,7 +237,7 @@
 "fr": "Additionne les valeurs qui partagent le même indice.",
 "en": "Adds up the values sharing the same index.",
 "example": "accumarray([1; 2; 1], [10; 20; 30])",
-"out": "ans =\n    40\n    20",
+"out": "\nans =\n\n    40\n    20",
 "see": [],
 "but": null,
 "formes": [],
@@ -252,7 +252,7 @@
 "fr": "Fonction inverse : retrouve l'angle, en radians.",
 "en": "Inverse function: gives back the angle, in radians.",
 "example": "acos(0.5)",
-"out": "ans = 1.0472",
+"out": "\nans =\n\n    1.0472",
 "see": [
 "asin",
 "atan"
@@ -270,7 +270,7 @@
 "fr": "Fonction inverse qui retourne l'angle en degrés.",
 "en": "Inverse function returning the angle in degrees.",
 "example": "acosd(0.5)",
-"out": "ans = 60.0000",
+"out": "\nans =\n\n    60.0000",
 "see": [
 "asind",
 "atand"
@@ -288,7 +288,7 @@
 "fr": "Fonction hyperbolique inverse acosh.",
 "en": "Inverse hyperbolic function acosh.",
 "example": "acosh(0.5)",
-"out": "ans = 0 + 1.0472i",
+"out": "\nans =\n\n   0.0000 + 1.0472i",
 "see": [
 "asinh",
 "atanh"
@@ -306,7 +306,7 @@
 "fr": "Déclare un argument optionnel positionnel, avec sa valeur par défaut.",
 "en": "Declares an optional positional argument, with its default value.",
 "example": "p = inputParser; addOptional(p, 'n', 5); parse(p); p.Results.n",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -321,7 +321,7 @@
 "fr": "Déclare une paire 'nom', valeur facultative, avec sa valeur par défaut.",
 "en": "Declares an optional 'name', value pair, with its default value.",
 "example": "p = inputParser; addParamValue(p, 'mode', 'fast'); parse(p, 'mode', 'slow'); p.Results.mode",
-"out": "ans = slow",
+"out": "\nans =\n\n    'slow'",
 "see": [
 "addParameter"
 ],
@@ -338,7 +338,7 @@
 "fr": "Déclare une paire 'nom', valeur facultative, avec sa valeur par défaut.",
 "en": "Declares an optional 'name', value pair, with its default value.",
 "example": "p = inputParser; addParameter(p, 'mode', 'fast'); parse(p, 'mode', 'slow'); p.Results.mode",
-"out": "ans = slow",
+"out": "\nans =\n\n    'slow'",
 "see": [
 "addParamValue"
 ],
@@ -355,7 +355,7 @@
 "fr": "Déclare un argument obligatoire (le validateur, facultatif, est une fonction qui rend vrai si la valeur convient).",
 "en": "Declares a required argument (the optional validator is a function returning true if the value is fine).",
 "example": "p = inputParser; addRequired(p, 'x', @isnumeric); parse(p, 3); p.Results.x",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -387,7 +387,7 @@
 "fr": "Ajoute des années, mois, jours, heures, minutes ou secondes à une date (31 janvier + 1 mois = fin février).",
 "en": "Adds years, months, days, hours, minutes or seconds to a date (31 January + 1 month = end of February).",
 "example": "datestr(addtodate(datenum(2026, 1, 31), 1, 'month'), 'yyyy-mm-dd')",
-"out": "ans = 2026-02-28",
+"out": "\nans =\n\n    '2026-02-28'",
 "see": [],
 "but": null,
 "formes": [],
@@ -402,7 +402,7 @@
 "fr": "any : au moins un vrai ; all : tous vrais.",
 "en": "any: at least one true; all: every one true.",
 "example": "all([1 0 1])",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "any"
 ],
@@ -473,7 +473,7 @@
 "fr": "Forme fonction de & et |.",
 "en": "Function form of & and |.",
 "example": "and([1 0], [1 1])",
-"out": "ans =\n     1     0",
+"out": "\nans =\n\n  1×2 logical array\n\n   1   0",
 "see": [
 "or"
 ],
@@ -490,7 +490,7 @@
 "fr": "Argument (angle en radians).",
 "en": "Phase angle in radians.",
 "example": "angle(1+1i)",
-"out": "ans = 0.7854",
+"out": "\nans =\n\n    0.7854",
 "see": [],
 "but": null,
 "formes": [],
@@ -505,7 +505,7 @@
 "fr": "any : au moins un vrai ; all : tous vrais.",
 "en": "any: at least one true; all: every one true.",
 "example": "any([1 0 1])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "all"
 ],
@@ -591,7 +591,7 @@
 "fr": "Transforme une matrice en table : chaque colonne de la matrice devient une colonne nommée.",
 "en": "Turns a matrix into a table: each matrix column becomes a named column.",
 "example": "array2table(magic(3), 'VariableNames', {'a', 'b', 'c'})",
-"out": "ans =\n  3×3 table\n\n    a    b    c\n    _    _    _\n    8    1    6\n    3    5    7\n    4    9    2",
+"out": "\nans =\n\n  3×3 table\n\n    a    b    c\n    _    _    _\n    8    1    6\n    3    5    7\n    4    9    2",
 "see": [],
 "but": null,
 "formes": [],
@@ -606,7 +606,7 @@
 "fr": "Applique une fonction à chaque cellule (cellfun) ou élément (arrayfun).",
 "en": "Applies a function to every cell (cellfun) or element (arrayfun).",
 "example": "arrayfun(@(k) k^2, 1:4)",
-"out": "ans =\n     1     4     9    16",
+"out": "\nans =\n\n     1     4     9    16",
 "see": [
 "cellfun"
 ],
@@ -635,7 +635,7 @@
 "fr": "Fonction inverse : retrouve l'angle, en radians.",
 "en": "Inverse function: gives back the angle, in radians.",
 "example": "asin(0.5)",
-"out": "ans = 0.5236",
+"out": "\nans =\n\n    0.5236",
 "see": [
 "acos",
 "atan"
@@ -653,7 +653,7 @@
 "fr": "Fonction inverse qui retourne l'angle en degrés.",
 "en": "Inverse function returning the angle in degrees.",
 "example": "asind(0.5)",
-"out": "ans = 30.0000",
+"out": "\nans =\n\n    30.0000",
 "see": [
 "acosd",
 "atand"
@@ -671,7 +671,7 @@
 "fr": "Fonction hyperbolique inverse asinh.",
 "en": "Inverse hyperbolic function asinh.",
 "example": "asinh(0.5)",
-"out": "ans = 0.4812",
+"out": "\nans =\n\n    0.4812",
 "see": [
 "acosh",
 "atanh"
@@ -720,7 +720,7 @@
 "fr": "Fonction inverse : retrouve l'angle, en radians.",
 "en": "Inverse function: gives back the angle, in radians.",
 "example": "atan(0.5)",
-"out": "ans = 0.4636",
+"out": "\nans =\n\n    0.4636",
 "see": [
 "asin",
 "acos"
@@ -738,7 +738,7 @@
 "fr": "Angle du point (x,y) entre -pi et pi, en tenant compte du quadrant.",
 "en": "Angle of point (x,y) between -pi and pi, quadrant aware.",
 "example": "atan2(1, -1)",
-"out": "ans = 2.3562",
+"out": "\nans =\n\n    2.3562",
 "see": [],
 "but": null,
 "formes": [],
@@ -753,7 +753,7 @@
 "fr": "Fonction inverse qui retourne l'angle en degrés.",
 "en": "Inverse function returning the angle in degrees.",
 "example": "atand(0.5)",
-"out": "ans = 26.5651",
+"out": "\nans =\n\n    26.5651",
 "see": [
 "asind",
 "acosd"
@@ -771,7 +771,7 @@
 "fr": "Fonction hyperbolique inverse atanh.",
 "en": "Inverse hyperbolic function atanh.",
 "example": "atanh(0.5)",
-"out": "ans = 0.5493",
+"out": "\nans =\n\n    0.5493",
 "see": [
 "asinh",
 "acosh"
@@ -789,7 +789,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(autumn(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -901,7 +901,7 @@
 "fr": "Conversion avec une base quelconque (2 à 36).",
 "en": "Conversion with any base (2 to 36).",
 "example": "dec2base(10, 3)",
-"out": "ans = 101",
+"out": "\nans =\n\n    '101'",
 "see": [
 "dec2base"
 ],
@@ -933,7 +933,7 @@
 "fr": "Lit un nombre écrit en binaire ou en hexadécimal.",
 "en": "Reads a binary or hexadecimal number.",
 "example": "bin2dec('101')",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [
 "hex2dec"
 ],
@@ -950,7 +950,7 @@
 "fr": "Opération bit à bit (ET, OU, OU exclusif) sur des entiers.",
 "en": "Bitwise operation (AND, OR, XOR) on integers.",
 "example": "bitand(12, 10)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [
 "bitor",
 "bitxor"
@@ -968,7 +968,7 @@
 "fr": "Opération bit à bit (ET, OU, OU exclusif) sur des entiers.",
 "en": "Bitwise operation (AND, OR, XOR) on integers.",
 "example": "bitand(12, 10)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [
 "bitand",
 "bitxor"
@@ -986,7 +986,7 @@
 "fr": "Décale les bits vers la gauche (n > 0) ou la droite (n < 0).",
 "en": "Shifts bits left (n > 0) or right (n < 0).",
 "example": "bitshift(1, 3)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [],
 "but": null,
 "formes": [],
@@ -1001,7 +1001,7 @@
 "fr": "Opération bit à bit (ET, OU, OU exclusif) sur des entiers.",
 "en": "Bitwise operation (AND, OR, XOR) on integers.",
 "example": "bitand(12, 10)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [
 "bitand",
 "bitor"
@@ -1019,7 +1019,7 @@
 "fr": "Chaîne de n espaces.",
 "en": "String of n spaces.",
 "example": "['a' blanks(3) 'b']",
-"out": "ans = a   b",
+"out": "\nans =\n\n    'a   b'",
 "see": [],
 "but": null,
 "formes": [],
@@ -1034,7 +1034,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(bone(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -1064,7 +1064,7 @@
 "fr": "Minimum et maximum en un seul appel.",
 "en": "Minimum and maximum in one call.",
 "example": "[a, b] = bounds([4 1 9])",
-"out": "a = 1\nb = 9",
+"out": "\na =\n\n     1\n\n\nb =\n\n     9",
 "see": [],
 "but": null,
 "formes": [],
@@ -1079,7 +1079,7 @@
 "fr": "Applique f en étendant les dimensions égales à 1.",
 "en": "Applies f, expanding singleton dimensions.",
 "example": "bsxfun(@plus, [1; 2], [10 20])",
-"out": "ans =\n    11    21\n    12    22",
+"out": "\nans =\n\n    11    21\n    12    22",
 "see": [],
 "but": null,
 "formes": [],
@@ -1094,7 +1094,7 @@
 "fr": "Convertit des coordonnées cartésiennes en polaires.",
 "en": "Converts Cartesian coordinates to polar.",
 "example": "[t, r] = cart2pol(1, 1)",
-"out": "t = 0.7854\nr = 1.4142",
+"out": "\nt =\n\n    0.7854\n\n\nr =\n\n    1.4142",
 "see": [],
 "but": null,
 "formes": [],
@@ -1109,7 +1109,7 @@
 "fr": "Convertit une valeur vers le type indiqué par son nom.",
 "en": "Converts a value to the type given by name.",
 "example": "class(cast(5, 'int8'))",
-"out": "ans = int8",
+"out": "\nans =\n\n    'int8'",
 "see": [],
 "but": null,
 "formes": [],
@@ -1124,7 +1124,7 @@
 "fr": "Assemble selon la dimension 1 (lignes) ou 2 (colonnes).",
 "en": "Joins along dimension 1 (rows) or 2 (columns).",
 "example": "cat(1, [1 2], [3 4])",
-"out": "ans =\n     1     2\n     3     4",
+"out": "\nans =\n\n     1     2\n     3     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -1157,7 +1157,7 @@
 "fr": "Arrondit vers le haut.",
 "en": "Rounds up.",
 "example": "ceil([2.1 -2.5])",
-"out": "ans =\n     3    -2",
+"out": "\nans =\n\n     3    -2",
 "see": [],
 "but": [
 "Arrondir un nombre à un entier : au plus proche (round), vers le bas (floor), vers le haut (ceil) ou vers zéro (fix).",
@@ -1229,7 +1229,7 @@
 "fr": "Tableau de cellules vide, pour des valeurs de types différents.",
 "en": "Empty cell array, for values of different types.",
 "example": "c = cell(1, 2)",
-"out": "c =\n  1×2 cell array\n\n    {[]}    {[]}",
+"out": "\nc =\n\n  1×2 cell array\n\n    {[]}    {[]}",
 "see": [],
 "but": null,
 "formes": [],
@@ -1244,7 +1244,7 @@
 "fr": "Convertit une matrice en cellules ou inversement.",
 "en": "Converts a matrix to cells or back.",
 "example": "cell2mat(num2cell([1 2]))",
-"out": "ans =\n     1     2",
+"out": "\nans =\n\n     1     2",
 "see": [
 "num2cell"
 ],
@@ -1261,7 +1261,7 @@
 "fr": "Passe d'une structure à une cellule et inversement.",
 "en": "Converts between a structure and a cell array.",
 "example": "struct2cell(struct('a', 1))",
-"out": "ans =\n  1×1 cell array\n\n    {[1]}",
+"out": "\nans =\n\n  1×1 cell array\n\n    {[1]}",
 "see": [
 "struct2cell"
 ],
@@ -1278,7 +1278,7 @@
 "fr": "Applique une fonction à chaque cellule (cellfun) ou élément (arrayfun).",
 "en": "Applies a function to every cell (cellfun) or element (arrayfun).",
 "example": "arrayfun(@(k) k^2, 1:4)",
-"out": "ans =\n     1     4     9    16",
+"out": "\nans =\n\n     1     4     9    16",
 "see": [
 "arrayfun"
 ],
@@ -1307,7 +1307,7 @@
 "fr": "Transforme des lignes de texte en cellule.",
 "en": "Turns text lines into a cell array.",
 "example": "cellstr(char('a', 'bb'))",
-"out": "ans =\n  2×1 cell array\n\n    {'a' }\n    {'bb'}",
+"out": "\nans =\n\n  2×1 cell array\n\n    {'a' }\n    {'bb'}",
 "see": [],
 "but": null,
 "formes": [],
@@ -1323,7 +1323,7 @@
 "fr": "Caractères à partir de codes, ou lignes de texte alignées.",
 "en": "Characters from codes, or padded text lines.",
 "example": "char([72 105])",
-"out": "ans = Hi",
+"out": "\nans =\n\n    'Hi'",
 "see": [],
 "but": null,
 "formes": [],
@@ -1338,7 +1338,7 @@
 "fr": "Factorisation de Cholesky d'une matrice définie positive.",
 "en": "Cholesky factorisation of a positive definite matrix.",
 "example": "chol([4 2; 2 3])",
-"out": "ans =\n    2.0000    1.0000\n         0    1.4142",
+"out": "\nans =\n\n    2.0000    1.0000\n         0    1.4142",
 "see": [],
 "but": null,
 "formes": [],
@@ -1353,7 +1353,7 @@
 "fr": "Décale circulairement les éléments.",
 "en": "Shifts elements circularly.",
 "example": "circshift([1 2 3 4], 1)",
-"out": "ans =\n     4     1     2     3",
+"out": "\nans =\n\n     4     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -1368,7 +1368,7 @@
 "fr": "Nom du type d'une valeur.",
 "en": "Name of the type of a value.",
 "example": "class(1 == 1)",
-"out": "ans = logical",
+"out": "\nans =\n\n    'logical'",
 "see": [],
 "but": null,
 "formes": [],
@@ -1471,7 +1471,7 @@
 "fr": "Suite de nombres.",
 "en": "Sequence of numbers.",
 "example": "1:2:9",
-"out": "ans =\n     1     3     5     7     9",
+"out": "\nans =\n\n     1     3     5     7     9",
 "see": [],
 "but": null,
 "formes": [],
@@ -1516,7 +1516,7 @@
 "fr": "Informations ou réglages d'environnement (compatibilité).",
 "en": "Environment information or settings (compatibility).",
 "example": "computer",
-"out": "ans = GLNXA64",
+"out": "\nans =\n\n    'GLNXA64'",
 "see": [
 "more",
 "ver",
@@ -1535,7 +1535,7 @@
 "fr": "Conditionnement : grand = résultats sensibles aux erreurs.",
 "en": "Condition number: large means sensitive results.",
 "example": "cond([1 1; 1 1.001])",
-"out": "ans = 4.0020e+03",
+"out": "\nans =\n\n   4.0020e+03",
 "see": [],
 "but": null,
 "formes": [],
@@ -1550,7 +1550,7 @@
 "fr": "Conjugué.",
 "en": "Complex conjugate.",
 "example": "conj(3+4i)",
-"out": "ans = 3 - 4i",
+"out": "\nans =\n\n   3.0000 - 4.0000i",
 "see": [],
 "but": null,
 "formes": [],
@@ -1567,7 +1567,7 @@
 "fr": "Dictionnaire : retrouve une valeur à partir d'une clé (texte ou nombre). Deux variables désignent la même Map.",
 "en": "Dictionary: finds a value from a key (text or number). Two variables point to the same Map.",
 "example": "m = containers.Map(); m('pomme') = 3; m('poire') = 5; m('pomme')",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -1582,7 +1582,7 @@
 "fr": "Teste le début, la fin ou la présence d'un motif.",
 "en": "Tests the start, the end or the presence of a pattern.",
 "example": "contains('rapport.m', 'r')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "startsWith",
 "endsWith"
@@ -1634,7 +1634,7 @@
 "fr": "Produit de polynômes ou convolution.",
 "en": "Polynomial product or convolution.",
 "example": "conv([1 1], [1 -1])",
-"out": "ans =\n     1     0    -1",
+"out": "\nans =\n\n     1     0    -1",
 "see": [],
 "but": null,
 "formes": [],
@@ -1649,7 +1649,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(cool(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -1679,7 +1679,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(copper(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -1709,7 +1709,7 @@
 "fr": "Copie un fichier ou un dossier ; demande confirmation avant de remplacer un fichier existant.",
 "en": "Copies a file or a folder; asks before replacing an existing file.",
 "example": "fid = fopen('cp_doc.txt', 'w'); fclose(fid); copyfile('cp_doc.txt', 'cp_doc2.txt'); isfile('cp_doc2.txt')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -1724,7 +1724,7 @@
 "fr": "Coefficient de corrélation entre deux séries (proche de 1 : elles évoluent ensemble).",
 "en": "Correlation coefficient between two series (near 1: they move together).",
 "example": "corrcoef([1 2 3], [2 4 7])",
-"out": "ans =\n    1.0000    0.9934\n    0.9934    1.0000",
+"out": "\nans =\n\n    1.0000    0.9934\n    0.9934    1.0000",
 "see": [
 "corrcoef"
 ],
@@ -1741,7 +1741,7 @@
 "fr": "Coefficient de corrélation entre deux séries (proche de 1 : elles évoluent ensemble).",
 "en": "Correlation coefficient between two series (near 1: they move together).",
 "example": "corrcoef([1 2 3], [2 4 7])",
-"out": "ans =\n    1.0000    0.9934\n    0.9934    1.0000",
+"out": "\nans =\n\n    1.0000    0.9934\n    0.9934    1.0000",
 "see": [
 "corr"
 ],
@@ -1758,7 +1758,7 @@
 "fr": "Calcule cos d'un angle exprimé en radians.",
 "en": "Computes cos of an angle given in radians.",
 "example": "cos(pi/4)",
-"out": "ans = 0.7071",
+"out": "\nans =\n\n    0.7071",
 "see": [
 "sin",
 "tan"
@@ -1776,7 +1776,7 @@
 "fr": "Même calcul que sans le « d », mais l'angle est en degrés.",
 "en": "Same as without the “d”, but the angle is in degrees.",
 "example": "cosd(30)",
-"out": "ans = 0.8660",
+"out": "\nans =\n\n    0.8660",
 "see": [
 "sind",
 "tand"
@@ -1794,7 +1794,7 @@
 "fr": "Fonction hyperbolique cosh.",
 "en": "Hyperbolic function cosh.",
 "example": "cosh(1)",
-"out": "ans = 1.5431",
+"out": "\nans =\n\n    1.5431",
 "see": [
 "sinh",
 "tanh"
@@ -1812,7 +1812,7 @@
 "fr": "Fonction trigonométrique réciproque au sens 1/f (radians) : cot.",
 "en": "Reciprocal trigonometric function cot (radians).",
 "example": "cot(1)",
-"out": "ans = 0.6421",
+"out": "\nans =\n\n    0.6421",
 "see": [
 "sec",
 "csc"
@@ -1830,7 +1830,7 @@
 "fr": "Supprime (erase) ou compte (count) un motif.",
 "en": "Removes or counts a pattern.",
 "example": "count('banana', 'a')",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [
 "erase"
 ],
@@ -1848,7 +1848,7 @@
 "fr": "Variance d'un vecteur, ou matrice de covariance de deux séries.",
 "en": "Variance of a vector, or covariance matrix of two series.",
 "example": "cov([1 2 3 4])",
-"out": "ans = 1.6667",
+"out": "\nans =\n\n    1.6667",
 "see": [],
 "but": null,
 "formes": [],
@@ -1878,7 +1878,7 @@
 "fr": "Produit vectoriel de deux vecteurs à 3 composantes.",
 "en": "Cross product of two 3-element vectors.",
 "example": "cross([1 0 0], [0 1 0])",
-"out": "ans =\n     0     0     1",
+"out": "\nans =\n\n     0     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -1893,7 +1893,7 @@
 "fr": "Fonction trigonométrique réciproque au sens 1/f (radians) : csc.",
 "en": "Reciprocal trigonometric function csc (radians).",
 "example": "csc(1)",
-"out": "ans = 1.1884",
+"out": "\nans =\n\n    1.1884",
 "see": [
 "sec",
 "cot"
@@ -1943,7 +1943,7 @@
 "fr": "Maximum ou minimum rencontré jusqu'à chaque position.",
 "en": "Largest or smallest value met so far.",
 "example": "cummax([3 1 4 2])",
-"out": "ans =\n     3     3     4     4",
+"out": "\nans =\n\n     3     3     4     4",
 "see": [
 "cummin"
 ],
@@ -1960,7 +1960,7 @@
 "fr": "Maximum ou minimum rencontré jusqu'à chaque position.",
 "en": "Largest or smallest value met so far.",
 "example": "cummin([3 1 4 2])",
-"out": "ans =\n     3     1     1     1",
+"out": "\nans =\n\n     3     1     1     1",
 "see": [
 "cummax"
 ],
@@ -1977,7 +1977,7 @@
 "fr": "Somme ou produit cumulé, terme après terme.",
 "en": "Running sum or product.",
 "example": "cumprod([1 2 3 4])",
-"out": "ans =\n     1     2     6    24",
+"out": "\nans =\n\n     1     2     6    24",
 "see": [
 "cumsum"
 ],
@@ -2043,7 +2043,7 @@
 "fr": "Somme ou produit cumulé, terme après terme.",
 "en": "Running sum or product.",
 "example": "cumsum([1 2 3 4])",
-"out": "ans =\n     1     3     6    10",
+"out": "\nans =\n\n     1     3     6    10",
 "see": [
 "cumprod"
 ],
@@ -2109,7 +2109,7 @@
 "fr": "Intégrale cumulée des trapèzes.",
 "en": "Running trapezoidal integral.",
 "example": "cumtrapz([0 1 2], [0 1 4])",
-"out": "ans =\n         0    0.5000    3.0000",
+"out": "\nans =\n\n         0    0.5000    3.0000",
 "see": [],
 "but": null,
 "formes": [],
@@ -2145,7 +2145,7 @@
 "fr": "Convertit une date (chiffres ou texte) en nombre de jours : utile pour trier et calculer des écarts.",
 "en": "Converts a date (numbers or text) to a number of days: useful for sorting and computing differences.",
 "example": "datenum('2026-12-10') - datenum('2026-01-01')",
-"out": "ans = 343",
+"out": "\nans =\n\n   343",
 "see": [],
 "but": null,
 "formes": [],
@@ -2161,7 +2161,7 @@
 "fr": "Met une date en forme de texte.",
 "en": "Formats a date as text.",
 "example": "datestr(datenum(2020, 3, 15, 10, 30, 0), 'yyyy-mm-dd HH:MM:SS')",
-"out": "ans = 2020-03-15 10:30:00",
+"out": "\nans =\n\n    '2020-03-15 10:30:00'",
 "see": [],
 "but": null,
 "formes": [],
@@ -2177,7 +2177,7 @@
 "fr": "Découpe une date (nombre ou texte) en année, mois, jour, heure, minute, seconde.",
 "en": "Splits a date (number or text) into year, month, day, hour, minute, second.",
 "example": "datevec(datenum(2026, 12, 10, 18, 30, 0))",
-"out": "ans =\n   2.0260e+03   1.2000e+01   1.0000e+01   1.8000e+01   3.0000e+01   3.0000e-06",
+"out": "\nans =\n\n   2.0260e+03   1.2000e+01   1.0000e+01   1.8000e+01   3.0000e+01   3.0000e-06",
 "see": [],
 "but": null,
 "formes": [],
@@ -2192,7 +2192,7 @@
 "fr": "Intégrale double d'une fonction f(x, y) sur un rectangle.",
 "en": "Double integral of a function f(x, y) over a rectangle.",
 "example": "dblquad(@(x, y) x.*y, 0, 1, 0, 2)",
-"out": "ans = 1.0000",
+"out": "\nans =\n\n    1.0000",
 "see": [],
 "but": null,
 "formes": [],
@@ -2207,7 +2207,7 @@
 "fr": "Distribue plusieurs valeurs en une ligne.",
 "en": "Assigns several values in one line.",
 "example": "[a, b] = deal(1, 2)",
-"out": "a = 1\nb = 2",
+"out": "\na =\n\n     1\n\n\nb =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -2222,7 +2222,7 @@
 "fr": "Supprime les espaces (aux deux bouts, ou à la fin pour deblank).",
 "en": "Removes spaces (both ends, or trailing only for deblank).",
 "example": "['[' deblank('  a  ') ']']",
-"out": "ans = [  a]",
+"out": "\nans =\n\n    '[  a]'",
 "see": [
 "strtrim"
 ],
@@ -2239,7 +2239,7 @@
 "fr": "Conversion avec une base quelconque (2 à 36).",
 "en": "Conversion with any base (2 to 36).",
 "example": "dec2base(10, 3)",
-"out": "ans = 101",
+"out": "\nans =\n\n    '101'",
 "see": [
 "base2dec"
 ],
@@ -2256,7 +2256,7 @@
 "fr": "Écrit un entier en binaire (dec2bin) ou hexadécimal (dec2hex).",
 "en": "Writes an integer in binary or hexadecimal.",
 "example": "dec2bin(10)",
-"out": "ans = 1010",
+"out": "\nans =\n\n    '1010'",
 "see": [
 "dec2hex"
 ],
@@ -2273,7 +2273,7 @@
 "fr": "Écrit un entier en binaire (dec2bin) ou hexadécimal (dec2hex).",
 "en": "Writes an integer in binary or hexadecimal.",
 "example": "dec2hex(10)",
-"out": "ans = A",
+"out": "\nans =\n\n    'A'",
 "see": [
 "dec2bin"
 ],
@@ -2290,7 +2290,7 @@
 "fr": "Division de polynômes : quotient et reste.",
 "en": "Polynomial division: quotient and remainder.",
 "example": "[q, r] = deconv([1 3 2], [1 1])",
-"out": "q =\n     1     2\n\nr =\n     0     0     0",
+"out": "\nq =\n\n     1     2\n\n\nr =\n\n     0     0     0",
 "see": [],
 "but": null,
 "formes": [],
@@ -2305,7 +2305,7 @@
 "fr": "Convertit des degrés en radians.",
 "en": "Converts degrees to radians.",
 "example": "deg2rad(180)",
-"out": "ans = 3.1416",
+"out": "\nans =\n\n    3.1416",
 "see": [],
 "but": null,
 "formes": [],
@@ -2335,7 +2335,7 @@
 "fr": "Déterminant ; nul si la matrice n'est pas inversible.",
 "en": "Determinant; zero when the matrix is singular.",
 "example": "det([4 1; 2 3])",
-"out": "ans = 10",
+"out": "\nans =\n\n    10",
 "see": [],
 "but": null,
 "formes": [],
@@ -2363,7 +2363,7 @@
 "fr": "Construit une matrice diagonale ou extrait la diagonale.",
 "en": "Builds a diagonal matrix or extracts the diagonal.",
 "example": "diag([1 2 3])",
-"out": "ans =\n     1     0     0\n     0     2     0\n     0     0     3",
+"out": "\nans =\n\n     1     0     0\n     0     2     0\n     0     0     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -2399,7 +2399,7 @@
 "fr": "Différences entre éléments successifs ; approche une dérivée.",
 "en": "Differences between successive elements; approximates a derivative.",
 "example": "diff([1 4 9 16])",
-"out": "ans =\n     3     5     7",
+"out": "\nans =\n\n     3     5     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -2511,7 +2511,7 @@
 "fr": "Affiche une valeur avec son nom.",
 "en": "Displays a value with its name.",
 "example": "x = 3; display(x)",
-"out": "x = 3",
+"out": "\nx =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -2526,7 +2526,7 @@
 "fr": "Lit des nombres séparés par le séparateur donné (virgule, point-virgule, tabulation « \\\\t »).",
 "en": "Reads numbers separated by the given delimiter (comma, semicolon, tab “\\\\t”).",
 "example": "dlmwrite('essai_dlm.txt', [1 2; 3 4], ';'); dlmread('essai_dlm.txt', ';')",
-"out": "ans =\n     1     2\n     3     4",
+"out": "\nans =\n\n     1     2\n     3     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -2571,7 +2571,7 @@
 "fr": "Produit scalaire.",
 "en": "Dot product.",
 "example": "dot([1 2 3], [4 5 6])",
-"out": "ans = 32",
+"out": "\nans =\n\n    32",
 "see": [],
 "but": null,
 "formes": [],
@@ -2586,7 +2586,7 @@
 "fr": "Convertit en nombre réel (single est calculé en double dans MiniLab).",
 "en": "Converts to a real number (single is computed as double in MiniLab).",
 "example": "double('A')",
-"out": "ans = 65",
+"out": "\nans =\n\n    65",
 "see": [
 "single"
 ],
@@ -2618,7 +2618,7 @@
 "fr": "Nombre d'Euler 2,718… (ajout de MiniLab ; dans MATLAB écrivez exp(1)).",
 "en": "Euler's number 2.718… (MiniLab addition; in MATLAB write exp(1)).",
 "example": "e",
-"out": "ans = 2.7183",
+"out": "\nans =\n\n    2.7183",
 "see": [],
 "but": null,
 "formes": [],
@@ -2669,7 +2669,7 @@
 "fr": "Valeurs propres et vecteurs propres.",
 "en": "Eigenvalues and eigenvectors.",
 "example": "[V, D] = eig([2 0; 0 3])",
-"out": "V =\n     1     0\n     0     1\n\nD =\n     2     0\n     0     3",
+"out": "\nV =\n\n     1     0\n     0     1\n\n\nD =\n\n     2     0\n     0     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -2696,7 +2696,7 @@
 "fr": "Teste le début, la fin ou la présence d'un motif.",
 "en": "Tests the start, the end or the presence of a pattern.",
 "example": "endsWith('rapport.m', 'r')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "startsWith",
 "contains"
@@ -2714,7 +2714,7 @@
 "fr": "Nombre de jours d'un mois (tient compte des années bissextiles).",
 "en": "Number of days in a month (leap years included).",
 "example": "eomday(2028, 2)",
-"out": "ans = 29",
+"out": "\nans =\n\n    29",
 "see": [],
 "but": null,
 "formes": [],
@@ -2729,7 +2729,7 @@
 "fr": "Écart entre 1 et le réel suivant : précision de calcul.",
 "en": "Gap between 1 and the next number: machine precision.",
 "example": "eps",
-"out": "ans = 2.2204e-16",
+"out": "\nans =\n\n   2.2204e-16",
 "see": [],
 "but": null,
 "formes": [],
@@ -2744,7 +2744,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "eq([1 2 3], 2)",
-"out": "ans =\n     0     1     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   1   0",
 "see": [
 "ne",
 "lt",
@@ -2765,7 +2765,7 @@
 "fr": "Supprime (erase) ou compte (count) un motif.",
 "en": "Removes or counts a pattern.",
 "example": "erase('banana', 'a')",
-"out": "ans = bnn",
+"out": "\nans =\n\n    'bnn'",
 "see": [
 "count"
 ],
@@ -2782,7 +2782,7 @@
 "fr": "Fonction d'erreur, utilisée en probabilités (loi normale).",
 "en": "Error function, used in probability (normal law).",
 "example": "erf(1)",
-"out": "ans = 0.8427",
+"out": "\nans =\n\n    0.8427",
 "see": [],
 "but": null,
 "formes": [],
@@ -2797,7 +2797,7 @@
 "fr": "Fonction d'erreur complémentaire 1 - erf(x), précise pour les grands x.",
 "en": "Complementary error function 1 - erf(x), accurate for large x.",
 "example": "erfc(1)",
-"out": "ans = 0.1573",
+"out": "\nans =\n\n    0.1573",
 "see": [],
 "but": null,
 "formes": [],
@@ -2843,7 +2843,7 @@
 "fr": "Secondes écoulées entre deux dates [a m j h mi s] (comme celles de clock).",
 "en": "Seconds elapsed between two dates [y m d h mi s] (like those from clock).",
 "example": "etime([2020 1 1 0 0 30], [2020 1 1 0 0 0])",
-"out": "ans = 30",
+"out": "\nans =\n\n    30",
 "see": [],
 "but": null,
 "formes": [],
@@ -2859,7 +2859,7 @@
 "fr": "Exécute du texte comme du code ; le second texte est exécuté si le premier échoue.",
 "en": "Runs text as code; the second text runs if the first fails.",
 "example": "eval('y = 3 * 4;'); disp(y)",
-"out": "   12",
+"out": "    12",
 "see": [],
 "but": null,
 "formes": [],
@@ -2904,7 +2904,7 @@
 "fr": "Indique si un nom est une variable (1), un fichier (2) ou une fonction (5).",
 "en": "Tells whether a name is a variable (1), a file (2) or a function (5).",
 "example": "exist('sin')",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -2936,7 +2936,7 @@
 "fr": "Exponentielle e^x de chaque élément.",
 "en": "Exponential e^x of each element.",
 "example": "exp([0 1])",
-"out": "ans =\n    1.0000    2.7183",
+"out": "\nans =\n\n    1.0000    2.7183",
 "see": [],
 "but": null,
 "formes": [],
@@ -2951,7 +2951,7 @@
 "fr": "Calcule 2 puissance x.",
 "en": "Computes 2 to the power x.",
 "example": "exp2(10)",
-"out": "ans = 1024",
+"out": "\nans =\n\n   1024",
 "see": [],
 "but": null,
 "formes": [],
@@ -2966,7 +2966,7 @@
 "fr": "Exponentielle de matrice (différente de exp élément par élément).",
 "en": "Matrix exponential (not the element-wise exp).",
 "example": "expm([0 1; 0 0])",
-"out": "ans =\n     1     1\n     0     1",
+"out": "\nans =\n\n     1     1\n     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -2981,7 +2981,7 @@
 "fr": "Calcule exp(x)-1 avec précision quand x est très petit.",
 "en": "Computes exp(x)-1 accurately when x is tiny.",
 "example": "expm1(1e-10)",
-"out": "ans = 1.0000e-10",
+"out": "\nans =\n\n   1.0000e-10",
 "see": [],
 "but": null,
 "formes": [],
@@ -2996,7 +2996,7 @@
 "fr": "Texte situé avant ou après un motif.",
 "en": "Text before or after a pattern.",
 "example": "extractAfter('nom=valeur', '=')",
-"out": "ans = valeur",
+"out": "\nans =\n\n    'valeur'",
 "see": [
 "extractBefore"
 ],
@@ -3013,7 +3013,7 @@
 "fr": "Texte situé avant ou après un motif.",
 "en": "Text before or after a pattern.",
 "example": "extractBefore('nom=valeur', '=')",
-"out": "ans = nom",
+"out": "\nans =\n\n    'nom'",
 "see": [
 "extractAfter"
 ],
@@ -3030,7 +3030,7 @@
 "fr": "Matrice identité.",
 "en": "Identity matrix.",
 "example": "eye(3)",
-"out": "ans =\n     1     0     0\n     0     1     0\n     0     0     1",
+"out": "\nans =\n\n     1     0     0\n     0     1     0\n     0     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -3057,7 +3057,7 @@
 "fr": "Décomposition en facteurs premiers.",
 "en": "Prime factorisation.",
 "example": "factor(360)",
-"out": "ans =\n     2     2     2     3     3     5",
+"out": "\nans =\n\n     2     2     2     3     3     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -3072,7 +3072,7 @@
 "fr": "Factorielle n! = 1×2×…×n.",
 "en": "Factorial n! = 1×2×…×n.",
 "example": "factorial(5)",
-"out": "ans = 120",
+"out": "\nans =\n\n   120",
 "see": [],
 "but": null,
 "formes": [],
@@ -3088,7 +3088,7 @@
 "fr": "Valeur logique false, seule ou en matrice.",
 "en": "Logical value false, alone or as a matrix.",
 "example": "false(1, 3)",
-"out": "ans =\n     0     0     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   0   0",
 "see": [
 "true"
 ],
@@ -3151,7 +3151,7 @@
 "fr": "Appelle une fonction donnée par son nom ou sa référence.",
 "en": "Calls a function given by name or handle.",
 "example": "feval(@max, [1 5 2])",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -3186,7 +3186,7 @@
 "fr": "Transformée de Fourier rapide et son inverse : analyse des fréquences d'un signal.",
 "en": "Fast Fourier transform and its inverse: frequency analysis of a signal.",
 "example": "abs(fft([1 0 -1 0]))",
-"out": "ans =\n     0     2     0     2",
+"out": "\nans =\n\n     0     2     0     2",
 "see": [
 "ifft"
 ],
@@ -3203,7 +3203,7 @@
 "fr": "Lit la ligne suivante sans le saut de ligne ; renvoie -1 à la fin du fichier.",
 "en": "Reads the next line without the line break; returns -1 at the end of the file.",
 "example": "fid = fopen('essai_doc.txt', 'w'); fprintf(fid, 'a\\nb\\n'); fclose(fid); fid = fopen('essai_doc.txt'); fgetl(fid), fgetl(fid), fgetl(fid), fclose(fid); delete essai_doc.txt",
-"out": "ans = a\nans = b\nans = -1",
+"out": "\nans =\n\n    'a'\n\n\nans =\n\n    'b'\n\n\nans =\n\n    -1",
 "see": [],
 "but": null,
 "formes": [],
@@ -3218,7 +3218,7 @@
 "fr": "Comme fgetl, mais garde le saut de ligne.",
 "en": "Like fgetl, but keeps the line break.",
 "example": "fid = fopen('essai_doc.txt', 'w'); fprintf(fid, 'a\\n'); fclose(fid); fid = fopen('essai_doc.txt'); double(fgets(fid)), fclose(fid); delete essai_doc.txt",
-"out": "ans =\n    97    10",
+"out": "\nans =\n\n    97    10",
 "see": [],
 "but": null,
 "formes": [],
@@ -3233,7 +3233,7 @@
 "fr": "Noms des champs, ou leur nombre.",
 "en": "Field names, or how many there are.",
 "example": "fieldnames(struct('a', 1, 'b', 2))",
-"out": "ans =\n  2×1 cell array\n\n    {'a'}\n    {'b'}",
+"out": "\nans =\n\n  2×1 cell array\n\n    {'a'}\n    {'b'}",
 "see": [
 "numfields"
 ],
@@ -3278,7 +3278,7 @@
 "fr": "Découpe un chemin en dossier, nom et extension.",
 "en": "Splits a path into folder, name and extension.",
 "example": "[d, n, e] = fileparts('tp1/notes.csv')",
-"out": "d = tp1\nn = notes\ne = .csv",
+"out": "\nd =\n\n    'tp1'\n\n\nn =\n\n    'notes'\n\n\ne =\n\n    '.csv'",
 "see": [],
 "but": null,
 "formes": [],
@@ -3293,7 +3293,7 @@
 "fr": "Renvoie tout le contenu d'un fichier texte dans une chaîne.",
 "en": "Returns the whole content of a text file as one string.",
 "example": "fid = fopen('essai_doc.txt', 'w'); fprintf(fid, 'salut'); fclose(fid); fileread('essai_doc.txt'), delete essai_doc.txt",
-"out": "ans = salut",
+"out": "\nans =\n\n    'salut'",
 "see": [],
 "but": null,
 "formes": [],
@@ -3308,7 +3308,7 @@
 "fr": "Séparateur de dossiers du système (/ ou \\) ou de chemins.",
 "en": "System folder separator (/ or \\) or path separator.",
 "example": "filesep",
-"out": "ans = /",
+"out": "\nans =\n\n    '/'",
 "see": [
 "pathsep"
 ],
@@ -3340,7 +3340,7 @@
 "fr": "Filtre numérique ; exemple : cumul avec a = [1 -1].",
 "en": "Digital filter; for instance a running sum with a = [1 -1].",
 "example": "filter(1, [1 -1], [1 1 1])",
-"out": "ans =\n     1     2     3",
+"out": "\nans =\n\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -3356,7 +3356,7 @@
 "fr": "Indices des éléments non nuls ou vrais ; s'emploie avec une condition.",
 "en": "Indices of non-zero or true elements; used with a condition.",
 "example": "find([5 0 7] > 1)",
-"out": "ans =\n     1     3",
+"out": "\nans =\n\n     1     3",
 "see": [],
 "but": [
 "Trouver OÙ se trouvent les éléments qui vérifient une condition : les positions, pas les valeurs.",
@@ -3441,7 +3441,7 @@
 "fr": "Arrondit vers zéro (supprime la partie décimale).",
 "en": "Rounds toward zero (drops the decimals).",
 "example": "fix([2.7 -2.7])",
-"out": "ans =\n     2    -2",
+"out": "\nans =\n\n     2    -2",
 "see": [],
 "but": [
 "Arrondir un nombre à un entier : au plus proche (round), vers le bas (floor), vers le haut (ceil) ou vers zéro (fix).",
@@ -3513,7 +3513,7 @@
 "fr": "Plus grand entier exact en double (2^53).",
 "en": "Largest exact integer in double (2^53).",
 "example": "flintmax",
-"out": "ans = 9.0072e+15",
+"out": "\nans =\n\n   9.0072e+15",
 "see": [],
 "but": null,
 "formes": [],
@@ -3529,7 +3529,7 @@
 "fr": "Inverse l'ordre des éléments.",
 "en": "Reverses the order of the elements.",
 "example": "flip([1 2 3])",
-"out": "ans =\n     3     2     1",
+"out": "\nans =\n\n     3     2     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -3544,7 +3544,7 @@
 "fr": "Retourne de gauche à droite (fliplr) ou de haut en bas (flipud).",
 "en": "Flips left-right (fliplr) or up-down (flipud).",
 "example": "fliplr(magic(3))",
-"out": "ans =\n     6     1     8\n     7     5     3\n     2     9     4",
+"out": "\nans =\n\n     6     1     8\n     7     5     3\n     2     9     4",
 "see": [
 "flipud"
 ],
@@ -3561,7 +3561,7 @@
 "fr": "Retourne de gauche à droite (fliplr) ou de haut en bas (flipud).",
 "en": "Flips left-right (fliplr) or up-down (flipud).",
 "example": "flipud(magic(3))",
-"out": "ans =\n     4     9     2\n     3     5     7\n     8     1     6",
+"out": "\nans =\n\n     4     9     2\n     3     5     7\n     8     1     6",
 "see": [
 "fliplr"
 ],
@@ -3578,7 +3578,7 @@
 "fr": "Arrondit vers le bas.",
 "en": "Rounds down.",
 "example": "floor([2.7 -2.5])",
-"out": "ans =\n     2    -3",
+"out": "\nans =\n\n     2    -3",
 "see": [],
 "but": [
 "Arrondir un nombre à un entier : au plus proche (round), vers le bas (floor), vers le haut (ceil) ou vers zéro (fix).",
@@ -3650,7 +3650,7 @@
 "fr": "Minimum d'une fonction d'une variable sur un intervalle.",
 "en": "Minimum of a one-variable function on an interval.",
 "example": "x = fminbnd(@(x) (x-2).^2, 0, 5)",
-"out": "x = 2",
+"out": "\nx =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -3665,7 +3665,7 @@
 "fr": "Minimum d'une fonction de plusieurs variables à partir de x0.",
 "en": "Minimum of a multivariable function starting at x0.",
 "example": "x = fminsearch(@(v) sum((v-[1 2]).^2), [0 0])",
-"out": "x =\n    1.0000    2.0000",
+"out": "\nx =\n\n    1.0000    2.0000",
 "see": [],
 "but": null,
 "formes": [],
@@ -3692,7 +3692,7 @@
 "fr": "Minimum d'une fonction de plusieurs variables sans contrainte, avec dérivées estimées (BFGS).",
 "en": "Unconstrained minimum of a multivariable function with estimated derivatives (BFGS).",
 "example": "x = fminunc(@(v) (v(1)-1)^2 + (v(2)+2)^2, [0 0])",
-"out": "x =\n     1.0000    -2.0000",
+"out": "\nx =\n\n    1.0000   -2.0000",
 "see": [],
 "but": null,
 "formes": [],
@@ -3723,7 +3723,7 @@
 "fr": "Choisit le nombre de décimales affichées.",
 "en": "Chooses how many decimals are shown.",
 "example": "format long; pi",
-"out": "ans = 3.141592653589793",
+"out": "\nans =\n\n   3.141592653589793",
 "see": [],
 "but": null,
 "formes": [],
@@ -3923,7 +3923,7 @@
 "fr": "Lit des nombres dans un fichier selon un format (%d entier, %f réel).",
 "en": "Reads numbers from a file according to a format (%d integer, %f real).",
 "example": "fid = fopen('essai_doc.txt', 'w'); fprintf(fid, '1 2 3'); fclose(fid); fid = fopen('essai_doc.txt'); x = fscanf(fid, '%d')', fclose(fid); delete essai_doc.txt",
-"out": "x =\n     1     2     3",
+"out": "\nx =\n\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -3938,7 +3938,7 @@
 "fr": "Résout un système d'équations f(x) = 0 à partir de x0.",
 "en": "Solves a system of equations f(x) = 0 starting at x0.",
 "example": "x = fsolve(@(v) [v(1)^2 + v(2)^2 - 1; v(1) - v(2)], [1 0])",
-"out": "x =\n    0.7071    0.7071",
+"out": "\nx =\n\n    0.7071    0.7071",
 "see": [],
 "but": null,
 "formes": [],
@@ -3953,7 +3953,7 @@
 "fr": "Construit un chemin valable sur tout système.",
 "en": "Builds a path valid on any system.",
 "example": "fullfile('tp1', 'notes.csv')",
-"out": "ans = tp1/notes.csv",
+"out": "\nans =\n\n    'tp1/notes.csv'",
 "see": [],
 "but": null,
 "formes": [],
@@ -3968,7 +3968,7 @@
 "fr": "Convertit une fonction en texte et inversement.",
 "en": "Converts a function to text and back.",
 "example": "func2str(@(x) x.^2)",
-"out": "ans = @(x) x.^2",
+"out": "\nans =\n\n    '@(x) x.^2'",
 "see": [
 "str2func"
 ],
@@ -4003,7 +4003,7 @@
 "fr": "Trouve une valeur où la fonction s'annule.",
 "en": "Finds where a function equals zero.",
 "example": "fzero(@(x) x.^2 - 2, 1)",
-"out": "ans = 1.4142",
+"out": "\nans =\n\n    1.4142",
 "see": [],
 "but": null,
 "formes": [],
@@ -4030,7 +4030,7 @@
 "fr": "Fonction gamma ; gamma(n+1) vaut n! pour un entier.",
 "en": "Gamma function; gamma(n+1) equals n! for an integer.",
 "example": "gamma(5)",
-"out": "ans = 24",
+"out": "\nans =\n\n    24",
 "see": [],
 "but": null,
 "formes": [],
@@ -4045,7 +4045,7 @@
 "fr": "Renvoie la figure (gcf) ou le repère (gca) courant, pour le régler avec set et get.",
 "en": "Returns the current figure (gcf) or axes (gca), to adjust with set and get.",
 "example": "plot(1:3); ax = gca; set(ax, 'XLim', [0 5]); get(ax, 'XLim')",
-"out": "ans =\n     0     5",
+"out": "\nans =\n\n     0     5",
 "see": [
 "gcf"
 ],
@@ -4062,7 +4062,7 @@
 "fr": "Plus grand commun diviseur.",
 "en": "Greatest common divisor.",
 "example": "gcd(12, 18)",
-"out": "ans = 6",
+"out": "\nans =\n\n     6",
 "see": [],
 "but": null,
 "formes": [],
@@ -4077,7 +4077,7 @@
 "fr": "Renvoie la figure (gcf) ou le repère (gca) courant, pour le régler avec set et get.",
 "en": "Returns the current figure (gcf) or axes (gca), to adjust with set and get.",
 "example": "plot(1:3); ax = gca; set(ax, 'XLim', [0 5]); get(ax, 'XLim')",
-"out": "ans =\n     0     5",
+"out": "\nans =\n\n     0     5",
 "see": [
 "gca"
 ],
@@ -4094,7 +4094,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "ge([1 2 3], 2)",
-"out": "ans =\n     0     1     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   1   1",
 "see": [
 "eq",
 "ne",
@@ -4115,7 +4115,7 @@
 "fr": "Moyenne géométrique ou harmonique.",
 "en": "Geometric or harmonic mean.",
 "example": "geomean([1 2 4])",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [
 "harmmean"
 ],
@@ -4132,7 +4132,7 @@
 "fr": "Lit une propriété d'un tracé ou d'un repère.",
 "en": "Reads a property of a plot or axes.",
 "example": "h = plot(1:3); get(h, 'LineWidth')",
-"out": "ans = 1.5000",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -4162,7 +4162,7 @@
 "fr": "Écrit ou lit un champ dont le nom est dans un texte.",
 "en": "Writes or reads a field whose name is in a string.",
 "example": "getfield(struct('a', 5), 'a')",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [
 "setfield"
 ],
@@ -4180,7 +4180,7 @@
 "fr": "Dérivée numérique d'une suite de valeurs.",
 "en": "Numerical derivative of a sequence of values.",
 "example": "gradient([1 4 9 16])",
-"out": "ans =\n     3     4     6     7",
+"out": "\nans =\n\n     3     4     6     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -4195,7 +4195,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(gray(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -4241,7 +4241,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "gt([1 2 3], 2)",
-"out": "ans =\n     0     0     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   0   1",
 "see": [
 "eq",
 "ne",
@@ -4262,7 +4262,7 @@
 "fr": "Moyenne géométrique ou harmonique.",
 "en": "Geometric or harmonic mean.",
 "example": "harmmean([1 2 4])",
-"out": "ans = 1.7143",
+"out": "\nans =\n\n    1.7143",
 "see": [
 "geomean"
 ],
@@ -4280,7 +4280,7 @@
 "fr": "Les k premières (head) ou dernières (tail) lignes ; 8 par défaut.",
 "en": "The first (head) or last (tail) k rows; 8 by default.",
 "example": "head(array2table((1:20)'), 3)",
-"out": "ans =\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
+"out": "\nans =\n\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
 "see": [
 "tail"
 ],
@@ -4298,7 +4298,7 @@
 "fr": "Nombre de lignes (height) ou de colonnes (width) d'une table ou d'une matrice.",
 "en": "Number of rows (height) or columns (width) of a table or matrix.",
 "example": "height(magic(4))",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [
 "width"
 ],
@@ -4330,7 +4330,7 @@
 "fr": "Lit un nombre écrit en binaire ou en hexadécimal.",
 "en": "Reads a binary or hexadecimal number.",
 "example": "hex2dec('101')",
-"out": "ans = 257",
+"out": "\nans =\n\n   257",
 "see": [
 "bin2dec"
 ],
@@ -4347,7 +4347,7 @@
 "fr": "Matrice de Hilbert n par n (éléments 1/(i+j-1)), classique pour tester la précision.",
 "en": "n-by-n Hilbert matrix (elements 1/(i+j-1)), a classic precision test.",
 "example": "hilb(3)",
-"out": "ans =\n    1.0000    0.5000    0.3333\n    0.5000    0.3333    0.2500\n    0.3333    0.2500    0.2000",
+"out": "\nans =\n\n    1.0000    0.5000    0.3333\n    0.5000    0.3333    0.2500\n    0.3333    0.2500    0.2000",
 "see": [],
 "but": null,
 "formes": [],
@@ -4392,7 +4392,7 @@
 "fr": "Compte les valeurs dans les intervalles définis par bords.",
 "en": "Counts values in the intervals given by the edges.",
 "example": "histc([1 2 2 5], 1:5)",
-"out": "ans =\n     1     2     0     0     1",
+"out": "\nans =\n\n     1     2     0     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -4407,7 +4407,7 @@
 "fr": "Effectifs d'un histogramme sans le tracer.",
 "en": "Histogram counts without drawing.",
 "example": "[n, b] = histcounts([1 2 2 5], 4)",
-"out": "n =\n     1     2     0     1\n\nb =\n     1     2     3     4     5",
+"out": "\nn =\n\n     1     2     0     1\n\n\nb =\n\n     1     2     3     4     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -4456,7 +4456,7 @@
 "fr": "Assemble côte à côte (horzcat) ou l'un sous l'autre (vertcat).",
 "en": "Joins side by side (horzcat) or stacked (vertcat).",
 "example": "horzcat([1 2], [3 4])",
-"out": "ans =\n     1     2     3     4",
+"out": "\nans =\n\n     1     2     3     4",
 "see": [
 "vertcat"
 ],
@@ -4473,7 +4473,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(hot(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -4503,7 +4503,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(hsv(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -4533,7 +4533,7 @@
 "fr": "Hypoténuse sqrt(a²+b²) sans dépassement.",
 "en": "Hypotenuse sqrt(a²+b²) without overflow.",
 "example": "hypot(3, 4)",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -4548,7 +4548,7 @@
 "fr": "Unité imaginaire, racine de -1.",
 "en": "Imaginary unit, square root of -1.",
 "example": "(2 + 3*i)^2",
-"out": "ans = -5 + 12i",
+"out": "\nans =\n\n  -5.0000 + 12.0000i",
 "see": [
 "j"
 ],
@@ -4566,7 +4566,7 @@
 "fr": "Division entière entre entiers (au moins un int32, uint8…).",
 "en": "Integer division (at least one int32, uint8…).",
 "example": "idivide(int32(7), int32(2))",
-"out": "ans = 3",
+"out": "\nans =\n\n  int32\n\n  3",
 "see": [],
 "but": null,
 "formes": [],
@@ -4581,7 +4581,7 @@
 "fr": "Transformée de Fourier rapide et son inverse : analyse des fréquences d'un signal.",
 "en": "Fast Fourier transform and its inverse: frequency analysis of a signal.",
 "example": "abs(fft([1 0 -1 0]))",
-"out": "ans =\n     0     2     0     2",
+"out": "\nans =\n\n     0     2     0     2",
 "see": [
 "fft"
 ],
@@ -4598,7 +4598,7 @@
 "fr": "Partie imaginaire.",
 "en": "Imaginary part.",
 "example": "imag(3+4i)",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -4658,7 +4658,7 @@
 "fr": "Convertit un indice unique en ligne et colonne.",
 "en": "Converts a linear index into row and column.",
 "example": "[r, c] = ind2sub([3 3], 8)",
-"out": "r = 2\nc = 3",
+"out": "\nr =\n\n     2\n\n\nc =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -4673,7 +4673,7 @@
 "fr": "Infini, résultat par exemple de 1/0.",
 "en": "Infinity, the result of 1/0 for instance.",
 "example": "1/0",
-"out": "ans = Inf",
+"out": "\nans =\n\n   Inf",
 "see": [
 "Inf"
 ],
@@ -4706,7 +4706,7 @@
 "fr": "Crée un analyseur d'arguments : on y déclare les arguments obligatoires, optionnels et les paires nom-valeur, puis parse les vérifie.",
 "en": "Creates an argument parser: declare the required, optional and name-value arguments, then parse checks them.",
 "example": "p = inputParser; p.FunctionName = 'demo'; addRequired(p, 'x', @isnumeric); parse(p, 4); p.Results.x",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -4721,7 +4721,7 @@
 "fr": "Entier signé : arrondit et bloque aux limites du type.",
 "en": "Signed integer: rounds and saturates at the type limits.",
 "example": "int16(127.6)",
-"out": "ans = 128",
+"out": "\nans =\n\n  int16\n\n  128",
 "see": [
 "int8",
 "int32",
@@ -4740,7 +4740,7 @@
 "fr": "Arrondit puis transforme en texte.",
 "en": "Rounds then turns into text.",
 "example": "int2str(2.7)",
-"out": "ans = 3",
+"out": "\nans =\n\n    '3'",
 "see": [],
 "but": null,
 "formes": [],
@@ -4755,7 +4755,7 @@
 "fr": "Entier signé : arrondit et bloque aux limites du type.",
 "en": "Signed integer: rounds and saturates at the type limits.",
 "example": "int32(127.6)",
-"out": "ans = 128",
+"out": "\nans =\n\n  int32\n\n  128",
 "see": [
 "int8",
 "int16",
@@ -4774,7 +4774,7 @@
 "fr": "Entier signé : arrondit et bloque aux limites du type.",
 "en": "Signed integer: rounds and saturates at the type limits.",
 "example": "int64(127.6)",
-"out": "ans = 128",
+"out": "\nans =\n\n  int64\n\n  128",
 "see": [
 "int8",
 "int16",
@@ -4793,7 +4793,7 @@
 "fr": "Entier signé : arrondit et bloque aux limites du type.",
 "en": "Signed integer: rounds and saturates at the type limits.",
 "example": "int8(127.6)",
-"out": "ans = 127",
+"out": "\nans =\n\n  int8\n\n  127",
 "see": [
 "int16",
 "int32",
@@ -4812,7 +4812,7 @@
 "fr": "Intégrale d'une fonction entre a et b.",
 "en": "Integral of a function from a to b.",
 "example": "integral(@(x) x.^2, 0, 1)",
-"out": "ans = 0.3333",
+"out": "\nans =\n\n    0.3333",
 "see": [],
 "but": null,
 "formes": [],
@@ -4839,7 +4839,7 @@
 "fr": "Intégrale double sur un rectangle.",
 "en": "Double integral over a rectangle.",
 "example": "integral2(@(x,y) x.*y, 0, 1, 0, 1)",
-"out": "ans = 0.2500",
+"out": "\nans =\n\n    0.2500",
 "see": [],
 "but": null,
 "formes": [],
@@ -4854,7 +4854,7 @@
 "fr": "Estime des valeurs entre des points connus (linéaire).",
 "en": "Estimates values between known points (linear).",
 "example": "interp1([1 2 3], [10 20 30], 2.5)",
-"out": "ans = 25",
+"out": "\nans =\n\n    25",
 "see": [],
 "but": null,
 "formes": [],
@@ -4869,7 +4869,7 @@
 "fr": "Interpolation sur une grille de valeurs à deux dimensions.",
 "en": "Interpolation on a two-dimensional grid of values.",
 "example": "interp2(1:2, 1:2, [1 2; 3 4], 1.5, 1.5)",
-"out": "ans = 2.5000",
+"out": "\nans =\n\n    2.5000",
 "see": [],
 "but": null,
 "formes": [],
@@ -4884,7 +4884,7 @@
 "fr": "Opération sur les ensembles : intersect.",
 "en": "Set operation: intersect.",
 "example": "intersect([1 2 3], [2 3 4])",
-"out": "ans =\n     2     3",
+"out": "\nans =\n\n     2     3",
 "see": [
 "union",
 "setdiff",
@@ -4903,7 +4903,7 @@
 "fr": "Plus grande ou plus petite valeur d'un type entier.",
 "en": "Largest or smallest value of an integer type.",
 "example": "intmax('int8')",
-"out": "ans = 127",
+"out": "\nans =\n\n  127",
 "see": [
 "intmin"
 ],
@@ -4920,7 +4920,7 @@
 "fr": "Plus grande ou plus petite valeur d'un type entier.",
 "en": "Largest or smallest value of an integer type.",
 "example": "intmin('int8')",
-"out": "ans = -128",
+"out": "\nans =\n\n  -128",
 "see": [
 "intmax"
 ],
@@ -4937,7 +4937,7 @@
 "fr": "Inverse. Pour résoudre un système, préférez x = A\\b.",
 "en": "Inverse. To solve a system prefer x = A\\b.",
 "example": "inv([4 1; 2 3])",
-"out": "ans =\n     0.3000    -0.1000\n    -0.2000     0.4000",
+"out": "\nans =\n\n    0.3000   -0.1000\n   -0.2000    0.4000",
 "see": [],
 "but": null,
 "formes": [],
@@ -4964,7 +4964,7 @@
 "fr": "Écart interquartile : distance entre le premier et le troisième quartile, peu sensible aux valeurs extrêmes.",
 "en": "Interquartile range: distance between the first and third quartiles, little affected by outliers.",
 "example": "iqr([1 2 3 4 5 6 7 8])",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -4979,7 +4979,7 @@
 "fr": "Vrai si la clé existe dans la Map.",
 "en": "True if the key exists in the Map.",
 "example": "m = containers.Map({'a'}, {1}); isKey(m, 'a')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -4994,7 +4994,7 @@
 "fr": "Vrai si x est de la classe donnée ('numeric', 'float', 'integer'…).",
 "en": "True if x belongs to the class ('numeric', 'float', 'integer'…).",
 "example": "isa(1, 'numeric')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5009,7 +5009,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "iscell('abc')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isnumeric",
 "ischar",
@@ -5029,7 +5029,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "iscellstr(int8(1))",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isinteger",
 "isfloat",
@@ -5048,7 +5048,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "ischar('abc')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isnumeric",
 "islogical",
@@ -5068,7 +5068,7 @@
 "fr": "Teste la forme d'un tableau.",
 "en": "Tests the shape of an array.",
 "example": "iscolumn([1 2 3])",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isscalar",
 "isvector",
@@ -5088,7 +5088,7 @@
 "fr": "Teste une propriété de la matrice.",
 "en": "Tests a property of the matrix.",
 "example": "isdiag(eye(2))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "issymmetric",
 "istriu",
@@ -5107,7 +5107,7 @@
 "fr": "Teste chaque caractère.",
 "en": "Tests each character.",
 "example": "isdigit('a1 b')",
-"out": "ans =\n     0     1     0     0",
+"out": "\nans =\n\n  1×4 logical array\n\n   0   1   0   0",
 "see": [
 "isspace",
 "isletter"
@@ -5125,7 +5125,7 @@
 "fr": "Vrai si le fichier ou le dossier existe.",
 "en": "True if the file or folder exists.",
 "example": "isdir('essai')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isfile",
 "isfolder"
@@ -5143,7 +5143,7 @@
 "fr": "Vrai si le tableau est vide.",
 "en": "True if the array is empty.",
 "example": "isempty([])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": [
 "Savoir si un tableau, un texte ou une liste est vide, avant de s'en servir.",
@@ -5207,7 +5207,7 @@
 "fr": "Vrai si deux valeurs sont identiques (isequaln accepte NaN = NaN).",
 "en": "True if two values are identical (isequaln treats NaN = NaN).",
 "example": "isequal([1 2], [1 2])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isequaln"
 ],
@@ -5224,7 +5224,7 @@
 "fr": "Vrai si deux valeurs sont identiques (isequaln accepte NaN = NaN).",
 "en": "True if two values are identical (isequaln treats NaN = NaN).",
 "example": "isequaln([1 2], [1 2])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isequal"
 ],
@@ -5241,7 +5241,7 @@
 "fr": "Vrai si le champ existe.",
 "en": "True if the field exists.",
 "example": "isfield(struct('a', 1), 'a')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5268,7 +5268,7 @@
 "fr": "Vrai si le fichier ou le dossier existe.",
 "en": "True if the file or folder exists.",
 "example": "isfile('essai')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isfolder",
 "isdir"
@@ -5286,7 +5286,7 @@
 "fr": "Teste élément par élément (NaN, infini ou fini).",
 "en": "Element-wise test (NaN, infinite or finite).",
 "example": "isfinite([1 NaN Inf])",
-"out": "ans =\n     1     0     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   0   0",
 "see": [
 "isnan",
 "isinf"
@@ -5304,7 +5304,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "isfloat(int8(1))",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isinteger",
 "iscellstr",
@@ -5323,7 +5323,7 @@
 "fr": "Vrai si le fichier ou le dossier existe.",
 "en": "True if the file or folder exists.",
 "example": "isfolder('essai')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isfile",
 "isdir"
@@ -5341,7 +5341,7 @@
 "fr": "Vrai si h désigne un objet graphique existant (ishandle), ou si hold on est actif (ishold).",
 "en": "True if h is an existing graphics object (ishandle), or if hold on is active (ishold).",
 "example": "h = plot(1:3); ishandle(h)",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "ishold"
 ],
@@ -5358,7 +5358,7 @@
 "fr": "Vrai si h désigne un objet graphique existant (ishandle), ou si hold on est actif (ishold).",
 "en": "True if h is an existing graphics object (ishandle), or if hold on is active (ishold).",
 "example": "h = plot(1:3); ishandle(h)",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "ishandle"
 ],
@@ -5375,7 +5375,7 @@
 "fr": "Teste élément par élément (NaN, infini ou fini).",
 "en": "Element-wise test (NaN, infinite or finite).",
 "example": "isinf([1 NaN Inf])",
-"out": "ans =\n     0     0     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   0   1",
 "see": [
 "isnan",
 "isfinite"
@@ -5393,7 +5393,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "isinteger(int8(1))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isfloat",
 "iscellstr",
@@ -5412,7 +5412,7 @@
 "fr": "Teste si un texte est un nom de variable valide ou un mot réservé.",
 "en": "Tests for a valid variable name or a reserved word.",
 "example": "iskeyword('for')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isvarname"
 ],
@@ -5429,7 +5429,7 @@
 "fr": "Teste chaque caractère.",
 "en": "Tests each character.",
 "example": "isletter('a1 b')",
-"out": "ans =\n     1     0     0     1",
+"out": "\nans =\n\n  1×4 logical array\n\n   1   0   0   1",
 "see": [
 "isspace",
 "isdigit"
@@ -5447,7 +5447,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "islogical('abc')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isnumeric",
 "ischar",
@@ -5467,7 +5467,7 @@
 "fr": "Teste la forme d'un tableau.",
 "en": "Tests the shape of an array.",
 "example": "ismatrix([1 2 3])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isscalar",
 "isvector",
@@ -5487,7 +5487,7 @@
 "fr": "Indique si chaque élément appartient à un ensemble.",
 "en": "Tells whether each element belongs to a set.",
 "example": "ismember(2, [1 2 3])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5502,7 +5502,7 @@
 "fr": "Vrai là où il manque une valeur (NaN).",
 "en": "True where a value is missing (NaN).",
 "example": "ismissing([1 NaN 3])",
-"out": "ans =\n     0     1     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   1   0",
 "see": [],
 "but": null,
 "formes": [],
@@ -5517,7 +5517,7 @@
 "fr": "Teste élément par élément (NaN, infini ou fini).",
 "en": "Element-wise test (NaN, infinite or finite).",
 "example": "isnan([1 NaN Inf])",
-"out": "ans =\n     0     1     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   1   0",
 "see": [
 "isinf",
 "isfinite"
@@ -5535,7 +5535,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "isnumeric('abc')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "ischar",
 "islogical",
@@ -5555,7 +5555,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "isobject(int8(1))",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isinteger",
 "isfloat",
@@ -5574,7 +5574,7 @@
 "fr": "Indique quels éléments sont premiers.",
 "en": "Tells which elements are prime.",
 "example": "isprime([2 4 7])",
-"out": "ans =\n     1     0     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   0   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5589,7 +5589,7 @@
 "fr": "Vrai si aucune partie imaginaire.",
 "en": "True when there is no imaginary part.",
 "example": "isreal([1 2])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5604,7 +5604,7 @@
 "fr": "Teste la forme d'un tableau.",
 "en": "Tests the shape of an array.",
 "example": "isrow([1 2 3])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isscalar",
 "isvector",
@@ -5624,7 +5624,7 @@
 "fr": "Teste la forme d'un tableau.",
 "en": "Tests the shape of an array.",
 "example": "isscalar([1 2 3])",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isvector",
 "isrow",
@@ -5644,7 +5644,7 @@
 "fr": "Vrai si les éléments sont en ordre croissant.",
 "en": "True when elements are in ascending order.",
 "example": "issorted([1 2 5])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5659,7 +5659,7 @@
 "fr": "Teste chaque caractère.",
 "en": "Tests each character.",
 "example": "isspace('a1 b')",
-"out": "ans =\n     0     0     1     0",
+"out": "\nans =\n\n  1×4 logical array\n\n   0   0   1   0",
 "see": [
 "isletter",
 "isdigit"
@@ -5677,7 +5677,7 @@
 "fr": "Vrai si la matrice a autant de lignes que de colonnes.",
 "en": "True if the matrix has as many rows as columns.",
 "example": "issquare(eye(3))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5692,7 +5692,7 @@
 "fr": "Teste une propriété de chaque caractère.",
 "en": "Tests a property of each character.",
 "example": "isstrprop('aBc', 'upper')",
-"out": "ans =\n     0     1     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   0   1   0",
 "see": [],
 "but": null,
 "formes": [],
@@ -5707,7 +5707,7 @@
 "fr": "Teste le type d'une valeur.",
 "en": "Tests the type of a value.",
 "example": "isstruct('abc')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "isnumeric",
 "ischar",
@@ -5727,7 +5727,7 @@
 "fr": "Teste une propriété de la matrice.",
 "en": "Tests a property of the matrix.",
 "example": "issymmetric(eye(2))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isdiag",
 "istriu",
@@ -5746,7 +5746,7 @@
 "fr": "Vrai si x est une table.",
 "en": "True if x is a table.",
 "example": "istable(array2table([1 2]))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -5761,7 +5761,7 @@
 "fr": "Teste une propriété de la matrice.",
 "en": "Tests a property of the matrix.",
 "example": "istril(eye(2))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "issymmetric",
 "isdiag",
@@ -5780,7 +5780,7 @@
 "fr": "Teste une propriété de la matrice.",
 "en": "Tests a property of the matrix.",
 "example": "istriu(eye(2))",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "issymmetric",
 "isdiag",
@@ -5799,7 +5799,7 @@
 "fr": "Teste si un texte est un nom de variable valide ou un mot réservé.",
 "en": "Tests for a valid variable name or a reserved word.",
 "example": "isvarname('for')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "iskeyword"
 ],
@@ -5816,7 +5816,7 @@
 "fr": "Teste la forme d'un tableau.",
 "en": "Tests the shape of an array.",
 "example": "isvector([1 2 3])",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "isscalar",
 "isrow",
@@ -5836,7 +5836,7 @@
 "fr": "Unité imaginaire, racine de -1.",
 "en": "Imaginary unit, square root of -1.",
 "example": "(2 + 3*j)^2",
-"out": "ans = -5 + 12i",
+"out": "\nans =\n\n  -5.0000 + 12.0000i",
 "see": [
 "i"
 ],
@@ -5853,7 +5853,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(jet(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "hot",
@@ -5903,7 +5903,7 @@
 "fr": "Liste des clés (triées) ou des valeurs d'une Map, dans une cellule.",
 "en": "List of the keys (sorted) or the values of a Map, in a cell.",
 "example": "m = containers.Map({'b', 'a'}, {2, 1}); keys(m)",
-"out": "ans =\n  1×2 cell array\n\n    {'a'}    {'b'}",
+"out": "\nans =\n\n  1×2 cell array\n\n    {'a'}    {'b'}",
 "see": [
 "values"
 ],
@@ -5920,7 +5920,7 @@
 "fr": "Produit de Kronecker.",
 "en": "Kronecker product.",
 "example": "kron([1 2], [1; 1])",
-"out": "ans =\n     1     2\n     1     2",
+"out": "\nans =\n\n     1     2\n     1     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -5935,7 +5935,7 @@
 "fr": "Aplatissement d'une distribution (3 pour une loi normale).",
 "en": "Flatness of a distribution (3 for a normal law).",
 "example": "kurtosis([1 2 3 4 10])",
-"out": "ans = 2.7880",
+"out": "\nans =\n\n    2.7880",
 "see": [],
 "but": null,
 "formes": [],
@@ -5950,7 +5950,7 @@
 "fr": "Plus petit commun multiple.",
 "en": "Least common multiple.",
 "example": "lcm(4, 6)",
-"out": "ans = 12",
+"out": "\nans =\n\n    12",
 "see": [],
 "but": null,
 "formes": [],
@@ -5965,7 +5965,7 @@
 "fr": "Forme fonction d'un opérateur élément par élément (+, -, .*, ./, .\\) ; utile avec bsxfun ou cellfun.",
 "en": "Function form of an element-wise operator; handy with bsxfun or cellfun.",
 "example": "ldivide([2 4], 2)",
-"out": "ans =\n    1.0000    0.5000",
+"out": "\nans =\n\n    1.0000    0.5000",
 "see": [
 "plus",
 "minus",
@@ -5985,7 +5985,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "le([1 2 3], 2)",
-"out": "ans =\n     1     1     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   1   0",
 "see": [
 "eq",
 "ne",
@@ -6033,7 +6033,7 @@
 "fr": "Plus grande dimension.",
 "en": "Largest dimension.",
 "example": "length([1 2 3])",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": [
 "Compter les éléments : combien de valeurs dans un vecteur, combien de lettres dans un texte.",
@@ -6117,7 +6117,7 @@
 "fr": "Programmation linéaire : minimise f'x sous A x ≤ b, Aeq x = beq et lb ≤ x ≤ ub.",
 "en": "Linear programming: minimises f'x subject to A x ≤ b, Aeq x = beq and lb ≤ x ≤ ub.",
 "example": "[x, fval] = linprog([-1; -1], [1 2; 3 1], [4; 6], [], [], [0; 0], [])",
-"out": "x =\n    1.6000\n    1.2000\n\nfval = -2.8000",
+"out": "\nx =\n\n    1.6000\n    1.2000\n\n\nfval =\n\n   -2.8000",
 "see": [],
 "but": null,
 "formes": [],
@@ -6132,7 +6132,7 @@
 "fr": "Résout A x = b (comme A\\b).",
 "en": "Solves A x = b (like A\\b).",
 "example": "linsolve([2 0; 0 4], [2; 4])",
-"out": "ans =\n     1\n     1",
+"out": "\nans =\n\n     1\n     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -6147,7 +6147,7 @@
 "fr": "n points régulièrement espacés de a à b ; idéal pour tracer.",
 "en": "n evenly spaced points from a to b; ideal for plotting.",
 "example": "linspace(0, 1, 5)",
-"out": "ans =\n         0    0.2500    0.5000    0.7500    1.0000",
+"out": "\nans =\n\n         0    0.2500    0.5000    0.7500    1.0000",
 "see": [],
 "but": [
 "Fabriquer des points régulièrement répartis entre deux bornes, typiquement pour tracer une courbe.",
@@ -6229,7 +6229,7 @@
 "fr": "Logarithme népérien (base e).",
 "en": "Natural logarithm (base e).",
 "example": "log(exp(2))",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -6244,7 +6244,7 @@
 "fr": "Logarithme en base 10, utile pour les ordres de grandeur et les décibels.",
 "en": "Base-10 logarithm, useful for orders of magnitude and decibels.",
 "example": "log10(1000)",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -6259,7 +6259,7 @@
 "fr": "Calcule log(1+x) avec précision quand x est très petit.",
 "en": "Computes log(1+x) accurately when x is tiny.",
 "example": "log1p(1e-10)",
-"out": "ans = 1.0000e-10",
+"out": "\nans =\n\n   1.0000e-10",
 "see": [],
 "but": null,
 "formes": [],
@@ -6274,7 +6274,7 @@
 "fr": "Logarithme en base 2.",
 "en": "Base-2 logarithm.",
 "example": "log2(8)",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -6289,7 +6289,7 @@
 "fr": "Convertit en vrai/faux (0 = faux).",
 "en": "Converts to true/false (0 = false).",
 "example": "logical([1 0 2])",
-"out": "ans =\n     1     0     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   0   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -6322,7 +6322,7 @@
 "fr": "Logarithme d'une matrice carrée (l'inverse de expm).",
 "en": "Logarithm of a square matrix (the inverse of expm).",
 "example": "logm(expm([1 0; 0 2]))",
-"out": "ans =\n     1     0\n     0     2",
+"out": "\nans =\n\n     1     0\n     0     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -6337,7 +6337,7 @@
 "fr": "n valeurs réparties régulièrement entre 10^a et 10^b (échelle logarithmique).",
 "en": "n values evenly spread between 10^a and 10^b (log scale).",
 "example": "logspace(0, 2, 3)",
-"out": "ans =\n     1    10   100",
+"out": "\nans =\n\n     1    10   100",
 "see": [],
 "but": null,
 "formes": [],
@@ -6367,7 +6367,7 @@
 "fr": "Majuscules ou minuscules.",
 "en": "Upper or lower case.",
 "example": "lower('MiniLab')",
-"out": "ans = minilab",
+"out": "\nans =\n\n    'minilab'",
 "see": [
 "upper"
 ],
@@ -6413,7 +6413,7 @@
 "fr": "Ajuste les paramètres p d'un modèle f(p, x) pour qu'il colle aux mesures (moindres carrés).",
 "en": "Fits the parameters p of a model f(p, x) to measurements (least squares).",
 "example": "x = 0:5; y = 2*exp(0.3*x); p = lsqcurvefit(@(p, x) p(1)*exp(p(2)*x), [1 0.1], x, y)",
-"out": "p =\n    2.0000    0.3000",
+"out": "\np =\n\n    2.0000    0.3000",
 "see": [],
 "but": null,
 "formes": [],
@@ -6428,7 +6428,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "lt([1 2 3], 2)",
-"out": "ans =\n     1     0     0",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   0   0",
 "see": [
 "eq",
 "ne",
@@ -6449,7 +6449,7 @@
 "fr": "Factorisation LU (élimination de Gauss).",
 "en": "LU factorisation (Gaussian elimination).",
 "example": "[L, U] = lu([4 3; 6 3])",
-"out": "L =\n    0.6667    1.0000\n    1.0000         0\n\nU =\n     6     3\n     0     1",
+"out": "\nL =\n\n    0.6667    1.0000\n    1.0000         0\n\n\nU =\n\n     6     3\n     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -6464,7 +6464,7 @@
 "fr": "Carré magique : lignes, colonnes et diagonales de même somme.",
 "en": "Magic square: rows, columns and diagonals have the same sum.",
 "example": "magic(3)",
-"out": "ans =\n     8     1     6\n     3     5     7\n     4     9     2",
+"out": "\nans =\n\n     8     1     6\n     3     5     7\n     4     9     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -6479,7 +6479,7 @@
 "fr": "Écrit une matrice sous forme de code.",
 "en": "Writes a matrix as code.",
 "example": "mat2str([1 2; 3 4])",
-"out": "ans = [1 2;3 4]",
+"out": "\nans =\n\n    '[1 2;3 4]'",
 "see": [],
 "but": null,
 "formes": [],
@@ -6496,7 +6496,7 @@
 "fr": "Plus grande ou plus petite valeur, avec sa position.",
 "en": "Largest or smallest value, with its position.",
 "example": "[m, i] = max([3 9 2])",
-"out": "m = 9\ni = 2",
+"out": "\nm =\n\n     9\n\n\ni =\n\n     2",
 "see": [
 "min"
 ],
@@ -6598,7 +6598,7 @@
 "fr": "Les k plus grandes (maxk) ou plus petites (mink) valeurs, avec leurs positions.",
 "en": "The k largest (maxk) or smallest (mink) values, with their positions.",
 "example": "[v, i] = maxk([3 9 1 7], 2)",
-"out": "v =\n     9     7\n\ni =\n     2     4",
+"out": "\nv =\n\n     9     7\n\n\ni =\n\n     2     4",
 "see": [
 "mink"
 ],
@@ -6615,7 +6615,7 @@
 "fr": "Moyenne arithmétique.",
 "en": "Arithmetic mean.",
 "example": "mean([10 14 18])",
-"out": "ans = 14",
+"out": "\nans =\n\n    14",
 "see": [],
 "but": [
 "Résumer des données par une valeur centrale : la moyenne (mean) ou la médiane (median, la valeur du milieu, moins sensible aux valeurs extrêmes).",
@@ -6689,7 +6689,7 @@
 "fr": "Valeur centrale, peu sensible aux valeurs extrêmes.",
 "en": "Middle value, not very sensitive to outliers.",
 "example": "median([1 2 100])",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": [
 "Résumer des données par une valeur centrale : la moyenne (mean) ou la médiane (median, la valeur du milieu, moins sensible aux valeurs extrêmes).",
@@ -6797,7 +6797,7 @@
 "fr": "Grille de points 2D pour les surfaces et contours.",
 "en": "2-D grid of points for surfaces and contours.",
 "example": "[X, Y] = meshgrid(1:3, 1:2)",
-"out": "X =\n     1     2     3\n     1     2     3\n\nY =\n     1     1     1\n     2     2     2",
+"out": "\nX =\n\n     1     2     3\n     1     2     3\n\n\nY =\n\n     1     1     1\n     2     2     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -6829,7 +6829,7 @@
 "fr": "Plus grande ou plus petite valeur, avec sa position.",
 "en": "Largest or smallest value, with its position.",
 "example": "[m, i] = min([3 9 2])",
-"out": "m = 2\ni = 3",
+"out": "\nm =\n\n     2\n\n\ni =\n\n     3",
 "see": [
 "max"
 ],
@@ -6931,7 +6931,7 @@
 "fr": "Les k plus grandes (maxk) ou plus petites (mink) valeurs, avec leurs positions.",
 "en": "The k largest (maxk) or smallest (mink) values, with their positions.",
 "example": "[v, i] = maxk([3 9 1 7], 2)",
-"out": "v =\n     9     7\n\ni =\n     2     4",
+"out": "\nv =\n\n     9     7\n\n\ni =\n\n     2     4",
 "see": [
 "maxk"
 ],
@@ -6948,7 +6948,7 @@
 "fr": "Forme fonction d'un opérateur élément par élément (+, -, .*, ./, .\\) ; utile avec bsxfun ou cellfun.",
 "en": "Function form of an element-wise operator; handy with bsxfun or cellfun.",
 "example": "minus([2 4], 2)",
-"out": "ans =\n     0     2",
+"out": "\nans =\n\n     0     2",
 "see": [
 "plus",
 "times",
@@ -6983,7 +6983,7 @@
 "fr": "Forme fonction de A/B (mrdivide) et A\\B (mldivide).",
 "en": "Function form of A/B and A\\B.",
 "example": "mldivide([2 1; 0 2], eye(2))",
-"out": "ans =\n     0.5000    -0.2500\n          0     0.5000",
+"out": "\nans =\n\n    0.5000   -0.2500\n         0    0.5000",
 "see": [
 "mrdivide"
 ],
@@ -7000,7 +7000,7 @@
 "fr": "Reste du même signe que b ; pratique pour tester la parité.",
 "en": "Remainder with the sign of b; handy to test parity.",
 "example": "mod(7, 2)",
-"out": "ans = 1",
+"out": "\nans =\n\n     1",
 "see": [],
 "but": [
 "Obtenir le reste d'une division : savoir si un nombre est pair, revenir au début d'un cycle (jours de la semaine, heures).",
@@ -7069,7 +7069,7 @@
 "fr": "Valeur la plus fréquente.",
 "en": "Most frequent value.",
 "example": "mode([1 2 2 3])",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -7103,7 +7103,7 @@
 "fr": "Déplace ou renomme un fichier ou un dossier ; demande confirmation avant de remplacer.",
 "en": "Moves or renames a file or a folder; asks before replacing.",
 "example": "fid = fopen('mv_doc.txt', 'w'); fclose(fid); movefile('mv_doc.txt', 'mv_doc2.txt'); isfile('mv_doc.txt')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [],
 "but": null,
 "formes": [],
@@ -7118,7 +7118,7 @@
 "fr": "Moyenne mobile sur une fenêtre de k éléments (lissage).",
 "en": "Moving average over a window of k elements (smoothing).",
 "example": "movmean([1 2 3 4 5], 3)",
-"out": "ans =\n    1.5000    2.0000    3.0000    4.0000    4.5000",
+"out": "\nans =\n\n    1.5000    2.0000    3.0000    4.0000    4.5000",
 "see": [],
 "but": null,
 "formes": [],
@@ -7133,7 +7133,7 @@
 "fr": "Forme fonction de la puissance matricielle A^n.",
 "en": "Function form of the matrix power A^n.",
 "example": "mpower([2 1; 0 2], 2)",
-"out": "ans =\n     4     4\n     0     4",
+"out": "\nans =\n\n     4     4\n     0     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -7148,7 +7148,7 @@
 "fr": "Forme fonction de A/B (mrdivide) et A\\B (mldivide).",
 "en": "Function form of A/B and A\\B.",
 "example": "mrdivide([2 1; 0 2], eye(2))",
-"out": "ans =\n     2     1\n     0     2",
+"out": "\nans =\n\n     2     1\n     0     2",
 "see": [
 "mldivide"
 ],
@@ -7182,7 +7182,7 @@
 "fr": "Forme fonction du produit matriciel A*B.",
 "en": "Function form of the matrix product A*B.",
 "example": "mtimes([1 2; 3 4], [1; 1])",
-"out": "ans =\n     3\n     7",
+"out": "\nans =\n\n     3\n     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -7197,7 +7197,7 @@
 "fr": "« Not a Number » : résultat indéfini comme 0/0.",
 "en": "Not a Number: undefined result such as 0/0.",
 "example": "0/0",
-"out": "ans = NaN",
+"out": "\nans =\n\n   NaN",
 "see": [
 "NaN"
 ],
@@ -7214,7 +7214,7 @@
 "fr": "Vérifie un nombre d'arguments : rend un message d'erreur, ou un texte vide si tout va bien (préférez narginchk).",
 "en": "Checks a number of arguments: returns an error message, or empty text if all is well (prefer narginchk).",
 "example": "nargchk(1, 2, 3)",
-"out": "ans = Trop d'arguments d'entrée.",
+"out": "\nans =\n\n    'Trop d'arguments d'entrée.'",
 "see": [],
 "but": null,
 "formes": [],
@@ -7293,7 +7293,7 @@
 "fr": "Nombre de façons de choisir k objets parmi n.",
 "en": "Number of ways to choose k items out of n.",
 "example": "nchoosek(5, 2)",
-"out": "ans = 10",
+"out": "\nans =\n\n    10",
 "see": [],
 "but": null,
 "formes": [],
@@ -7308,7 +7308,7 @@
 "fr": "Grilles de coordonnées (x varie selon les lignes) pour calculer une fonction de deux variables.",
 "en": "Coordinate grids (x varies down the rows) to evaluate a function of two variables.",
 "example": "[X, Y] = ndgrid(1:2, 1:3)",
-"out": "X =\n     1     1     1\n     2     2     2\n\nY =\n     1     2     3\n     1     2     3",
+"out": "\nX =\n\n     1     1     1\n     2     2     2\n\n\nY =\n\n     1     2     3\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -7323,7 +7323,7 @@
 "fr": "Nombre de dimensions (2 dans MiniLab).",
 "en": "Number of dimensions (2 in MiniLab).",
 "example": "ndims(1)",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -7338,7 +7338,7 @@
 "fr": "Forme fonction d'une comparaison (==, ~=, <, >, <=, >=).",
 "en": "Function form of a comparison.",
 "example": "ne([1 2 3], 2)",
-"out": "ans =\n     1     0     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   0   1",
 "see": [
 "eq",
 "lt",
@@ -7359,7 +7359,7 @@
 "fr": "Le caractère de fin de ligne, pratique pour assembler un texte sur plusieurs lignes.",
 "en": "The end-of-line character, handy for building multi-line text.",
 "example": "['a' newline 'b']",
-"out": "ans = a\nb",
+"out": "\nans =\n\n    'a\nb'",
 "see": [],
 "but": null,
 "formes": [],
@@ -7374,7 +7374,7 @@
 "fr": "Plus petit p tel que 2^p ≥ n (pratique avant une FFT).",
 "en": "Smallest p such that 2^p ≥ n (handy before an FFT).",
 "example": "nextpow2(100)",
-"out": "ans = 7",
+"out": "\nans =\n\n     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -7389,7 +7389,7 @@
 "fr": "Compte les éléments non nuls ou les conditions vraies.",
 "en": "Counts non-zero elements or true conditions.",
 "example": "nnz([1 5 8] > 3)",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -7404,7 +7404,7 @@
 "fr": "Colonne contenant les éléments non nuls de A.",
 "en": "Column holding the non-zero elements of A.",
 "example": "nonzeros([0 2 0 5])'",
-"out": "ans =\n     2     5",
+"out": "\nans =\n\n     2     5",
 "see": [],
 "but": null,
 "formes": [],
@@ -7419,7 +7419,7 @@
 "fr": "Longueur (norme) d'un vecteur.",
 "en": "Length (norm) of a vector.",
 "example": "norm([3 4])",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [
 "vecnorm"
 ],
@@ -7436,7 +7436,7 @@
 "fr": "Centre et réduit : moyenne 0 et écart-type 1.",
 "en": "Centers and scales: mean 0 and standard deviation 1.",
 "example": "normalize([1 2 3])",
-"out": "ans =\n    -1     0     1",
+"out": "\nans =\n\n    -1     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -7451,7 +7451,7 @@
 "fr": "Forme fonction de ~ et du signe moins.",
 "en": "Function form of ~ and unary minus.",
 "example": "not([1 0])",
-"out": "ans =\n     0     1",
+"out": "\nans =\n\n  1×2 logical array\n\n   0   1",
 "see": [
 "uminus"
 ],
@@ -7487,7 +7487,7 @@
 "fr": "Racine n-ième réelle, y compris la racine impaire d'un négatif.",
 "en": "Real n-th root, including odd roots of negative numbers.",
 "example": "nthroot(-8, 3)",
-"out": "ans = -2",
+"out": "\nans =\n\n    -2",
 "see": [],
 "but": null,
 "formes": [],
@@ -7502,7 +7502,7 @@
 "fr": "Base orthonormée du noyau (null) ou de l'image (orth).",
 "en": "Orthonormal basis of the null space (null) or range (orth).",
 "example": "null([1 1; 1 1])",
-"out": "ans =\n     0.7071\n    -0.7071",
+"out": "\nans =\n\n    0.7071\n   -0.7071",
 "see": [
 "orth"
 ],
@@ -7519,7 +7519,7 @@
 "fr": "Convertit une matrice en cellules ou inversement.",
 "en": "Converts a matrix to cells or back.",
 "example": "cell2mat(num2cell([1 2]))",
-"out": "ans =\n     1     2",
+"out": "\nans =\n\n     1     2",
 "see": [
 "cell2mat"
 ],
@@ -7537,7 +7537,7 @@
 "fr": "Transforme un nombre en texte, pour l'afficher avec un message.",
 "en": "Turns a number into text, to display it with a message.",
 "example": "['pi = ' num2str(pi, 4)]",
-"out": "ans = pi = 3.142",
+"out": "\nans =\n\n    'pi = 3.142'",
 "see": [],
 "but": [
 "Transformer un nombre en texte pour l'insérer dans un message ou un titre de graphique.",
@@ -7611,7 +7611,7 @@
 "fr": "Nombre total d'éléments.",
 "en": "Total number of elements.",
 "example": "numel(magic(3))",
-"out": "ans = 9",
+"out": "\nans =\n\n     9",
 "see": [],
 "but": [
 "Compter les éléments : combien de valeurs dans un vecteur, combien de lettres dans un texte.",
@@ -7680,7 +7680,7 @@
 "fr": "Noms des champs, ou leur nombre.",
 "en": "Field names, or how many there are.",
 "example": "numfields(struct('a', 1, 'b', 2))",
-"out": "ans = 2",
+"out": "\nans =\n\n     2",
 "see": [
 "fieldnames"
 ],
@@ -7697,7 +7697,7 @@
 "fr": "Résout une équation différentielle y' = f(t,y).",
 "en": "Solves a differential equation y' = f(t,y).",
 "example": "[t, y] = ode23(@(t,y) -y, [0 1], 1); y(end)",
-"out": "ans = 0.3679",
+"out": "\nans =\n\n    0.3679",
 "see": [
 "ode45"
 ],
@@ -7714,7 +7714,7 @@
 "fr": "Résout une équation différentielle y' = f(t,y).",
 "en": "Solves a differential equation y' = f(t,y).",
 "example": "[t, y] = ode45(@(t,y) -y, [0 1], 1); y(end)",
-"out": "ans = 0.3679",
+"out": "\nans =\n\n    0.3679",
 "see": [
 "ode23"
 ],
@@ -7743,7 +7743,7 @@
 "fr": "Options pour ode45 et ode23 : précision relative (RelTol) et absolue (AbsTol).",
 "en": "Options for ode45 and ode23: relative (RelTol) and absolute (AbsTol) accuracy.",
 "example": "o = odeset('RelTol', 1e-8); [t, y] = ode45(@(t, y) -y, [0 1], 1, o); y(end)",
-"out": "ans = 0.3679",
+"out": "\nans =\n\n    0.3679",
 "see": [],
 "but": null,
 "formes": [],
@@ -7758,7 +7758,7 @@
 "fr": "Matrice remplie de uns.",
 "en": "Matrix of ones.",
 "example": "ones(2)",
-"out": "ans =\n     1     1\n     1     1",
+"out": "\nans =\n\n     1     1\n     1     1",
 "see": [],
 "but": [
 "Créer d'un coup un tableau rempli de 0 (zeros) ou de 1 (ones), de la taille voulue : point de départ habituel avant de remplir dans une boucle.",
@@ -7838,7 +7838,7 @@
 "fr": "Lit une option ; sans elle, rend la valeur par défaut donnée (ou []).",
 "en": "Reads an option; without it, returns the default value given (or []).",
 "example": "o = optimset('TolX', 1e-8); optimget(o, 'tolx')",
-"out": "ans = 1.0000e-08",
+"out": "\nans =\n\n   1.0000e-08",
 "see": [],
 "but": null,
 "formes": [],
@@ -7853,7 +7853,7 @@
 "fr": "Crée (ou complète) une structure d'options pour les solveurs.",
 "en": "Creates (or completes) an options structure for the solvers.",
 "example": "o = optimset('TolX', 1e-8); o.TolX",
-"out": "ans = 1.0000e-08",
+"out": "\nans =\n\n   1.0000e-08",
 "see": [],
 "but": null,
 "formes": [],
@@ -7868,7 +7868,7 @@
 "fr": "Forme fonction de & et |.",
 "en": "Function form of & and |.",
 "example": "or([1 0], [1 1])",
-"out": "ans =\n     1     1",
+"out": "\nans =\n\n  1×2 logical array\n\n   1   1",
 "see": [
 "and"
 ],
@@ -7885,7 +7885,7 @@
 "fr": "Supprime un champ ou classe les champs par nom.",
 "en": "Removes a field or sorts fields by name.",
 "example": "orderfields(struct('b', 1, 'a', 2))",
-"out": "ans =\n    a: 2\n    b: 1",
+"out": "\nans =\n\n  struct with fields:\n\n    a: 2\n    b: 1",
 "see": [
 "rmfield"
 ],
@@ -7902,7 +7902,7 @@
 "fr": "Base orthonormée du noyau (null) ou de l'image (orth).",
 "en": "Orthonormal basis of the null space (null) or range (orth).",
 "example": "orth([1 1; 1 1])",
-"out": "ans =\n    -0.7071\n    -0.7071",
+"out": "\nans =\n\n   -0.7071\n   -0.7071",
 "see": [
 "null"
 ],
@@ -7919,7 +7919,7 @@
 "fr": "Vérifie les arguments reçus et remplit p.Results (valeurs), p.UsingDefaults (valeurs par défaut utilisées) et p.Unmatched.",
 "en": "Checks the arguments received and fills p.Results (values), p.UsingDefaults (default values used) and p.Unmatched.",
 "example": "p = inputParser; addParameter(p, 'k', 1); parse(p); p.UsingDefaults",
-"out": "ans =\n  1×1 cell array\n\n    {'k'}",
+"out": "\nans =\n\n  1×1 cell array\n\n    {'k'}",
 "see": [],
 "but": null,
 "formes": [],
@@ -7934,7 +7934,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(parula(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "jet",
 "hot",
@@ -7996,7 +7996,7 @@
 "fr": "Séparateur de dossiers du système (/ ou \\) ou de chemins.",
 "en": "System folder separator (/ or \\) or path separator.",
 "example": "filesep",
-"out": "ans = /",
+"out": "\nans =\n\n    '/'",
 "see": [
 "filesep"
 ],
@@ -8028,7 +8028,7 @@
 "fr": "Interpolation lisse qui évite les dépassements (conserve la forme des données).",
 "en": "Smooth interpolation that avoids overshoot (keeps the shape of the data).",
 "example": "pchip([0 1 2 3], [0 1 8 27], 1.5)",
-"out": "ans = 3.4399",
+"out": "\nans =\n\n    3.4399",
 "see": [],
 "but": null,
 "formes": [],
@@ -8058,7 +8058,7 @@
 "fr": "Toutes les permutations des éléments de v (8 au plus).",
 "en": "All permutations of the elements of v (at most 8).",
 "example": "perms([1 2 3])",
-"out": "ans =\n     3     2     1\n     3     1     2\n     2     3     1\n     2     1     3\n     1     3     2\n     1     2     3",
+"out": "\nans =\n\n     3     2     1\n     3     1     2\n     2     3     1\n     2     1     3\n     1     3     2\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -8073,7 +8073,7 @@
 "fr": "Réordonne les dimensions ; en 2D, [2 1] revient à la transposée.",
 "en": "Reorders dimensions; in 2-D, [2 1] is the transpose.",
 "example": "permute([1 2; 3 4], [2 1])",
-"out": "ans =\n     1     3\n     2     4",
+"out": "\nans =\n\n     1     3\n     2     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -8088,7 +8088,7 @@
 "fr": "Rapport de la circonférence au diamètre.",
 "en": "Ratio of a circle's circumference to its diameter.",
 "example": "2*pi",
-"out": "ans = 6.2832",
+"out": "\nans =\n\n    6.2832",
 "see": [],
 "but": null,
 "formes": [],
@@ -8119,7 +8119,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(pink(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -8149,7 +8149,7 @@
 "fr": "Pseudo-inverse, pour les systèmes rectangulaires.",
 "en": "Pseudo-inverse, for rectangular systems.",
 "example": "pinv([1; 2])",
-"out": "ans =\n    0.2000    0.4000",
+"out": "\nans =\n\n    0.2000    0.4000",
 "see": [],
 "but": null,
 "formes": [],
@@ -8273,7 +8273,7 @@
 "fr": "Forme fonction d'un opérateur élément par élément (+, -, .*, ./, .\\) ; utile avec bsxfun ou cellfun.",
 "en": "Function form of an element-wise operator; handy with bsxfun or cellfun.",
 "example": "plus([2 4], 2)",
-"out": "ans =\n     4     6",
+"out": "\nans =\n\n     4     6",
 "see": [
 "minus",
 "times",
@@ -8293,7 +8293,7 @@
 "fr": "Convertit des coordonnées polaires en cartésiennes.",
 "en": "Converts polar coordinates to Cartesian.",
 "example": "[x, y] = pol2cart(pi/2, 2)",
-"out": "x = 1.2246e-16\ny = 2",
+"out": "\nx =\n\n   1.2246e-16\n\n\ny =\n\n     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -8342,7 +8342,7 @@
 "fr": "Polynôme ayant les racines données.",
 "en": "Polynomial with the given roots.",
 "example": "poly([1 2])",
-"out": "ans =\n     1    -3     2",
+"out": "\nans =\n\n     1    -3     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -8357,7 +8357,7 @@
 "fr": "Dérivée d'un polynôme.",
 "en": "Derivative of a polynomial.",
 "example": "polyder([3 2 1])",
-"out": "ans =\n     6     2",
+"out": "\nans =\n\n     6     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -8372,7 +8372,7 @@
 "fr": "Meilleur polynôme de degré n passant près des points (régression).",
 "en": "Best degree-n polynomial through the points (regression).",
 "example": "polyfit([1 2 3], [2 4 6], 1)",
-"out": "ans =\n   2.0000e+00   2.4166e-15",
+"out": "\nans =\n\n   2.0000e+00   2.4166e-15",
 "see": [],
 "but": null,
 "formes": [],
@@ -8400,7 +8400,7 @@
 "fr": "Primitive d'un polynôme, k étant la constante.",
 "en": "Antiderivative of a polynomial, k being the constant.",
 "example": "polyint([3 2 1])",
-"out": "ans =\n     1     1     1     0",
+"out": "\nans =\n\n     1     1     1     0",
 "see": [],
 "but": null,
 "formes": [],
@@ -8415,7 +8415,7 @@
 "fr": "Évalue le polynôme p (coefficients du plus haut degré au plus bas).",
 "en": "Evaluates polynomial p (coefficients from highest degree).",
 "example": "polyval([1 0 -1], 3)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [],
 "but": null,
 "formes": [],
@@ -8442,7 +8442,7 @@
 "fr": "Puissance élément par élément, identique à a.^b.",
 "en": "Element-wise power, same as a.^b.",
 "example": "power([1 2 3], 2)",
-"out": "ans =\n     1     4     9",
+"out": "\nans =\n\n     1     4     9",
 "see": [],
 "but": null,
 "formes": [],
@@ -8457,7 +8457,7 @@
 "fr": "Centiles (p de 0 à 100) ou quantiles (p de 0 à 1).",
 "en": "Percentiles (p from 0 to 100) or quantiles (p from 0 to 1).",
 "example": "median(1:10)",
-"out": "ans = 5.5000",
+"out": "\nans =\n\n    5.5000",
 "see": [
 "quantile"
 ],
@@ -8474,7 +8474,7 @@
 "fr": "Liste des nombres premiers jusqu'à n.",
 "en": "List of primes up to n.",
 "example": "primes(30)",
-"out": "ans =\n     2     3     5     7    11    13    17    19    23    29",
+"out": "\nans =\n\n     2     3     5     7    11    13    17    19    23    29",
 "see": [],
 "but": null,
 "formes": [],
@@ -8520,7 +8520,7 @@
 "fr": "Somme (sum) ou produit (prod), par colonne pour une matrice.",
 "en": "Sum or product, column by column for a matrix.",
 "example": "prod([1 2 3 4])",
-"out": "ans = 24",
+"out": "\nans =\n\n    24",
 "see": [
 "sum"
 ],
@@ -8629,7 +8629,7 @@
 "fr": "Factorisation QR : Q orthogonale, R triangulaire.",
 "en": "QR factorisation: orthogonal Q, triangular R.",
 "example": "[Q, R] = qr([1 2; 3 4])",
-"out": "Q =\n    -0.3162    -0.9487\n    -0.9487     0.3162\n\nR =\n    -3.1623    -4.4272\n          0    -0.6325",
+"out": "\nQ =\n\n   -0.3162   -0.9487\n   -0.9487    0.3162\n\n\nR =\n\n   -3.1623   -4.4272\n         0   -0.6325",
 "see": [],
 "but": null,
 "formes": [],
@@ -8644,7 +8644,7 @@
 "fr": "Intégrale numérique d'une fonction entre a et b (comme integral).",
 "en": "Numerical integral of a function between a and b (like integral).",
 "example": "quad(@(x) x.^2, 0, 3)",
-"out": "ans = 9.0000",
+"out": "\nans =\n\n    9.0000",
 "see": [
 "quadl",
 "quadgk"
@@ -8662,7 +8662,7 @@
 "fr": "Intégrale numérique d'une fonction entre a et b (comme integral).",
 "en": "Numerical integral of a function between a and b (like integral).",
 "example": "quad(@(x) x.^2, 0, 3)",
-"out": "ans = 9.0000",
+"out": "\nans =\n\n    9.0000",
 "see": [
 "quad",
 "quadl"
@@ -8680,7 +8680,7 @@
 "fr": "Intégrale numérique d'une fonction entre a et b (comme integral).",
 "en": "Numerical integral of a function between a and b (like integral).",
 "example": "quad(@(x) x.^2, 0, 3)",
-"out": "ans = 9.0000",
+"out": "\nans =\n\n    9.0000",
 "see": [
 "quad",
 "quadgk"
@@ -8698,7 +8698,7 @@
 "fr": "Centiles (p de 0 à 100) ou quantiles (p de 0 à 1).",
 "en": "Percentiles (p from 0 to 100) or quantiles (p from 0 to 1).",
 "example": "median(1:10)",
-"out": "ans = 5.5000",
+"out": "\nans =\n\n    5.5000",
 "see": [
 "prctile"
 ],
@@ -8747,7 +8747,7 @@
 "fr": "Convertit des radians en degrés.",
 "en": "Converts radians to degrees.",
 "example": "rad2deg(pi)",
-"out": "ans = 180",
+"out": "\nans =\n\n   180",
 "see": [],
 "but": null,
 "formes": [],
@@ -8953,7 +8953,7 @@
 "fr": "Écart entre le maximum et le minimum.",
 "en": "Gap between the maximum and the minimum.",
 "example": "range([2 9 4])",
-"out": "ans = 7",
+"out": "\nans =\n\n     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -8968,7 +8968,7 @@
 "fr": "Nombre de lignes indépendantes.",
 "en": "Number of independent rows.",
 "example": "rank(magic(4))",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -8983,7 +8983,7 @@
 "fr": "Valeur approchée par une fraction, sous forme de texte.",
 "en": "Value approximated by a fraction, as text.",
 "example": "rat(0.75)",
-"out": "ans = 3/4",
+"out": "\nans =\n\n    '3/4'",
 "see": [],
 "but": null,
 "formes": [],
@@ -8998,7 +8998,7 @@
 "fr": "Estime si A est bien conditionnée : proche de 0, A est presque singulière.",
 "en": "Estimates if A is well conditioned: near 0, A is almost singular.",
 "example": "rcond(eye(3))",
-"out": "ans = 1",
+"out": "\nans =\n\n     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -9013,7 +9013,7 @@
 "fr": "Forme fonction d'un opérateur élément par élément (+, -, .*, ./, .\\) ; utile avec bsxfun ou cellfun.",
 "en": "Function form of an element-wise operator; handy with bsxfun or cellfun.",
 "example": "rdivide([2 4], 2)",
-"out": "ans =\n     1     2",
+"out": "\nans =\n\n     1     2",
 "see": [
 "plus",
 "minus",
@@ -9033,7 +9033,7 @@
 "fr": "Lit un fichier CSV contenant du texte et des nombres ; donne un tableau de cellules (nombres et textes mélangés).",
 "en": "Reads a CSV file holding text and numbers; gives a cell array (numbers and texts mixed).",
 "example": "writecell({'x', 1; 'y', 2}, 'essai_cellules.csv'); C = readcell('essai_cellules.csv')",
-"out": "C =\n  2×2 cell array\n\n    {'x'}    {[1]}\n    {'y'}    {[2]}",
+"out": "\nC =\n\n  2×2 cell array\n\n    {'x'}    {[1]}\n    {'y'}    {[2]}",
 "see": [],
 "but": null,
 "formes": [],
@@ -9065,7 +9065,7 @@
 "fr": "Lit un fichier CSV (séparateur , ; ou tabulation) : la première ligne donne les noms des colonnes.",
 "en": "Reads a CSV file (separator , ; or tab): the first line gives the column names.",
 "example": "writetable(array2table([1 2; 3 4], 'VariableNames', {'a', 'b'}), 'essai_table.csv'); readtable('essai_table.csv')",
-"out": "ans =\n  2×2 table\n\n    a    b\n    _    _\n    1    2\n    3    4",
+"out": "\nans =\n\n  2×2 table\n\n    a    b\n    _    _\n    1    2\n    3    4",
 "see": [],
 "but": null,
 "formes": [],
@@ -9080,7 +9080,7 @@
 "fr": "Partie réelle.",
 "en": "Real part.",
 "example": "real(3+4i)",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -9095,7 +9095,7 @@
 "fr": "Comme sqrt, log, power, mais erreur si le résultat serait complexe.",
 "en": "Like sqrt, log, power, but an error if the result would be complex.",
 "example": "realsqrt(16)",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [
 "realsqrt",
 "realpow"
@@ -9113,7 +9113,7 @@
 "fr": "Plus grand ou plus petit réel positif représentable.",
 "en": "Largest or smallest positive real number.",
 "example": "realmax",
-"out": "ans = 1.7977e+308",
+"out": "\nans =\n\n   1.7977e+308",
 "see": [
 "realmin"
 ],
@@ -9130,7 +9130,7 @@
 "fr": "Plus grand ou plus petit réel positif représentable.",
 "en": "Largest or smallest positive real number.",
 "example": "realmin",
-"out": "ans = 2.2251e-308",
+"out": "\nans =\n\n   2.2251e-308",
 "see": [
 "realmax"
 ],
@@ -9147,7 +9147,7 @@
 "fr": "Comme sqrt, log, power, mais erreur si le résultat serait complexe.",
 "en": "Like sqrt, log, power, but an error if the result would be complex.",
 "example": "realsqrt(16)",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [
 "realsqrt",
 "reallog"
@@ -9165,7 +9165,7 @@
 "fr": "Comme sqrt, log, power, mais erreur si le résultat serait complexe.",
 "en": "Like sqrt, log, power, but an error if the result would be complex.",
 "example": "realsqrt(16)",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [
 "reallog",
 "realpow"
@@ -9183,7 +9183,7 @@
 "fr": "Recherche avec une expression régulière (match, tokens, split, start, names).",
 "en": "Regular expression search (match, tokens, split, start, names).",
 "example": "regexp('ab12cd', '\\d+', 'match')",
-"out": "ans =\n  1×1 cell array\n\n    {'12'}",
+"out": "\nans =\n\n  1×1 cell array\n\n    {'12'}",
 "see": [
 "regexpi"
 ],
@@ -9200,7 +9200,7 @@
 "fr": "Recherche avec une expression régulière (match, tokens, split, start, names).",
 "en": "Regular expression search (match, tokens, split, start, names).",
 "example": "regexpi('ab12cd', '\\d+', 'match')",
-"out": "ans =\n  1×1 cell array\n\n    {'12'}",
+"out": "\nans =\n\n  1×1 cell array\n\n    {'12'}",
 "see": [
 "regexp"
 ],
@@ -9217,7 +9217,7 @@
 "fr": "Remplace avec une expression régulière.",
 "en": "Replaces using a regular expression.",
 "example": "regexprep('a1b2', '\\d', '#')",
-"out": "ans = a#b#",
+"out": "\nans =\n\n    'a#b#'",
 "see": [],
 "but": null,
 "formes": [],
@@ -9232,7 +9232,7 @@
 "fr": "Reste de la division, du même signe que a.",
 "en": "Division remainder, with the sign of a.",
 "example": "rem(-7, 2)",
-"out": "ans = -1",
+"out": "\nans =\n\n    -1",
 "see": [],
 "but": [
 "Obtenir le reste d'une division : savoir si un nombre est pair, revenir au début d'un cycle (jours de la semaine, heures).",
@@ -9301,7 +9301,7 @@
 "fr": "Supprime une clé de la Map.",
 "en": "Removes a key from the Map.",
 "example": "m = containers.Map({'a', 'b'}, {1, 2}); remove(m, 'a'); m.Count",
-"out": "ans = 1",
+"out": "\nans =\n\n     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -9317,7 +9317,7 @@
 "fr": "Retire une ou plusieurs colonnes d'une table.",
 "en": "Removes one or more columns from a table.",
 "example": "T = array2table([1 2 3], 'VariableNames', {'a', 'b', 'c'}); removevars(T, 'b')",
-"out": "ans =\n  1×2 table\n\n    a    c\n    _    _\n    1    3",
+"out": "\nans =\n\n  1×2 table\n\n    a    c\n    _    _\n    1    3",
 "see": [],
 "but": null,
 "formes": [],
@@ -9332,7 +9332,7 @@
 "fr": "Renomme une ou plusieurs colonnes.",
 "en": "Renames one or more columns.",
 "example": "T = array2table([1 2], 'VariableNames', {'a', 'b'}); renamevars(T, 'a', 'x')",
-"out": "ans =\n  1×2 table\n\n    x    b\n    _    _\n    1    2",
+"out": "\nans =\n\n  1×2 table\n\n    x    b\n    _    _\n    1    2",
 "see": [],
 "but": null,
 "formes": [],
@@ -9347,7 +9347,7 @@
 "fr": "Répète un tableau en m lignes et n colonnes de blocs.",
 "en": "Repeats an array in m by n blocks.",
 "example": "repmat([1 2], 2, 2)",
-"out": "ans =\n     1     2     1     2\n     1     2     1     2",
+"out": "\nans =\n\n     1     2     1     2\n     1     2     1     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -9363,7 +9363,7 @@
 "fr": "Ramène les valeurs dans l'intervalle [0, 1] (ou [l, u]).",
 "en": "Maps the values into the interval [0, 1] (or [l, u]).",
 "example": "rescale([1 2 3], 10, 20)",
-"out": "ans =\n    10    15    20",
+"out": "\nans =\n\n    10    15    20",
 "see": [],
 "but": null,
 "formes": [],
@@ -9378,7 +9378,7 @@
 "fr": "Change la forme sans changer les éléments (ordre par colonnes).",
 "en": "Changes the shape, keeping the elements (column order).",
 "example": "reshape(1:6, 2, 3)",
-"out": "ans =\n     1     3     5\n     2     4     6",
+"out": "\nans =\n\n     1     3     5\n     2     4     6",
 "see": [],
 "but": [
 "Ranger les mêmes éléments dans une autre forme, par exemple un vecteur de 12 valeurs en matrice 3×4.",
@@ -9460,7 +9460,7 @@
 "fr": "Renverse un texte.",
 "en": "Reverses a text.",
 "example": "reverse('abc')",
-"out": "ans = cba",
+"out": "\nans =\n\n    'cba'",
 "see": [],
 "but": null,
 "formes": [],
@@ -9476,7 +9476,7 @@
 "fr": "Supprime un dossier vide ; avec 's', supprime aussi son contenu (après confirmation).",
 "en": "Removes an empty folder; with 's', also removes its contents (after confirmation).",
 "example": "mkdir rd_doc; rmdir('rd_doc'); isfolder('rd_doc')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [],
 "but": null,
 "formes": [],
@@ -9491,7 +9491,7 @@
 "fr": "Supprime un champ ou classe les champs par nom.",
 "en": "Removes a field or sorts fields by name.",
 "example": "orderfields(struct('b', 1, 'a', 2))",
-"out": "ans =\n    a: 2\n    b: 1",
+"out": "\nans =\n\n  struct with fields:\n\n    a: 2\n    b: 1",
 "see": [
 "orderfields"
 ],
@@ -9508,7 +9508,7 @@
 "fr": "Retire les NaN d'un vecteur (ou les lignes contenant un NaN).",
 "en": "Removes NaNs from a vector (or the rows containing a NaN).",
 "example": "rmmissing([1 NaN 3])",
-"out": "ans =\n     1     3",
+"out": "\nans =\n\n     1     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -9540,7 +9540,7 @@
 "fr": "Valeur efficace (racine de la moyenne des carrés).",
 "en": "Root mean square.",
 "example": "rms([3 4])",
-"out": "ans = 3.5355",
+"out": "\nans =\n\n    3.5355",
 "see": [],
 "but": null,
 "formes": [],
@@ -9557,7 +9557,7 @@
 "fr": "Fixe la suite de nombres aléatoires : avec la même graine, rand, randn et randi redonnent les mêmes valeurs.",
 "en": "Fixes the random sequence: with the same seed, rand, randn and randi give the same values again.",
 "example": "rng(3); a = rand; rng(3); b = rand; a == b",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -9572,7 +9572,7 @@
 "fr": "Racines d'un polynôme.",
 "en": "Roots of a polynomial.",
 "example": "roots([1 -3 2])",
-"out": "ans =\n     2\n     1",
+"out": "\nans =\n\n     2\n     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -9588,7 +9588,7 @@
 "fr": "Tourne la matrice de k quarts de tour.",
 "en": "Rotates the matrix by k quarter turns.",
 "example": "rot90(magic(3))",
-"out": "ans =\n     6     7     2\n     1     5     9\n     8     3     4",
+"out": "\nans =\n\n     6     7     2\n     1     5     9\n     8     3     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -9604,7 +9604,7 @@
 "fr": "Arrondit à l'entier le plus proche, ou à n décimales.",
 "en": "Rounds to the nearest integer, or to n decimals.",
 "example": "round(3.14159, 2)",
-"out": "ans = 3.1400",
+"out": "\nans =\n\n    3.1400",
 "see": [],
 "but": [
 "Arrondir un nombre à un entier : au plus proche (round), vers le bas (floor), vers le haut (ceil) ou vers zéro (fix).",
@@ -9676,7 +9676,7 @@
 "fr": "Réduction de Gauss-Jordan, pour résoudre un système à la main.",
 "en": "Gauss-Jordan reduced form, to solve a system step by step.",
 "example": "rref([1 2 5; 3 4 11])",
-"out": "ans =\n     1     0     1\n     0     1     2",
+"out": "\nans =\n\n     1     0     1\n     0     1     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -9783,7 +9783,7 @@
 "fr": "Fonction trigonométrique réciproque au sens 1/f (radians) : sec.",
 "en": "Reciprocal trigonometric function sec (radians).",
 "example": "sec(1)",
-"out": "ans = 1.8508",
+"out": "\nans =\n\n    1.8508",
 "see": [
 "csc",
 "cot"
@@ -9837,7 +9837,7 @@
 "fr": "Modifie une propriété d'un tracé ou d'un repère (LineWidth, Color, XLim…).",
 "en": "Changes a property of a plot or axes (LineWidth, Color, XLim…).",
 "example": "h = plot(1:3); set(h, 'LineWidth', 3); get(h, 'LineWidth')",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -9852,7 +9852,7 @@
 "fr": "Opération sur les ensembles : setdiff.",
 "en": "Set operation: setdiff.",
 "example": "setdiff([1 2 3], [2 3 4])",
-"out": "ans = 1",
+"out": "\nans =\n\n     1",
 "see": [
 "union",
 "intersect",
@@ -9871,7 +9871,7 @@
 "fr": "Écrit ou lit un champ dont le nom est dans un texte.",
 "en": "Writes or reads a field whose name is in a string.",
 "example": "getfield(struct('a', 5), 'a')",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [
 "getfield"
 ],
@@ -9888,7 +9888,7 @@
 "fr": "Opération sur les ensembles : setxor.",
 "en": "Set operation: setxor.",
 "example": "setxor([1 2 3], [2 3 4])",
-"out": "ans =\n     1     4",
+"out": "\nans =\n\n     1     4",
 "see": [
 "union",
 "intersect",
@@ -9939,7 +9939,7 @@
 "fr": "Vaut 1, 0 ou -1 selon le signe.",
 "en": "Gives 1, 0 or -1 according to the sign.",
 "example": "sign([-2 0 5])",
-"out": "ans =\n    -1     0     1",
+"out": "\nans =\n\n    -1     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -9954,7 +9954,7 @@
 "fr": "Calcule sin d'un angle exprimé en radians.",
 "en": "Computes sin of an angle given in radians.",
 "example": "sin(pi/4)",
-"out": "ans = 0.7071",
+"out": "\nans =\n\n    0.7071",
 "see": [
 "cos",
 "tan"
@@ -9972,7 +9972,7 @@
 "fr": "Sinus cardinal sin(πx)/(πx) (vaut 1 en 0).",
 "en": "Sinc function sin(πx)/(πx) (equals 1 at 0).",
 "example": "sinc([0 0.5])",
-"out": "ans =\n    1.0000    0.6366",
+"out": "\nans =\n\n    1.0000    0.6366",
 "see": [],
 "but": null,
 "formes": [],
@@ -9987,7 +9987,7 @@
 "fr": "Même calcul que sans le « d », mais l'angle est en degrés.",
 "en": "Same as without the “d”, but the angle is in degrees.",
 "example": "sind(30)",
-"out": "ans = 0.5000",
+"out": "\nans =\n\n    0.5000",
 "see": [
 "cosd",
 "tand"
@@ -10005,7 +10005,7 @@
 "fr": "Convertit en nombre réel (single est calculé en double dans MiniLab).",
 "en": "Converts to a real number (single is computed as double in MiniLab).",
 "example": "single('A')",
-"out": "ans = 65",
+"out": "\nans =\n\n    65",
 "see": [
 "double"
 ],
@@ -10022,7 +10022,7 @@
 "fr": "Fonction hyperbolique sinh.",
 "en": "Hyperbolic function sinh.",
 "example": "sinh(1)",
-"out": "ans = 1.1752",
+"out": "\nans =\n\n    1.1752",
 "see": [
 "cosh",
 "tanh"
@@ -10042,7 +10042,7 @@
 "fr": "Dimensions d'un tableau.",
 "en": "Dimensions of an array.",
 "example": "[m, n] = size(magic(4))",
-"out": "m = 4\nn = 4",
+"out": "\nm =\n\n     4\n\n\nn =\n\n     4",
 "see": [],
 "but": [
 "Connaître les dimensions d'un tableau : combien de lignes et de colonnes.",
@@ -10116,7 +10116,7 @@
 "fr": "Asymétrie d'une distribution (0 pour une distribution symétrique).",
 "en": "Asymmetry of a distribution (0 for a symmetric one).",
 "example": "skewness([1 2 3 10])",
-"out": "ans = 1.0182",
+"out": "\nans =\n\n    1.0182",
 "see": [],
 "but": null,
 "formes": [],
@@ -10132,7 +10132,7 @@
 "fr": "Trie par ordre croissant ou décroissant ; i donne les positions d'origine.",
 "en": "Sorts ascending or descending; i gives the original positions.",
 "example": "[B, i] = sort([3 1 2])",
-"out": "B =\n     1     2     3\n\ni =\n     2     3     1",
+"out": "\nB =\n\n     1     2     3\n\n\ni =\n\n     2     3     1",
 "see": [],
 "but": [
 "Mettre des valeurs dans l'ordre : notes du plus petit au plus grand, scores du meilleur au moins bon, mots par ordre alphabétique. sort ne modifie jamais la variable d'origine : il renvoie une copie triée, à ranger dans une variable (B = sort(A)).",
@@ -10261,7 +10261,7 @@
 "fr": "Trie les lignes d'une matrice ou d'une table ; colonne négative pour l'ordre décroissant.",
 "en": "Sorts the rows of a matrix or table; negative column for descending order.",
 "example": "sortrows([3 1; 1 2])",
-"out": "ans =\n     1     2\n     3     1",
+"out": "\nans =\n\n     1     2\n     3     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -10276,7 +10276,7 @@
 "fr": "Interpolation par une courbe lisse (spline cubique) passant par tous les points.",
 "en": "Interpolation with a smooth cubic spline through all the points.",
 "example": "spline([0 1 2 3], [0 1 8 27], 1.5)",
-"out": "ans = 3.3750",
+"out": "\nans =\n\n    3.3750",
 "see": [],
 "but": null,
 "formes": [],
@@ -10291,7 +10291,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(spring(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -10321,7 +10321,7 @@
 "fr": "Construit un texte mis en forme : %d entier, %.2f décimales, %s texte.",
 "en": "Builds formatted text: %d integer, %.2f decimals, %s text.",
 "example": "sprintf('%d points (%.1f %%)', 18, 90)",
-"out": "ans = 18 points (90.0 %)",
+"out": "\nans =\n\n    '18 points (90.0 %)'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10348,7 +10348,7 @@
 "fr": "Racine carrée de chaque élément (complexe si x est négatif).",
 "en": "Square root of each element (complex if x is negative).",
 "example": "sqrt([4 9 -1])",
-"out": "ans =\n         2         3    0 + 1i",
+"out": "\nans =\n\n         2         3    0 + 1i",
 "see": [],
 "but": null,
 "formes": [],
@@ -10363,7 +10363,7 @@
 "fr": "Racine carrée d'une matrice carrée : S*S donne A (différent de sqrt(A), terme à terme).",
 "en": "Matrix square root of a square matrix: S*S gives A (unlike sqrt(A), element by element).",
 "example": "sqrtm([4 0; 0 9])",
-"out": "ans =\n     2     0\n     0     3",
+"out": "\nans =\n\n     2     0\n     0     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -10378,7 +10378,7 @@
 "fr": "Supprime les dimensions de taille 1 (sans effet sur une matrice 2-D).",
 "en": "Removes dimensions of size 1 (no effect on a 2-D matrix).",
 "example": "squeeze([1 2 3])",
-"out": "ans =\n     1     2     3",
+"out": "\nans =\n\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -10394,7 +10394,7 @@
 "fr": "Extrait des nombres d'un texte selon un format.",
 "en": "Extracts numbers from a text according to a format.",
 "example": "sscanf('3.5 2.5', '%f')'",
-"out": "ans =\n    3.5000    2.5000",
+"out": "\nans =\n\n    3.5000    2.5000",
 "see": [],
 "but": null,
 "formes": [],
@@ -10426,7 +10426,7 @@
 "fr": "Teste le début, la fin ou la présence d'un motif.",
 "en": "Tests the start, the end or the presence of a pattern.",
 "example": "startsWith('rapport.m', 'r')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "endsWith",
 "contains"
@@ -10444,7 +10444,7 @@
 "fr": "Écart type (std) ou variance (var) d'un échantillon (division par n-1).",
 "en": "Sample standard deviation (std) or variance (var), divided by n-1.",
 "example": "std([2 4 4 4 5 5 7 9])",
-"out": "ans = 2.1381",
+"out": "\nans =\n\n    2.1381",
 "see": [
 "var"
 ],
@@ -10478,7 +10478,7 @@
 "fr": "Lit un nombre contenu dans un texte (str2double est plus sûr).",
 "en": "Reads a number from text (str2double is safer).",
 "example": "str2double('3.5')",
-"out": "ans = 3.5000",
+"out": "\nans =\n\n    3.5000",
 "see": [
 "str2num"
 ],
@@ -10507,7 +10507,7 @@
 "fr": "Convertit une fonction en texte et inversement.",
 "en": "Converts a function to text and back.",
 "example": "func2str(@(x) x.^2)",
-"out": "ans = @(x) x.^2",
+"out": "\nans =\n\n    '@(x) x.^2'",
 "see": [
 "func2str"
 ],
@@ -10524,7 +10524,7 @@
 "fr": "Lit un nombre contenu dans un texte (str2double est plus sûr).",
 "en": "Reads a number from text (str2double is safer).",
 "example": "str2num('3.5')",
-"out": "ans = 3.5000",
+"out": "\nans =\n\n    3.5000",
 "see": [
 "str2double"
 ],
@@ -10553,7 +10553,7 @@
 "fr": "Colle des textes.",
 "en": "Concatenates texts.",
 "example": "strcat('Mini', 'Lab')",
-"out": "ans = MiniLab",
+"out": "\nans =\n\n    'MiniLab'",
 "see": [],
 "but": [
 "Coller des textes bout à bout.",
@@ -10622,7 +10622,7 @@
 "fr": "Compare deux textes (strcmpi ignore la casse) ; avec une cellule, donne un résultat par élément. N'utilisez pas == pour du texte.",
 "en": "Compares two texts (strcmpi ignores case); with a cell array, gives one result per element. Do not use == for text.",
 "example": "strcmp('oui', 'Oui')",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "strcmpi"
 ],
@@ -10651,7 +10651,7 @@
 "fr": "Compare deux textes (strcmpi ignore la casse) ; avec une cellule, donne un résultat par élément. N'utilisez pas == pour du texte.",
 "en": "Compares two texts (strcmpi ignores case); with a cell array, gives one result per element. Do not use == for text.",
 "example": "strcmpi('oui', 'Oui')",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "strcmp"
 ],
@@ -10668,7 +10668,7 @@
 "fr": "Positions d'un motif.",
 "en": "Positions of a pattern.",
 "example": "strfind('banana', 'an')",
-"out": "ans =\n     2     4",
+"out": "\nans =\n\n     2     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -10683,7 +10683,7 @@
 "fr": "Convertit en texte (chaîne de caractères dans MiniLab).",
 "en": "Converts to text (a character array in MiniLab).",
 "example": "string(12)",
-"out": "ans = 12",
+"out": "\nans =\n\n    '12'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10698,7 +10698,7 @@
 "fr": "Retire les espaces au début et à la fin.",
 "en": "Removes spaces at the start and end.",
 "example": "strip('  bonjour  ')",
-"out": "ans = bonjour",
+"out": "\nans =\n\n    'bonjour'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10713,7 +10713,7 @@
 "fr": "Assemble les textes d'une cellule.",
 "en": "Joins the texts of a cell array.",
 "example": "strjoin({'a', 'b'}, ', ')",
-"out": "ans = a, b",
+"out": "\nans =\n\n    'a, b'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10740,7 +10740,7 @@
 "fr": "Nombre de caractères d'un texte (ou de chaque texte d'une cellule).",
 "en": "Number of characters in a text (or in each text of a cell array).",
 "example": "strlength('bonjour')",
-"out": "ans = 7",
+"out": "\nans =\n\n     7",
 "see": [],
 "but": null,
 "formes": [],
@@ -10755,7 +10755,7 @@
 "fr": "Compare les n premiers caractères.",
 "en": "Compares the first n characters.",
 "example": "strncmp('matrice', 'Matlab', 3)",
-"out": "ans = 0",
+"out": "\nans =\n\n  logical\n\n   0",
 "see": [
 "strncmpi"
 ],
@@ -10772,7 +10772,7 @@
 "fr": "Compare les n premiers caractères.",
 "en": "Compares the first n characters.",
 "example": "strncmpi('matrice', 'Matlab', 3)",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [
 "strncmp"
 ],
@@ -10789,7 +10789,7 @@
 "fr": "Remplace un morceau de texte.",
 "en": "Replaces part of a text.",
 "example": "strrep('bonjour', 'jour', 'soir')",
-"out": "ans = bonsoir",
+"out": "\nans =\n\n    'bonsoir'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10816,7 +10816,7 @@
 "fr": "Découpe un texte.",
 "en": "Splits a text.",
 "example": "strsplit('a,b,c', ',')",
-"out": "ans =\n  1×3 cell array\n\n    {'a'}    {'b'}    {'c'}",
+"out": "\nans =\n\n  1×3 cell array\n\n    {'a'}    {'b'}    {'c'}",
 "see": [],
 "but": null,
 "formes": [],
@@ -10843,7 +10843,7 @@
 "fr": "Premier mot d'un texte, et le reste.",
 "en": "First word of a text, and the rest.",
 "example": "[m, r] = strtok('un deux trois')",
-"out": "m = un\nr =  deux trois",
+"out": "\nm =\n\n    'un'\n\n\nr =\n\n    ' deux trois'",
 "see": [],
 "but": null,
 "formes": [],
@@ -10858,7 +10858,7 @@
 "fr": "Supprime les espaces (aux deux bouts, ou à la fin pour deblank).",
 "en": "Removes spaces (both ends, or trailing only for deblank).",
 "example": "['[' strtrim('  a  ') ']']",
-"out": "ans = [a]",
+"out": "\nans =\n\n    '[a]'",
 "see": [
 "deblank"
 ],
@@ -10887,7 +10887,7 @@
 "fr": "Regroupe des données nommées ; une cellule crée un tableau de structures.",
 "en": "Groups named data; a cell value creates a struct array.",
 "example": "s = struct('nom', 'Ana', 'note', 18)",
-"out": "s =\n    nom: 'Ana'\n    note: 18",
+"out": "\ns =\n\n  struct with fields:\n\n    nom: 'Ana'\n    note: 18",
 "see": [],
 "but": null,
 "formes": [],
@@ -10914,7 +10914,7 @@
 "fr": "Passe d'une structure à une cellule et inversement.",
 "en": "Converts between a structure and a cell array.",
 "example": "struct2cell(struct('a', 1))",
-"out": "ans =\n  1×1 cell array\n\n    {[1]}",
+"out": "\nans =\n\n  1×1 cell array\n\n    {[1]}",
 "see": [
 "cell2struct"
 ],
@@ -10932,7 +10932,7 @@
 "fr": "Applique une fonction à chaque champ d'une structure.",
 "en": "Applies a function to each field of a structure.",
 "example": "s.a = 1; s.b = 4; structfun(@(v) v*2, s)'",
-"out": "ans =\n     2     8",
+"out": "\nans =\n\n     2     8",
 "see": [],
 "but": null,
 "formes": [],
@@ -10947,7 +10947,7 @@
 "fr": "Empile des textes en lignes d'une matrice de caractères (comme char, mais les textes vides sont ignorés).",
 "en": "Stacks texts as rows of a character matrix (like char, but empty texts are skipped).",
 "example": "size(strvcat('ab', '', 'cde'))",
-"out": "ans =\n     2     3",
+"out": "\nans =\n\n     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -10962,7 +10962,7 @@
 "fr": "Convertit (ligne, colonne) en indice unique.",
 "en": "Converts (row, column) into a linear index.",
 "example": "sub2ind([3 3], 2, 3)",
-"out": "ans = 8",
+"out": "\nans =\n\n     8",
 "see": [],
 "but": null,
 "formes": [],
@@ -11005,7 +11005,7 @@
 "fr": "Somme (sum) ou produit (prod), par colonne pour une matrice.",
 "en": "Sum or product, column by column for a matrix.",
 "example": "sum([1 2 3 4])",
-"out": "ans = 10",
+"out": "\nans =\n\n    10",
 "see": [
 "prod"
 ],
@@ -11111,7 +11111,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(summer(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -11176,7 +11176,7 @@
 "fr": "Décomposition en valeurs singulières.",
 "en": "Singular value decomposition.",
 "example": "svd([3 0; 0 4])'",
-"out": "ans =\n     4     3",
+"out": "\nans =\n\n     4     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -11191,7 +11191,7 @@
 "fr": "Range des colonnes nommées de même longueur (nombres ou textes) : T.Age, T(2, :), T(T.Age > 20, :).",
 "en": "Stores named columns of equal length (numbers or text): T.Age, T(2, :), T(T.Age > 20, :).",
 "example": "Nom = {'Ana'; 'Luc'}; Age = [20; 31]; T = table(Nom, Age, 'VariableNames', {'Nom', 'Age'}); T(T.Age > 25, :)",
-"out": "ans =\n  1×2 table\n\n    Nom      Age\n    _____    ___\n    'Luc'     31",
+"out": "\nans =\n\n  1×2 table\n\n    Nom      Age\n    _____    ___\n    'Luc'     31",
 "see": [],
 "but": null,
 "formes": [],
@@ -11206,7 +11206,7 @@
 "fr": "Ramène une table numérique à une matrice.",
 "en": "Brings a numeric table back to a matrix.",
 "example": "T = array2table([1 2; 3 4]); table2array(T)",
-"out": "ans =\n     1     2\n     3     4",
+"out": "\nans =\n\n     1     2\n     3     4",
 "see": [],
 "but": null,
 "formes": [],
@@ -11222,7 +11222,7 @@
 "fr": "Les k premières (head) ou dernières (tail) lignes ; 8 par défaut.",
 "en": "The first (head) or last (tail) k rows; 8 by default.",
 "example": "head(array2table((1:20)'), 3)",
-"out": "ans =\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
+"out": "\nans =\n\n  3×1 table\n\n    Var1\n    ____\n       1\n       2\n       3",
 "see": [
 "head"
 ],
@@ -11239,7 +11239,7 @@
 "fr": "Calcule tan d'un angle exprimé en radians.",
 "en": "Computes tan of an angle given in radians.",
 "example": "tan(pi/4)",
-"out": "ans = 1.0000",
+"out": "\nans =\n\n    1.0000",
 "see": [
 "sin",
 "cos"
@@ -11257,7 +11257,7 @@
 "fr": "Même calcul que sans le « d », mais l'angle est en degrés.",
 "en": "Same as without the “d”, but the angle is in degrees.",
 "example": "tand(30)",
-"out": "ans = 0.5774",
+"out": "\nans =\n\n    0.5774",
 "see": [
 "sind",
 "cosd"
@@ -11275,7 +11275,7 @@
 "fr": "Fonction hyperbolique tanh.",
 "en": "Hyperbolic function tanh.",
 "example": "tanh(1)",
-"out": "ans = 0.7616",
+"out": "\nans =\n\n    0.7616",
 "see": [
 "sinh",
 "cosh"
@@ -11309,7 +11309,7 @@
 "fr": "Lit des colonnes de texte et de nombres selon un format (%s texte, %f nombre, %d entier, %*s colonne ignorée). Donne une cellule de colonnes.",
 "en": "Reads columns of text and numbers following a format (%s text, %f number, %d integer, %*s skipped column). Returns a cell of columns.",
 "example": "C = textscan(sprintf('a,1\\nb,2'), '%s %f', 'Delimiter', ','); C{2}'",
-"out": "ans =\n     1     2",
+"out": "\nans =\n\n     1     2",
 "see": [],
 "but": null,
 "formes": [],
@@ -11377,7 +11377,7 @@
 "fr": "Forme fonction d'un opérateur élément par élément (+, -, .*, ./, .\\) ; utile avec bsxfun ou cellfun.",
 "en": "Function form of an element-wise operator; handy with bsxfun or cellfun.",
 "example": "times([2 4], 2)",
-"out": "ans =\n     4     8",
+"out": "\nans =\n\n     4     8",
 "see": [
 "plus",
 "minus",
@@ -11444,7 +11444,7 @@
 "fr": "Matrice dont les diagonales sont constantes, à partir de sa première colonne (et première ligne).",
 "en": "Matrix with constant diagonals, built from its first column (and first row).",
 "example": "toeplitz([1 2 3])",
-"out": "ans =\n     1     2     3\n     2     1     2\n     3     2     1",
+"out": "\nans =\n\n     1     2     3\n     2     1     2\n     3     2     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -11459,7 +11459,7 @@
 "fr": "Somme de la diagonale.",
 "en": "Sum of the diagonal.",
 "example": "trace(magic(3))",
-"out": "ans = 15",
+"out": "\nans =\n\n    15",
 "see": [],
 "but": null,
 "formes": [],
@@ -11474,7 +11474,7 @@
 "fr": "Intégrale de données mesurées (méthode des trapèzes).",
 "en": "Integral of measured data (trapezoidal rule).",
 "example": "trapz([0 1 2], [0 1 4])",
-"out": "ans = 3",
+"out": "\nans =\n\n     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -11489,7 +11489,7 @@
 "fr": "Garde la partie triangulaire supérieure (triu) ou inférieure (tril).",
 "en": "Keeps the upper (triu) or lower (tril) triangle.",
 "example": "tril(magic(3))",
-"out": "ans =\n     8     0     0\n     3     5     0\n     4     9     2",
+"out": "\nans =\n\n     8     0     0\n     3     5     0\n     4     9     2",
 "see": [
 "triu"
 ],
@@ -11506,7 +11506,7 @@
 "fr": "Garde la partie triangulaire supérieure (triu) ou inférieure (tril).",
 "en": "Keeps the upper (triu) or lower (tril) triangle.",
 "example": "triu(magic(3))",
-"out": "ans =\n     8     1     6\n     0     5     7\n     0     0     2",
+"out": "\nans =\n\n     8     1     6\n     0     5     7\n     0     0     2",
 "see": [
 "tril"
 ],
@@ -11524,7 +11524,7 @@
 "fr": "Valeur logique true, seule ou en matrice.",
 "en": "Logical value true, alone or as a matrix.",
 "example": "true(1, 3)",
-"out": "ans =\n     1     1     1",
+"out": "\nans =\n\n  1×3 logical array\n\n   1   1   1",
 "see": [
 "false"
 ],
@@ -11541,7 +11541,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(turbo(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -11586,7 +11586,7 @@
 "fr": "Réinterprète les octets d'un vecteur dans un autre type, sans convertir les valeurs.",
 "en": "Reinterprets the bytes of a vector as another type, without converting the values.",
 "example": "typecast(uint8([1 0 0 0]), 'uint32')",
-"out": "ans = 1",
+"out": "\nans =\n\n  uint32\n\n  1",
 "see": [],
 "but": null,
 "formes": [],
@@ -11601,7 +11601,7 @@
 "fr": "Entier positif : arrondit et bloque à 0 et au maximum.",
 "en": "Unsigned integer: rounds and saturates at 0 and the maximum.",
 "example": "uint16(-5)",
-"out": "ans = 0",
+"out": "\nans =\n\n  uint16\n\n  0",
 "see": [
 "uint8",
 "uint32",
@@ -11620,7 +11620,7 @@
 "fr": "Entier positif : arrondit et bloque à 0 et au maximum.",
 "en": "Unsigned integer: rounds and saturates at 0 and the maximum.",
 "example": "uint32(-5)",
-"out": "ans = 0",
+"out": "\nans =\n\n  uint32\n\n  0",
 "see": [
 "uint8",
 "uint16",
@@ -11639,7 +11639,7 @@
 "fr": "Entier positif : arrondit et bloque à 0 et au maximum.",
 "en": "Unsigned integer: rounds and saturates at 0 and the maximum.",
 "example": "uint64(-5)",
-"out": "ans = 0",
+"out": "\nans =\n\n  uint64\n\n  0",
 "see": [
 "uint8",
 "uint16",
@@ -11658,7 +11658,7 @@
 "fr": "Entier positif : arrondit et bloque à 0 et au maximum.",
 "en": "Unsigned integer: rounds and saturates at 0 and the maximum.",
 "example": "uint8(-5)",
-"out": "ans = 0",
+"out": "\nans =\n\n  uint8\n\n  0",
 "see": [
 "uint16",
 "uint32",
@@ -11677,7 +11677,7 @@
 "fr": "Forme fonction de ~ et du signe moins.",
 "en": "Function form of ~ and unary minus.",
 "example": "uminus([1 0])",
-"out": "ans =\n    -1     0",
+"out": "\nans =\n\n    -1     0",
 "see": [
 "not"
 ],
@@ -11694,7 +11694,7 @@
 "fr": "Opération sur les ensembles : union.",
 "en": "Set operation: union.",
 "example": "union([1 2 3], [2 3 4])",
-"out": "ans =\n     1     2     3     4",
+"out": "\nans =\n\n     1     2     3     4",
 "see": [
 "intersect",
 "setdiff",
@@ -11716,7 +11716,7 @@
 "fr": "Valeurs distinctes, triées ; i et j disent d'où elles viennent (u = A(i), A = u(j)). 'stable' garde l'ordre d'apparition, 'rows' compare des lignes entières.",
 "en": "Distinct values, sorted; i and j tell where they come from (u = A(i), A = u(j)). 'stable' keeps the order of appearance, 'rows' compares whole rows.",
 "example": "unique([3 1 3 2])",
-"out": "ans =\n     1     2     3",
+"out": "\nans =\n\n     1     2     3",
 "see": [],
 "but": null,
 "formes": [],
@@ -11731,7 +11731,7 @@
 "fr": "Corrige les sauts de 2π dans une suite d'angles.",
 "en": "Fixes the 2π jumps in a sequence of angles.",
 "example": "unwrap([0 3 6.5])",
-"out": "ans =\n         0    3.0000    0.2168",
+"out": "\nans =\n\n         0    3.0000    0.2168",
 "see": [],
 "but": null,
 "formes": [],
@@ -11746,7 +11746,7 @@
 "fr": "Majuscules ou minuscules.",
 "en": "Upper or lower case.",
 "example": "upper('MiniLab')",
-"out": "ans = MINILAB",
+"out": "\nans =\n\n    'MINILAB'",
 "see": [
 "lower"
 ],
@@ -11790,7 +11790,7 @@
 "fr": "Accepte une abréviation et renvoie le choix complet, ou une erreur si rien ne correspond.",
 "en": "Accepts an abbreviation and returns the full choice, or an error if nothing matches.",
 "example": "validatestring('lin', {'linear', 'cubic'})",
-"out": "ans = linear",
+"out": "\nans =\n\n    'linear'",
 "see": [],
 "but": null,
 "formes": [],
@@ -11805,7 +11805,7 @@
 "fr": "Liste des clés (triées) ou des valeurs d'une Map, dans une cellule.",
 "en": "List of the keys (sorted) or the values of a Map, in a cell.",
 "example": "m = containers.Map({'b', 'a'}, {2, 1}); keys(m)",
-"out": "ans =\n  1×2 cell array\n\n    {'a'}    {'b'}",
+"out": "\nans =\n\n  1×2 cell array\n\n    {'a'}    {'b'}",
 "see": [
 "keys"
 ],
@@ -11822,7 +11822,7 @@
 "fr": "Matrice de Vandermonde : puissances décroissantes de chaque valeur de c.",
 "en": "Vandermonde matrix: decreasing powers of each value of c.",
 "example": "vander([1 2 3])",
-"out": "ans =\n     1     1     1\n     4     2     1\n     9     3     1",
+"out": "\nans =\n\n     1     1     1\n     4     2     1\n     9     3     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -11837,7 +11837,7 @@
 "fr": "Écart type (std) ou variance (var) d'un échantillon (division par n-1).",
 "en": "Sample standard deviation (std) or variance (var), divided by n-1.",
 "example": "var([2 4 4 4 5 5 7 9])",
-"out": "ans = 4.5714",
+"out": "\nans =\n\n    4.5714",
 "see": [
 "std"
 ],
@@ -11854,7 +11854,7 @@
 "fr": "Longueur (norme) d'un vecteur.",
 "en": "Length (norm) of a vector.",
 "example": "vecnorm([3 4])",
-"out": "ans = 5",
+"out": "\nans =\n\n     5",
 "see": [
 "norm"
 ],
@@ -11890,7 +11890,7 @@
 "fr": "Informations ou réglages d'environnement (compatibilité).",
 "en": "Environment information or settings (compatibility).",
 "example": "version",
-"out": "ans = MiniLab",
+"out": "\nans =\n\n    'MiniLab'",
 "see": [
 "more",
 "ver",
@@ -11909,7 +11909,7 @@
 "fr": "Assemble côte à côte (horzcat) ou l'un sous l'autre (vertcat).",
 "en": "Joins side by side (horzcat) or stacked (vertcat).",
 "example": "vertcat([1 2], [3 4])",
-"out": "ans =\n     1     2\n     3     4",
+"out": "\nans =\n\n     1     2\n     3     4",
 "see": [
 "horzcat"
 ],
@@ -11942,7 +11942,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(viridis(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -12095,7 +12095,7 @@
 "fr": "Nombre de lignes (height) ou de colonnes (width) d'une table ou d'une matrice.",
 "en": "Number of rows (height) or columns (width) of a table or matrix.",
 "example": "height(magic(4))",
-"out": "ans = 4",
+"out": "\nans =\n\n     4",
 "see": [
 "height"
 ],
@@ -12112,7 +12112,7 @@
 "fr": "Palette de n couleurs (matrice n×3) à donner à colormap, par exemple colormap(jet).",
 "en": "Palette of n colors (n×3 matrix) to give to colormap, e.g. colormap(jet).",
 "example": "size(winter(8))",
-"out": "ans =\n     8     3",
+"out": "\nans =\n\n     8     3",
 "see": [
 "parula",
 "jet",
@@ -12253,7 +12253,7 @@
 "fr": "OU exclusif : vrai si un seul des deux est vrai.",
 "en": "Exclusive or: true if exactly one is true.",
 "example": "xor(true, false)",
-"out": "ans = 1",
+"out": "\nans =\n\n  logical\n\n   1",
 "see": [],
 "but": null,
 "formes": [],
@@ -12384,7 +12384,7 @@
 "fr": "Matrice remplie de zéros, pour réserver la place avant une boucle.",
 "en": "Matrix of zeros, to preallocate before a loop.",
 "example": "zeros(2, 3)",
-"out": "ans =\n     0     0     0\n     0     0     0",
+"out": "\nans =\n\n     0     0     0\n     0     0     0",
 "see": [],
 "but": [
 "Créer d'un coup un tableau rempli de 0 (zeros) ou de 1 (ones), de la taille voulue : point de départ habituel avant de remplir dans une boucle.",
@@ -12496,7 +12496,7 @@
 "fr": "Centre et réduit les données : (x - moyenne) / écart type.",
 "en": "Centers and scales data: (x - mean) / standard deviation.",
 "example": "zscore([1 2 3])",
-"out": "ans =\n    -1     0     1",
+"out": "\nans =\n\n    -1     0     1",
 "see": [],
 "but": null,
 "formes": [],
@@ -12505,6 +12505,426 @@
 }
 },
 "releases": [
+{
+"version": "1.3.2",
+"date": "2026-12-18",
+"notes": "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés",
+"notes_en": "Polished MiniLab-style graphics; .m files compatible with Matlab both ways; run a script without saving; file names checked",
+"items": [
+{
+"kind": "corrigé",
+"fr": [
+"Onglets",
+"L'animation de l'onglet ne se rejoue plus à chaque modification de l'éditeur."
+],
+"en": [
+"Tabs",
+"The tab animation no longer replays on every editor change."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Lancer sans enregistrer",
+"Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous »."
+],
+"en": [
+"Run without saving",
+"An untitled script runs directly, with no \"Save as\" window."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Noms de fichiers",
+"Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent."
+],
+"en": [
+"File names",
+"Characters forbidden on Windows and reserved names are refused with a clear message; .m is added if missing."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Erreurs",
+"Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console."
+],
+"en": [
+"Errors",
+"The error banner fits on one line; details stay in the console."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Conseils d'erreur",
+"Ils s'appuient maintenant sur votre ligne, vos variables et votre dossier (taille réelle d'un tableau, nom proche, champ de structure, fichiers voisins), et un conseil de secours s'affiche même pour une erreur imprévue."
+],
+"en": [
+"Error advice",
+"It now relies on your line, your variables and your folder (real array size, close name, structure field, neighbouring files), and a fallback tip is shown even for an unexpected error."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Barre du haut",
+"Le bouton Exécuter reste sur la même ligne, même sur écran étroit."
+],
+"en": [
+"Top bar",
+"The Run button stays on the same row, even on a narrow screen."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Graphiques",
+"Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading."
+],
+"en": [
+"Plots",
+"Color-blind-safe palette, open axes, discreet grid, crisper lines, jet and parula, shading command."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Fenêtre des figures",
+"Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur."
+],
+"en": [
+"Figure window",
+"Its position and size are remembered and it no longer hides the editor."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Affichage des résultats",
+"Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab."
+],
+"en": [
+"Result display",
+"Layout of variables, matrices, integers, booleans, structs and cells aligned with Matlab."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Compatibilité Matlab",
+"MiniLab signale dans l'éditeur ce que Matlab refuserait (#, != et magic(4)(2))."
+],
+"en": [
+"Matlab compatibility",
+"MiniLab flags in the editor what Matlab would reject (#, != and magic(4)(2))."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Fichiers .m",
+"Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème."
+],
+"en": [
+".m files",
+"Scripts created in Matlab (UTF-8, Windows-1252, Windows line endings) read without problems."
+]
+}
+]
+},
+{
+"version": "1.3.1",
+"date": "2026-12-15",
+"notes": "Interface plus vivante (icônes en couleur, animations, nouvel accueil) ; palette Ctrl+P ; sécurité renforcée ; norm corrigée",
+"notes_en": "More lively interface (coloured icons, animations, new home page); Ctrl+P palette; stronger security; norm fixed",
+"items": [
+{
+"kind": "nouveau",
+"fr": [
+"Palette de commandes",
+"Ctrl+P (ou la loupe en haut) cherche une action, un fichier récent ou une fonction."
+],
+"en": [
+"Command palette",
+"Ctrl+P (or the magnifier at the top) searches for an action, a recent file or a function."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Écran de bienvenue",
+"Reprendre le dernier script, créer un projet, importer des données, faire un exercice, avec une astuce du jour."
+],
+"en": [
+"Welcome screen",
+"Pick up your last script, create a project, import data, do an exercise, with a tip of the day."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Réglages d'affichage",
+"Densité compacte ou confortable, animations, barre d'état et taille des tabulations, avec aperçu immédiat."
+],
+"en": [
+"Display settings",
+"Compact or comfortable density, animations, status bar and tab size, with instant preview."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Icônes en couleur",
+"Une couleur par onglet, des tuiles plus lisibles et un thème sombre ajusté."
+],
+"en": [
+"Coloured icons",
+"One colour per tab, clearer tiles and an adjusted dark theme."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Animations légères",
+"Ouverture des fenêtres, survol, barre lumineuse pendant un calcul et mise en évidence des variables modifiées."
+],
+"en": [
+"Light animations",
+"Window opening, hover, a glowing bar during a calculation and highlighting of changed variables."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Fenêtres harmonisées",
+"À propos, exercices, dossiers vides et variables vides affichent des messages clairs."
+],
+"en": [
+"Consistent windows",
+"About, exercises, empty folders and empty variables show clear messages."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Sécurité",
+"Le navigateur intégré est mieux protégé, et un programme .m ne peut plus modifier les fichiers de MiniLab ni le système."
+],
+"en": [
+"Security",
+"The built-in browser is better protected, and an .m program can no longer modify MiniLab's files or the system."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Accessibilité",
+"Navigation au clavier, cadre de focus visible et champs nommés pour les lecteurs d'écran."
+],
+"en": [
+"Accessibility",
+"Keyboard navigation, visible focus frame and named fields for screen readers."
+]
+},
+{
+"kind": "corrigé",
+"fr": [
+"norm",
+"norm accepte maintenant 'fro', 'inf', 1, 2 et Inf pour les matrices."
+],
+"en": [
+"norm",
+"norm now accepts 'fro', 'inf', 1, 2 and Inf for matrices."
+]
+}
+]
+},
+{
+"version": "1.3.0",
+"date": "2026-12-10",
+"notes": "Nouveau design et nouvelles icônes ; tables et dates ; erreurs plus discrètes ; plus de 60 fonctions ; plus rapide et plus économe en mémoire",
+"notes_en": "New design and new icons; tables and dates; quieter errors; more than 60 functions; faster and lighter on memory",
+"items": [
+{
+"kind": "nouveau",
+"fr": [
+"Nouveau design",
+"Une seule apparence pour tout le logiciel (rubans, panneaux, fenêtres, thème sombre), de nouvelles icônes claires pour chaque bouton et une nouvelle icône de l'application."
+],
+"en": [
+"New design",
+"One single look for the whole software (ribbons, panels, windows, dark theme), clear new icons for every button and a new application icon."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Tables et dates",
+"table, readtable, writetable, sortrows, head, summary… et datenum avec du texte, datevec, addtodate, eomday."
+],
+"en": [
+"Tables and dates",
+"table, readtable, writetable, sortrows, head, summary… and datenum with text, datevec, addtodate, eomday."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Barre d'état",
+"Le dossier de travail (cliquable), le nombre de variables et l'état de votre code, toujours visibles en bas."
+],
+"en": [
+"Status bar",
+"The working folder (clickable), the number of variables and the state of your code, always visible at the bottom."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Paramètres",
+"Un champ de recherche pour trouver un réglage en tapant un mot, et une option « Économiser la mémoire »."
+],
+"en": [
+"Settings",
+"A search box to find a setting by typing a word, and a “Save memory” option."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Outils dans chaque onglet",
+"Édition (lignes, anciennes versions d'un fichier), Exécution (jusqu'au curseur, durée, limite de temps), Données (trier, normaliser, lisser, corréler, ajuster une courbe), Déboguer (liste des points d'arrêt, aller à la ligne en pause) et Affichage (projection, concentration, plein écran, mode examen)."
+],
+"en": [
+"Tools in every tab",
+"Edit (lines, old versions of a file), Run (up to the cursor, duration, time limit), Data (sort, normalise, smooth, correlate, fit a curve), Debug (list of breakpoints, go to the paused line) and View (projection, focus, full screen, exam mode)."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Diagnostic",
+"Aide > Diagnostic vérifie votre installation (dossiers, bibliothèques, graphiques) et vous dit quoi faire en cas de problème."
+],
+"en": [
+"Diagnostic",
+"Help > Diagnostic checks your installation (folders, libraries, plots) and tells you what to do if something is wrong."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Documentation",
+"Guides détaillés des opérateurs (* / ^, comparaisons, & |, deux-points, ' ; @), de varargin et varargout, et bouton Exporter en PDF."
+],
+"en": [
+"Documentation",
+"Detailed guides for operators (* / ^, comparisons, & |, colon, ' ; @), varargin and varargout, and an Export as PDF button."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Plus de 60 fonctions ajoutées",
+"optimset, fminunc, fsolve, lsqcurvefit, linprog, inputParser, textscan, typecast, sqrtm, logm, copyfile, movefile et d'autres."
+],
+"en": [
+"More than 60 functions added",
+"optimset, fminunc, fsolve, lsqcurvefit, linprog, inputParser, textscan, typecast, sqrtm, logm, copyfile, movefile and more."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Erreurs plus discrètes",
+"Pendant que vous tapez, rien ne s'affiche en rouge ; sur la ligne en cours, un simple soulignement ; le bandeau n'apparaît qu'une fois la ligne terminée."
+],
+"en": [
+"Quieter errors",
+"While you type, nothing shows in red; on the current line, a simple underline; the banner only appears once the line is finished."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Plus rapide",
+"Remplir une matrice, agrandir un vecteur ou une cellule dans une boucle est jusqu'à 10 fois plus rapide."
+],
+"en": [
+"Faster",
+"Filling a matrix, or growing a vector or a cell array in a loop, is up to 10 times faster."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Moins de mémoire",
+"Le navigateur est lancé en mode économe (environ 13 % de mémoire en moins)."
+],
+"en": [
+"Less memory",
+"The browser is started in economy mode (about 13% less memory)."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Texte et cellules",
+"strcmp, contains, startsWith, strrep, strfind, str2double et strcat acceptent maintenant des cellules, comme dans Matlab."
+],
+"en": [
+"Text and cells",
+"strcmp, contains, startsWith, strrep, strfind, str2double and strcat now accept cell arrays, like in Matlab."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Boutons plus clairs",
+"Chaque bouton porte un nom simple et une infobulle qui explique ce qu'il fait ; les confirmations nomment leur action (Supprimer, Remplacer…)."
+],
+"en": [
+"Clearer buttons",
+"Every button has a simple name and a tooltip explaining what it does; confirmations name their action (Delete, Replace…)."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"Licence et confidentialité",
+"Licence PolyForm Noncommercial (usage non commercial libre), mentions des composants libres, texte de confidentialité."
+],
+"en": [
+"Licence and privacy",
+"PolyForm Noncommercial licence (free noncommercial use), notices for the open-source components, privacy statement."
+]
+},
+{
+"kind": "corrigé",
+"fr": [
+"strcmp sur une cellule",
+"strcmp(cellule, 'texte') renvoyait toujours 0 ; il compare maintenant chaque case."
+],
+"en": [
+"strcmp on a cell array",
+"strcmp(cell, 'text') always returned 0; it now compares each cell."
+]
+},
+{
+"kind": "corrigé",
+"fr": [
+"Interface",
+"Le groupe « Modes » du ruban Affichage ne reste plus affiché sous tous les onglets."
+],
+"en": [
+"Interface",
+"The “Modes” group of the View ribbon no longer stays displayed under every tab."
+]
+}
+]
+},
 {
 "version": "1.2.9",
 "date": "2026-12-07",
@@ -12948,6 +13368,91 @@
 "en": [
 "",
 "Clickable, saved notifications: errors, computations, updates, files changed elsewhere."
+]
+}
+]
+},
+{
+"version": "1.2.4",
+"date": "2026-11-29",
+"notes": "Notifications ; icône plus nette ; Retour automatique à la version précédente si une mise à jour ne démarre pas correctement.",
+"notes_en": "Notifications ; icône plus nette ; Retour automatique à la version précédente si une mise à jour ne démarre pas correctement.",
+"items": [
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Historique désactivé ou effacé : la console enregistrée est vidée aussi."
+],
+"en": [
+"",
+"Historique désactivé ou effacé : la console enregistrée est vidée aussi."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Avertissement quand un fichier .m remplace une fonction intégrée."
+],
+"en": [
+"",
+"Avertissement quand un fichier .m remplace une fonction intégrée."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Une archive dont la version diffère de celle annoncée est refusée."
+],
+"en": [
+"",
+"Une archive dont la version diffère de celle annoncée est refusée."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Notifications dans MiniLab (cloche) : enregistrement, long calcul terminé, mise à jour disponible."
+],
+"en": [
+"",
+"Notifications dans MiniLab (cloche) : enregistrement, long calcul terminé, mise à jour disponible."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Icône plus nette, dans plus de tailles pour Windows."
+],
+"en": [
+"",
+"Icône plus nette, dans plus de tailles pour Windows."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Si une mise à jour ne démarre pas correctement, MiniLab revient seul à la version précédente après trois essais."
+],
+"en": [
+"",
+"Si une mise à jour ne démarre pas correctement, MiniLab revient seul à la version précédente après trois essais."
+]
+},
+{
+"kind": "amélioré",
+"fr": [
+"",
+"Une version abandonnée est signalée et n'est plus proposée automatiquement."
+],
+"en": [
+"",
+"Une version abandonnée est signalée et n'est plus proposée automatiquement."
 ]
 }
 ]

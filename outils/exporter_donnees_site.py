@@ -23,20 +23,34 @@ for name, f in sorted(fiches.FUNCTIONS.items()):
     for k in ("inputs", "outputs", "pitfalls"):
         if f.get(k): funcs[name][k] = f[k]
 
-releases = []
-for br in ["dev-1.2.5", "dev-1.2.6", "dev-1.2.7", "dev-1.2.8", "dev-1.2.9"]:
-    raw = git("show", br + ":version.json")
+def version_key(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v))
+
+# Historique construit seul depuis git : pour chaque version, le dernier état de version.json qui la porte.
+# (Les anciennes branches dev-1.2.x couvrent les versions d'avant l'historique unique.)
+found = {}
+sources = [(c.split()[0], c.split()[1]) for c in git("log", "--format=%H %cs", "--", "version.json").splitlines() if c.strip()]
+sources += [(br, git("log", "-1", "--format=%cs", br).strip()) for br in ["dev-1.2.9", "dev-1.2.8", "dev-1.2.7", "dev-1.2.6", "dev-1.2.5"]]
+for ref, date in sources:
+    raw = git("show", ref + ":version.json")
     if not raw:
         continue
-    v = json.loads(raw)
-    date = git("log", "-1", "--format=%cs", br).strip()
+    try:
+        v = json.loads(raw)
+    except ValueError:
+        continue
+    if v.get("version") and v["version"] not in found:
+        found[v["version"]] = (v, date)
+releases = []
+for ver in sorted(found, key=version_key, reverse=True)[:12]:
+    v, date = found[ver]
     items = []
     for c in v.get("changes", []):
         m = re.match(r"\[(nouveau|amélioré|corrigé)\] (.*?) ?: (.*)", c)
         kind, title, text = (m.groups() if m else ("amélioré", "", c))
         items.append({"kind": kind, "fr": [title, text], "en": [english.get(title, title), english.get(text, text)]})
-    releases.append({"version": v["version"], "date": date, "notes": v["notes"], "notes_en": english.get(v["notes"], v["notes"]), "items": items})
-releases.reverse()
+    if items:
+        releases.append({"version": v["version"], "date": date, "notes": v["notes"], "notes_en": english.get(v["notes"], v["notes"]), "items": items})
 
 out = {"version": json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))["version"],
        "categories": [list(c) for c in fiches.CATEGORIES], "functions": funcs, "releases": releases,
