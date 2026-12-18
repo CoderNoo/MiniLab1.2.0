@@ -1,18 +1,20 @@
 {
- "version": "1.3.1",
- "notes": "Interface plus vivante (icônes en couleur, animations, nouvel accueil) ; palette Ctrl+P ; sécurité renforcée ; norm corrigée",
+ "version": "1.3.2",
+ "notes": "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés",
  "changes": [
-  "[nouveau] Palette de commandes : Ctrl+P (ou la loupe en haut) cherche une action, un fichier récent ou une fonction.",
-  "[nouveau] Écran de bienvenue : Reprendre le dernier script, créer un projet, importer des données, faire un exercice, avec une astuce du jour.",
-  "[nouveau] Réglages d'affichage : Densité compacte ou confortable, animations, barre d'état et taille des tabulations, avec aperçu immédiat.",
-  "[amélioré] Icônes en couleur : Une couleur par onglet, des tuiles plus lisibles et un thème sombre ajusté.",
-  "[amélioré] Animations légères : Ouverture des fenêtres, survol, barre lumineuse pendant un calcul et mise en évidence des variables modifiées.",
-  "[amélioré] Fenêtres harmonisées : À propos, exercices, dossiers vides et variables vides affichent des messages clairs.",
-  "[amélioré] Sécurité : Le navigateur intégré est mieux protégé, et un programme .m ne peut plus modifier les fichiers de MiniLab ni le système.",
-  "[amélioré] Accessibilité : Navigation au clavier, cadre de focus visible et champs nommés pour les lecteurs d'écran.",
-  "[corrigé] norm : norm accepte maintenant 'fro', 'inf', 1, 2 et Inf pour les matrices."
+  "[corrigé] Onglets : L'animation de l'onglet ne se rejoue plus à chaque modification de l'éditeur.",
+  "[amélioré] Lancer sans enregistrer : Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous ».",
+  "[amélioré] Noms de fichiers : Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.",
+  "[amélioré] Erreurs : Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.",
+  "[amélioré] Conseils d'erreur : Ils s'appuient maintenant sur votre ligne, vos variables et votre dossier (taille réelle d'un tableau, nom proche, champ de structure, fichiers voisins), et un conseil de secours s'affiche même pour une erreur imprévue.",
+  "[amélioré] Barre du haut : Le bouton Exécuter reste sur la même ligne, même sur écran étroit.",
+  "[amélioré] Graphiques : Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading.",
+  "[amélioré] Fenêtre des figures : Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur.",
+  "[amélioré] Affichage des résultats : Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab.",
+  "[nouveau] Compatibilité Matlab : MiniLab signale dans l'éditeur ce que Matlab refuserait (#, != et magic(4)(2)).",
+  "[amélioré] Fichiers .m : Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème."
  ],
- "url": "mises-a-jour/MiniLab_maj_1.3.1.zip",
- "sha256": "4e483da7c18e72aa8f56c0977ee9b6a3b6b6ca59d614be1e8381e843913406b0",
- "signature": "523b9e4ce758bac8d433a9a45b63145af1467619d544968b127fd19b47a754d3e7b26b2581f61a3e4694acd9838029754f9341114fc568d2fd343886ae062808"
+ "url": "mises-a-jour/MiniLab_maj_1.3.2.zip",
+ "sha256": "a2877a51b4d58f3f0dbf457957e01990635be6444b595aa6a4b3e89397372353",
+ "signature": "f8a204c1d407893cb40c6b4dbc7a85e66b16ff0635ffc959e8a5dff34f75ae665ed80678730a5761d42ca44e3f2c25742b8ff01280104b5ec5c71cb8f2626e07"
 }
