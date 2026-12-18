@@ -23,6 +23,8 @@ with sync_playwright() as p:
     check("un nom réservé de Windows est refusé", not ok("con.m")); check("un nom qui finit par un point est refusé", not ok("abc."))
     pg.click("#src"); pg.keyboard.press("Control+a"); pg.keyboard.type("A = [1 2; 2 4];\nB = inv(A)"); pg.click("#bRun"); pg.wait_for_timeout(1500)
     check("le bandeau d'erreur ne répète pas le conseil", pg.evaluate("()=>{const s=document.querySelector('#problems small'); return !s || s.textContent.trim()===''}"))
+    pg.click("#src"); pg.keyboard.press("Control+a"); pg.keyboard.type("y = 1 +\n"); pg.click("#bRun"); pg.wait_for_timeout(1800)
+    check("une même erreur n'apparaît qu'une fois dans le bandeau", pg.inner_text("#problems").count("Ligne 1") == 1)
     for w in (1280, 1000, 800):
         pg.set_viewport_size({"width": w, "height": 700}); pg.wait_for_timeout(250)
         same = pg.evaluate("()=>{const r=document.getElementById('bRun').getBoundingClientRect(), m=document.querySelector('#menu button').getBoundingClientRect(); return Math.abs((r.top+r.height/2)-(m.top+m.height/2))<30}")

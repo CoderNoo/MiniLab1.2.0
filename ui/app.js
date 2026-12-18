@@ -137,7 +137,8 @@ function problemsOf(d) {
   if (!d) return [];
   const typing = Date.now() - lastKey < 1200;
   const live = settings.verification && !typing ? (d.problems || []).map(p => ({...p, live: true, soft: document.activeElement === src && p.line === caretLine() && p.severity === "error"})) : [];
-  return [...(d.runtime ? [d.runtime] : []), ...live];
+  const dup = q => d.runtime && q.line === d.runtime.line && q.severity === "error";   // même ligne déjà signalée à l'exécution : une seule entrée
+  return [...(d.runtime ? [d.runtime] : []), ...live.filter(q => !dup(q))];
 }
 function drawProblems(list) {
   const panel = $("problems");

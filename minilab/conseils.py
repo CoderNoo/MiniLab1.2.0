@@ -37,15 +37,9 @@ def advice(message):
 import re as _re
 
 _MATLAB_REGLES = [
-    (_re.compile(r"\b(endif|endwhile|endfor|endfunction|endswitch|end_try_catch|end_unwind_protect)\b"),
-     "Matlab ne connaît pas cette fin de bloc : écrivez simplement « end »."),
     (_re.compile(r"!="), "Matlab refuse « != » : écrivez « ~= »."),
-    (_re.compile(r"(?<![\w.])printf\s*\("), "Matlab n'a pas « printf » : écrivez « fprintf »."),
-    (_re.compile(r"\b\w+\s*(\+\+|--)\s*(;|$)"), "Matlab n'a pas « ++ » ni « -- » : écrivez « i = i + 1 »."),
-    (_re.compile(r"[A-Za-z_]\w*\s*(\+=|-=|\*=|/=)"), "Matlab n'a pas « += », « -= », « *= » ni « /= » : écrivez « x = x + … »."),
     (_re.compile(r"\)\("), "Matlab refuse deux parenthèses collées sur un tableau, comme « magic(4)(2) » : passez par une variable."),
-    (_re.compile(r"\b(unwind_protect|do\s*$|until\b)"), "Cette structure existe sous Octave mais pas sous Matlab."),
-]
+]  # ++, +=, printf, endif sont déjà refusés par MiniLab lui-même
 
 
 def _sans_textes(ligne):

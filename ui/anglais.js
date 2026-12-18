@@ -1727,15 +1727,10 @@ window.ENGLISH = {
 "Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab.": "Layout of variables, matrices, integers, booleans, structs and cells aligned with Matlab.",
 "Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème.": "Scripts created in Matlab (UTF-8, Windows-1252, Windows line endings) read without problems.",
 "Matlab n'accepte pas « # » pour un commentaire : écrivez « % ».": "Matlab does not accept “#” for a comment: write “%”.",
-"Matlab ne connaît pas cette fin de bloc : écrivez simplement « end ».": "Matlab does not know this block ending: just write “end”.",
 "Matlab refuse « != » : écrivez « ~= ».": "Matlab rejects “!=”: write “~=”.",
-"Matlab n'a pas « printf » : écrivez « fprintf ».": "Matlab has no “printf”: write “fprintf”.",
-"Matlab n'a pas « ++ » ni « -- » : écrivez « i = i + 1 ».": "Matlab has no “++” or “--”: write “i = i + 1”.",
-"Matlab n'a pas « += », « -= », « *= » ni « /= » : écrivez « x = x + … ».": "Matlab has no “+=”, “-=”, “*=” or “/=”: write “x = x + …”.",
 "Matlab refuse deux parenthèses collées sur un tableau, comme « magic(4)(2) » : passez par une variable.": "Matlab rejects two adjacent parentheses on an array, like “magic(4)(2)”: use a variable.",
-"Cette structure existe sous Octave mais pas sous Matlab.": "This structure exists in Octave but not in Matlab.",
 "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés": "Polished MiniLab-style graphics; .m files compatible with Matlab both ways; run a script without saving; file names checked",
 "Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading.": "Color-blind-safe palette, open axes, discreet grid, crisper lines, jet and parula, shading command.",
 "Compatibilité Matlab": "Matlab compatibility",
-"MiniLab signale dans l'éditeur ce que Matlab refuserait (#, !=, printf, endif, ++, +=, magic(4)(2)).": "MiniLab flags in the editor what Matlab would reject (#, !=, printf, endif, ++, +=, magic(4)(2))."
+"MiniLab signale dans l'éditeur ce que Matlab refuserait (#, != et magic(4)(2)).": "MiniLab flags in the editor what Matlab would reject (#, != and magic(4)(2))."
 };
