@@ -6,6 +6,7 @@
   "[amélioré] Lancer sans enregistrer : Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous ».",
   "[amélioré] Noms de fichiers : Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.",
   "[amélioré] Erreurs : Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.",
+  "[amélioré] Conseils d'erreur : Ils s'appuient maintenant sur votre ligne, vos variables et votre dossier (taille réelle d'un tableau, nom proche, champ de structure, fichiers voisins), et un conseil de secours s'affiche même pour une erreur imprévue.",
   "[amélioré] Barre du haut : Le bouton Exécuter reste sur la même ligne, même sur écran étroit.",
   "[amélioré] Graphiques : Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading.",
   "[amélioré] Fenêtre des figures : Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur.",

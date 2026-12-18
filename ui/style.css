@@ -612,9 +612,12 @@ body.compact #files li,body.compact #history li{padding-top:1px;padding-bottom:1
 #welcome .foot .again{margin-right:auto}
 @media(max-width:760px){#welcome .v2 .tiles{grid-template-columns:repeat(2,1fr)}#welcome .cols{grid-template-columns:1fr}}
 /* palette de commandes */
-.palette-btn{display:inline-flex;align-items:center;gap:8px;margin:0 8px 5px 14px;padding:3px 10px;min-width:210px;border:1px solid #ffffff44;border-radius:9px;background:#ffffff1c;color:#e9f1ff;font-size:12px;cursor:text}
-.palette-btn:hover{background:#ffffff2c}.palette-btn i{display:inline-flex;font-style:normal;font-size:0}
-.palette-btn kbd{margin-left:auto;font:10px system-ui;padding:1px 5px;border-radius:4px;background:#ffffff26}
+.palette-btn{display:inline-flex;align-items:center;gap:8px;margin:0 8px 5px 14px;padding:5px 8px 5px 11px;min-height:30px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff1f;color:#e6efff;font-size:13px;cursor:pointer;transition:background-color .12s,border-color .12s,transform .08s}
+.palette-btn i{display:inline-flex;font-style:normal;font-size:0;opacity:.9}.palette-btn i svg{width:15px;height:15px}
+.palette-btn kbd{margin-left:auto;font:600 11px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff33;color:#fff}
+@media (hover:hover) and (pointer:fine){.palette-btn:hover{background:#ffffff33;border-color:#ffffff88;color:#fff}}
+.palette-btn:active{transform:scale(.97)}
+.palette-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #palette{position:fixed;inset:0;z-index:40;background:#0b1424aa;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:fadeIn .12s ease-out}
 #palette[hidden]{display:none}
 #palette .pal-card{width:min(620px,92vw);background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 24px 70px #0008;overflow:hidden;animation:dlgIn .14s ease-out}
@@ -640,10 +643,11 @@ body.busy header::after{content:"";position:absolute;left:0;bottom:0;height:3px;
 button.primary,button.run{transition:filter .15s,transform .12s}
 button.primary:hover:not(:disabled),button.run:hover:not(:disabled){filter:brightness(1.08)}
 button.primary:active:not(:disabled),button.run:active:not(:disabled){transform:scale(.97)}
-.palette-btn{min-width:0;width:178px;white-space:nowrap}.palette-btn span{overflow:hidden;text-overflow:ellipsis}
+.palette-btn{min-width:0;width:230px;white-space:nowrap}.palette-btn span{overflow:hidden;text-overflow:ellipsis;opacity:.92}
 #top{flex-wrap:nowrap}
-@media(max-width:1250px){.palette-btn{width:auto;min-width:0}.palette-btn span,.palette-btn kbd{display:none}}
-@media(max-width:1600px){.palette-btn{width:auto;min-width:0;padding:3px 9px}.palette-btn span,.palette-btn kbd{display:none}}
+/* trois paliers selon la place : loupe + texte + raccourci, puis loupe + texte, puis loupe seule (cible de 30 px) */
+@media(max-width:1340px){.palette-btn{width:auto;min-width:0;flex:none}.palette-btn kbd{display:none}}
+@media(max-width:1180px){.palette-btn{width:30px;min-width:0;padding:0;justify-content:center;margin-left:8px}.palette-btn span,.palette-btn kbd{display:none}}
 #top button{white-space:nowrap}#menu{flex-wrap:nowrap}#menu button{flex:none}
 @media(max-width:1150px){#top{flex-wrap:wrap}#menu{flex-wrap:wrap}}
 
@@ -655,3 +659,11 @@ button.primary:active:not(:disabled),button.run:active:not(:disabled){transform:
 @media(max-width:760px){#top strong{display:none}}
 #figView{background:#fff}
 #figures{top:112px;right:24px}
+/* Chiffres de largeur fixe (position du curseur, tailles, compteurs) : rien ne bouge quand ils changent ; titres équilibrés */
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3,dialog header strong{text-wrap:balance}
+/* Données extrêmes : un nom très long se termine par « … » (le nom entier est dans l'info-bulle), les tailles ne sont jamais coupées */
+#files li{min-width:0}
+#files li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vars td:nth-child(2){max-width:96px}
+#vars td:nth-child(3){max-width:none}

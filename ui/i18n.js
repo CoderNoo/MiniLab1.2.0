@@ -40,6 +40,10 @@ const I18N = (() => {
     }
     if (result === null && core.includes("\n      ")) result = core.split("\n      ").map(translate).join("\n      ");        // sortie de « help nom »
     if (result === null && core.includes(" | ")) result = core.split(" | ").map(translate).join(" | ");
+    if (result === null && /[.!?…»)]\s+\S/.test(core)) {            // conseils composés de plusieurs phrases : chacune se traduit seule
+      const parts = core.split(/(?<=[.!?…»)])\s+/), out = parts.map(p => one(p) ?? p);
+      if (out.some((o, i) => o !== parts[i])) result = out.join(" ");
+    }
     return result === null ? text : before + result + after;
   }
   function update(node, key, value, write) {

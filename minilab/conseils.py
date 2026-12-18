@@ -91,7 +91,8 @@ def check(it, code, path=None, libs=None):
         body, functions = parse(code)
     except MError as e:
         return [{"severity": "error", "line": e.line or 1, "col": e.col, "message": e.message,
-                 "advice": advice(e.message), "fix": e.fix}]
+                 "advice": __import__("minilab.ciblage", fromlist=["conseil"]).conseil(e.message, code=code, line=e.line,
+                                                                       variables=it.base.vars, noms_connus=set(it.builtins), examen=getattr(it, "exam", False)), "fix": e.fix}]
     except RecursionError:
         return [{"severity": "error", "line": 1, "message": "Expression trop imbriquée."}]
     try:

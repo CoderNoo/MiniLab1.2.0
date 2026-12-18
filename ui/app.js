@@ -5,8 +5,15 @@ try { sessionStorage.setItem("jeton", token); } catch (e) {}
 
 const windowId = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const windowErrors = [];
-addEventListener("error", e => windowErrors.push(`${e.message} (ligne ${e.lineno})`));
-addEventListener("unhandledrejection", e => windowErrors.push(String(e.reason && e.reason.message || e.reason)));
+addEventListener("error", e => { windowErrors.push(`${e.message} (ligne ${e.lineno})`); surprise(); });
+addEventListener("unhandledrejection", e => { windowErrors.push(String(e.reason && e.reason.message || e.reason)); surprise(); });
+/* Filet de sécurité : un problème imprévu de l'interface ne passe jamais en silence, et le travail reste intact. */
+let lastSurprise = 0;
+function surprise() {
+  if (Date.now() - lastSurprise < 15000 || typeof toast !== "function") return;
+  lastSurprise = Date.now();
+  try { toast("⚠", "Un élément de l'interface a rencontré un problème imprévu. Votre travail est conservé ; si cela se reproduit, rechargez la fenêtre."); } catch (e) {}
+}
 async function api(name, data = {}) {
   let r;
   try {
@@ -845,7 +852,7 @@ function setSplit(p) {
 
 function remember(path) { recent = [path, ...recent.filter(p => p !== path)].slice(0, 12); saveTabs(); }
 function showRecent() {
-  const list = el("ul", {}, ...(recent.length ? recent.map(p => el("li", {textContent: base(p) + "  —  " + p, title: p, onclick: () => { $("dlg").finish(null); openPath(p); }})) : [el("li", {textContent: "Aucun fichier récent."})]));
+  const list = el("ul", {}, ...(recent.length ? recent.map(p => el("li", {textContent: base(p) + "  —  " + p, title: p, onclick: () => { $("dlg").finish(null); openPath(p); }})) : [el("li", {className: "empty", textContent: "Aucun fichier récent. Les fichiers que vous ouvrez ou enregistrez apparaîtront ici."})]));
   modal("Fichiers récents", list, [["Fermer", null]], "🕘");
 }
 
@@ -1582,7 +1589,7 @@ addEventListener("langue", () => $("toasts").replaceChildren());   // pas de mes
 // Une ligne de la liste de fichiers : icône dessinée + nom (le nom reste du texte simple).
 function entryLi(isDir, name, handlers) {
   const i = el("i"); i.innerHTML = mlHTML(window.MiniIcons.svg(isDir ? "folder" : "file", 16));
-  const li = el("li", handlers, i, el("span", {textContent: name}));
+  const li = el("li", handlers, i, el("span", {textContent: name, title: name}));
   li.dataset.dir = isDir ? "1" : "0";
   return li;
 }

@@ -21,6 +21,7 @@ from .sorties import SORTIES
 from . import garde, icone_windows
 from . import donnees, fenetre, maj, seance
 from .conseils import advice, check
+from .ciblage import conseil
 from .analyse import MError, KEYWORDS, parse
 from .interpreteur import Interpreter
 from . import exercices, debogueur
@@ -132,7 +133,7 @@ class Session:
     def describe(self, e, code, filename):
         """Tout ce qu'il faut pour expliquer une erreur : quoi, pourquoi, où."""
         where = e.file or filename
-        text = ""
+        text, source = "", code
         if e.line:
             source = code
             if where and where != filename:
@@ -145,7 +146,9 @@ class Session:
                 text = lines[e.line - 1].rstrip()
         calls = list(e.calls)
         return {"message": e.message, "file": where, "line": e.line, "col": e.col, "source": text,
-                "advice": advice(e.message), "fix": e.fix, "calls": calls, "command": None if filename else code}
+                "advice": conseil(e.message, code=source, line=e.line, source=text or None, variables=self.it.base.vars,
+                                  noms_connus=set(self.it.builtins) | set(self.it.loaded_functions) | set(self.it.local_functions), cwd=self.it.cwd, examen=self.it.exam),
+                "fix": e.fix, "calls": calls, "command": None if filename else code}
 
     def snapshot(self):
         rows = []
@@ -215,11 +218,18 @@ class Session:
                           "Vous pouvez changer cette limite dans les Paramètres.", file=None, line=None)
             else:
                 self.emit("error", message="Exécution interrompue par l'utilisateur.", file=None, line=None)
+        except RecursionError:
+            self.emit("error", message="Appels trop imbriqués : une fonction semble s'appeler sans fin.", file=None, line=None,
+                      advice="Ajoutez un cas d'arrêt à la fonction (par exemple if n <= 1, return, end) et vérifiez qu'à chaque appel la valeur se rapproche de ce cas.")
+        except MemoryError:
+            self.emit("error", message="Mémoire insuffisante pour cette opération.", file=None, line=None,
+                      advice="Réduisez la taille des tableaux demandés, ou traitez les données par morceaux dans une boucle.")
         except Exception as e:
             traceback.print_exc()
             seance.note(traceback.format_exc())
             self.emit("error", message=f"Erreur interne de MiniLab (ce n'est pas une faute de votre programme) : {type(e).__name__}: {e}. "
-                      "Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).", file=None, line=None)
+                      "Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).", file=None, line=None,
+                      advice="Relancez la ligne seule dans la fenêtre de commande pour savoir si elle est en cause, puis copiez le rapport (Aide) pour le signaler.")
         finally:
             if debugging:
                 self.it.debug = None
