@@ -12673,6 +12673,47 @@
 },
 "releases": [
 {
+"version": "1.3.3",
+"date": "2026-12-18",
+"notes": "Probabilités et statistiques : lois usuelles, tests t, ANOVA et boîte à moustaches",
+"notes_en": "Probabilités et statistiques : lois usuelles, tests t, ANOVA et boîte à moustaches",
+"items": [
+{
+"kind": "nouveau",
+"fr": [
+"Lois de probabilité",
+"normpdf, normcdf, norminv, binopdf, poisscdf, tinv et chi2cdf, avec les mêmes résultats que Matlab."
+],
+"en": [
+"Probability distributions",
+"normpdf, normcdf, norminv, binopdf, poisscdf, tinv and chi2cdf, with the same results as Matlab."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Tests statistiques",
+"ttest et ttest2 (tests t) et anova1 (analyse de variance) donnent la décision, la probabilité critique et l'intervalle de confiance."
+],
+"en": [
+"Statistical tests",
+"ttest and ttest2 (t-tests) and anova1 (analysis of variance) give the decision, the p-value and the confidence interval."
+]
+},
+{
+"kind": "nouveau",
+"fr": [
+"Graphiques",
+"boxplot trace une boîte à moustaches par colonne, au style MiniLab."
+],
+"en": [
+"Plots",
+"boxplot draws one box plot per column, in the MiniLab style."
+]
+}
+]
+},
+{
 "version": "1.3.2",
 "date": "2026-12-18",
 "notes": "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés",
