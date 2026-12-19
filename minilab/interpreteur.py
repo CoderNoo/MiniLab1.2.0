@@ -7,7 +7,7 @@ import numpy as np
 from .analyse import MError, parse
 from .valeurs import (Char, Cell, Struct, Func, MapObj, ParserObj, TableObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
-from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables  # noqa: F401  (le second ajoute des fonctions)
+from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):

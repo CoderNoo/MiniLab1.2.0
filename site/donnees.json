@@ -1,5 +1,5 @@
 {
-"version": "1.3.2",
+"version": "1.3.3",
 "categories": [
 [
 "elementaire",
@@ -497,6 +497,22 @@
 "pas": [],
 "erreurs": []
 },
+"anova1": {
+"cat": "statistiques",
+"syntax": [
+"p = anova1(y)",
+"p = anova1(y, groupes)"
+],
+"fr": "Analyse de variance à un facteur : les moyennes des groupes (une colonne par groupe) sont-elles toutes égales ? Renvoie la probabilité critique p ; MiniLab n'affiche pas le tableau d'ANOVA.",
+"en": "One-way analysis of variance: are all group means equal (one column per group)? Returns the p-value; MiniLab does not display the ANOVA table.",
+"example": "anova1([1 2 3; 2 3 4; 5 6 7; 1 3 5])",
+"out": "\nans =\n\n    0.1947",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "any": {
 "cat": "recherche",
 "syntax": [
@@ -942,6 +958,21 @@
 "pas": [],
 "erreurs": []
 },
+"binopdf": {
+"cat": "statistiques",
+"syntax": [
+"y = binopdf(x, n, p)"
+],
+"fr": "Probabilité d'obtenir exactement x succès en n essais, chacun réussissant avec la probabilité p.",
+"en": "Probability of exactly x successes in n trials, each succeeding with probability p.",
+"example": "binopdf(3, 10, 0.5)",
+"out": "\nans =\n\n    0.1172",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "bitand": {
 "cat": "elementaire",
 "syntax": [
@@ -1065,6 +1096,21 @@
 "en": "Minimum and maximum in one call.",
 "example": "[a, b] = bounds([4 1 9])",
 "out": "\na =\n\n     1\n\n\nb =\n\n     9",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"boxplot": {
+"cat": "statistiques",
+"syntax": [
+"boxplot(x)"
+],
+"fr": "Boîte à moustaches : médiane, quartiles et valeurs extrêmes. Une boîte par colonne si x est une matrice.",
+"en": "Box plot: median, quartiles and outliers. One box per column if x is a matrix.",
+"example": "boxplot([1 2 3 9; 2 3 4 5])",
+"out": "(graphique)",
 "see": [],
 "but": null,
 "formes": [],
@@ -1324,6 +1370,21 @@
 "en": "Characters from codes, or padded text lines.",
 "example": "char([72 105])",
 "out": "\nans =\n\n    'Hi'",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"chi2cdf": {
+"cat": "statistiques",
+"syntax": [
+"p = chi2cdf(x, nu)"
+],
+"fr": "Probabilité cumulée de la loi du khi-deux à nu degrés de liberté.",
+"en": "Cumulative probability of the chi-square distribution with nu degrees of freedom.",
+"example": "chi2cdf(3.84, 1)",
+"out": "\nans =\n\n    0.9500",
 "see": [],
 "but": null,
 "formes": [],
@@ -7443,6 +7504,51 @@
 "pas": [],
 "erreurs": []
 },
+"normcdf": {
+"cat": "statistiques",
+"syntax": [
+"p = normcdf(x, mu, sigma)"
+],
+"fr": "Probabilité qu'une variable normale soit inférieure ou égale à x (par défaut moyenne 0, écart type 1).",
+"en": "Probability that a normal variable is less than or equal to x (default mean 0, standard deviation 1).",
+"example": "normcdf(1.96)",
+"out": "\nans =\n\n    0.9750",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"norminv": {
+"cat": "statistiques",
+"syntax": [
+"x = norminv(p, mu, sigma)"
+],
+"fr": "Fonction inverse de normcdf : la valeur x dont la probabilité cumulée vaut p.",
+"en": "Inverse of normcdf: the value x whose cumulative probability is p.",
+"example": "norminv(0.975)",
+"out": "\nans =\n\n    1.9600",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"normpdf": {
+"cat": "statistiques",
+"syntax": [
+"y = normpdf(x, mu, sigma)"
+],
+"fr": "Densité de la loi normale (par défaut moyenne 0, écart type 1) : la hauteur de la courbe en cloche en x.",
+"en": "Normal distribution density (default mean 0, standard deviation 1): the height of the bell curve at x.",
+"example": "normpdf(0)",
+"out": "\nans =\n\n    0.3989",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "not": {
 "cat": "opfun",
 "syntax": [
@@ -8280,6 +8386,21 @@
 "rdivide",
 "ldivide"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"poisscdf": {
+"cat": "statistiques",
+"syntax": [
+"p = poisscdf(x, lambda)"
+],
+"fr": "Probabilité qu'une variable de Poisson de moyenne lambda soit inférieure ou égale à x.",
+"en": "Probability that a Poisson variable with mean lambda is less than or equal to x.",
+"example": "poisscdf(2, 3)",
+"out": "\nans =\n\n    0.4232",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],
@@ -11389,6 +11510,21 @@
 "pas": [],
 "erreurs": []
 },
+"tinv": {
+"cat": "statistiques",
+"syntax": [
+"t = tinv(p, nu)"
+],
+"fr": "Valeur de la loi de Student à nu degrés de liberté dont la probabilité cumulée vaut p (utile pour les intervalles de confiance).",
+"en": "Student t value with nu degrees of freedom whose cumulative probability is p (useful for confidence intervals).",
+"example": "tinv(0.975, 10)",
+"out": "\nans =\n\n    2.2281",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
 "title": {
 "cat": "decoration",
 "syntax": [
@@ -11528,6 +11664,37 @@
 "see": [
 "false"
 ],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"ttest": {
+"cat": "statistiques",
+"syntax": [
+"[h, p, ci, stats] = ttest(x, m)",
+"ttest(x, m, 'Alpha', 0.01)"
+],
+"fr": "Test t sur un échantillon : la moyenne de x est-elle différente de m (0 par défaut) ? h vaut 1 si oui au seuil alpha (0,05 par défaut) ; p est la probabilité critique, ci l'intervalle de confiance de la moyenne.",
+"en": "One-sample t-test: does the mean of x differ from m (0 by default)? h is 1 if so at level alpha (0.05 by default); p is the p-value, ci the confidence interval of the mean.",
+"example": "[h, p] = ttest([5.1 4.9 5.6 5.8 6.1 5.3], 5)",
+"out": "\nh =\n\n  logical\n\n   0\n\n\np =\n\n    0.0519",
+"see": [],
+"but": null,
+"formes": [],
+"pas": [],
+"erreurs": []
+},
+"ttest2": {
+"cat": "statistiques",
+"syntax": [
+"[h, p, ci, stats] = ttest2(x, y)"
+],
+"fr": "Test t sur deux échantillons indépendants (variances supposées égales) : leurs moyennes diffèrent-elles ? Mêmes sorties que ttest.",
+"en": "Two-sample t-test (equal variances assumed): do their means differ? Same outputs as ttest.",
+"example": "[h, p] = ttest2([1 2 3 4 5], [3 4 5 6 9])",
+"out": "\nh =\n\n  logical\n\n   0\n\n\np =\n\n    0.0909",
+"see": [],
 "but": null,
 "formes": [],
 "pas": [],

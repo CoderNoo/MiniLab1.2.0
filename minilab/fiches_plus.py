@@ -13,6 +13,19 @@ validateattributes§validateattributes(x, {'numeric'}, {'positive', 'scalar'})§
 validatestring§s = validatestring(texte, {'choix1', 'choix2'})§Accepte une abréviation et renvoie le choix complet, ou une erreur si rien ne correspond.§Accepts an abbreviation and returns the full choice, or an error if nothing matches.§validatestring('lin', {'linear', 'cubic'})
 
 # statistiques
+normpdf§y = normpdf(x, mu, sigma)§Densité de la loi normale (par défaut moyenne 0, écart type 1) : la hauteur de la courbe en cloche en x.§Normal distribution density (default mean 0, standard deviation 1): the height of the bell curve at x.§normpdf(0)
+normcdf§p = normcdf(x, mu, sigma)§Probabilité qu'une variable normale soit inférieure ou égale à x (par défaut moyenne 0, écart type 1).§Probability that a normal variable is less than or equal to x (default mean 0, standard deviation 1).§normcdf(1.96)
+norminv§x = norminv(p, mu, sigma)§Fonction inverse de normcdf : la valeur x dont la probabilité cumulée vaut p.§Inverse of normcdf: the value x whose cumulative probability is p.§norminv(0.975)
+binopdf§y = binopdf(x, n, p)§Probabilité d'obtenir exactement x succès en n essais, chacun réussissant avec la probabilité p.§Probability of exactly x successes in n trials, each succeeding with probability p.§binopdf(3, 10, 0.5)
+poisscdf§p = poisscdf(x, lambda)§Probabilité qu'une variable de Poisson de moyenne lambda soit inférieure ou égale à x.§Probability that a Poisson variable with mean lambda is less than or equal to x.§poisscdf(2, 3)
+tinv§t = tinv(p, nu)§Valeur de la loi de Student à nu degrés de liberté dont la probabilité cumulée vaut p (utile pour les intervalles de confiance).§Student t value with nu degrees of freedom whose cumulative probability is p (useful for confidence intervals).§tinv(0.975, 10)
+chi2cdf§p = chi2cdf(x, nu)§Probabilité cumulée de la loi du khi-deux à nu degrés de liberté.§Cumulative probability of the chi-square distribution with nu degrees of freedom.§chi2cdf(3.84, 1)
+ttest§[h, p, ci, stats] = ttest(x, m) // ttest(x, m, 'Alpha', 0.01)§Test t sur un échantillon : la moyenne de x est-elle différente de m (0 par défaut) ? h vaut 1 si oui au seuil alpha (0,05 par défaut) ; p est la probabilité critique, ci l'intervalle de confiance de la moyenne.§One-sample t-test: does the mean of x differ from m (0 by default)? h is 1 if so at level alpha (0.05 by default); p is the p-value, ci the confidence interval of the mean.§[h, p] = ttest([5.1 4.9 5.6 5.8 6.1 5.3], 5)
+ttest2§[h, p, ci, stats] = ttest2(x, y)§Test t sur deux échantillons indépendants (variances supposées égales) : leurs moyennes diffèrent-elles ? Mêmes sorties que ttest.§Two-sample t-test (equal variances assumed): do their means differ? Same outputs as ttest.§[h, p] = ttest2([1 2 3 4 5], [3 4 5 6 9])
+anova1§p = anova1(y) // p = anova1(y, groupes)§Analyse de variance à un facteur : les moyennes des groupes (une colonne par groupe) sont-elles toutes égales ? Renvoie la probabilité critique p ; MiniLab n'affiche pas le tableau d'ANOVA.§One-way analysis of variance: are all group means equal (one column per group)? Returns the p-value; MiniLab does not display the ANOVA table.§anova1([1 2 3; 2 3 4; 5 6 7; 1 3 5])
+boxplot§boxplot(x)§Boîte à moustaches : médiane, quartiles et valeurs extrêmes. Une boîte par colonne si x est une matrice.§Box plot: median, quartiles and outliers. One box per column if x is a matrix.§boxplot([1 2 3 9; 2 3 4 5])
+
+# statistiques
 rng§rng(graine) // rng('default') // rng('shuffle')§Fixe la suite de nombres aléatoires : avec la même graine, rand, randn et randi redonnent les mêmes valeurs.§Fixes the random sequence: with the same seed, rand, randn and randi give the same values again.§rng(3); a = rand; rng(3); b = rand; a == b
 
 # programmation
