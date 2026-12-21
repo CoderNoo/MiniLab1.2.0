@@ -12674,7 +12674,7 @@
 "releases": [
 {
 "version": "1.3.3",
-"date": "2026-12-18",
+"date": "2026-12-21",
 "notes": "Probabilités et statistiques : lois usuelles, tests t, ANOVA et boîte à moustaches",
 "notes_en": "Probabilités et statistiques : lois usuelles, tests t, ANOVA et boîte à moustaches",
 "items": [
@@ -12709,6 +12709,17 @@
 "en": [
 "Plots",
 "boxplot draws one box plot per column, in the MiniLab style."
+]
+},
+{
+"kind": "corrigé",
+"fr": [
+"Barre du haut",
+"Exécuter et Arrêter restent visibles à toute largeur, même avec le mode fantôme, la mise à jour et les notifications ; largeur minimale de 760 px."
+],
+"en": [
+"Top bar",
+"Run and Stop stay visible at any width, even with ghost mode, the update and notifications showing; minimum width 760 px."
 ]
 }
 ]
