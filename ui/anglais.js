@@ -1718,7 +1718,6 @@ window.ENGLISH = {
 "Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.": "Characters forbidden on Windows and reserved names are refused with a clear message; .m is added if missing.",
 "Erreurs": "Errors",
 "Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.": "The error banner fits on one line; details stay in the console.",
-"Barre du haut": "Top bar",
 "Le bouton Exécuter reste sur la même ligne, même sur écran étroit.": "The Run button stays on the same row, even on a narrow screen.",
 "Couleurs, axes encadrés, graduations vers l'intérieur, résolution plus fine, jet et parula, commande shading.": "Colors, boxed axes, inward ticks, finer resolution, jet and parula, shading command.",
 "Fenêtre des figures": "Figure window",
@@ -1861,5 +1860,7 @@ window.ENGLISH = {
 "{} : les arguments doivent être des nombres.": "{}: the arguments must be numbers.",
 "{} : les arguments doivent être réels (pas de nombre complexe).": "{}: the arguments must be real (no complex numbers).",
 "{} : x doit être un vecteur (MiniLab ne teste pas une matrice colonne par colonne).": "{}: x must be a vector (MiniLab does not test a matrix column by column).",
-"boxplot : il n'y a aucune valeur à tracer.": "boxplot: there is no value to plot."
+"boxplot : il n'y a aucune valeur à tracer.": "boxplot: there is no value to plot.",
+"Barre du haut": "Top bar",
+"Exécuter et Arrêter restent visibles à toute largeur, même avec le mode fantôme, la mise à jour et les notifications ; largeur minimale de 760 px.": "Run and Stop stay visible at any width, even with ghost mode, the update and notifications showing; minimum width 760 px."
 };

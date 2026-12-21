@@ -4,6 +4,7 @@
   "changes": [
     "[nouveau] Lois de probabilité : normpdf, normcdf, norminv, binopdf, poisscdf, tinv et chi2cdf, avec les mêmes résultats que Matlab.",
     "[nouveau] Tests statistiques : ttest et ttest2 (tests t) et anova1 (analyse de variance) donnent la décision, la probabilité critique et l'intervalle de confiance.",
-    "[nouveau] Graphiques : boxplot trace une boîte à moustaches par colonne, au style MiniLab."
+    "[nouveau] Graphiques : boxplot trace une boîte à moustaches par colonne, au style MiniLab.",
+    "[corrigé] Barre du haut : Exécuter et Arrêter restent visibles à toute largeur, même avec le mode fantôme, la mise à jour et les notifications ; largeur minimale de 760 px."
   ]
 }
