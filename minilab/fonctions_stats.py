@@ -13,13 +13,23 @@ def _need(name, a, k, usage):
         raise MError(f"{name} : il manque des arguments. Syntaxe : {usage}")
 
 
+def _reel(name, v):
+    """Tableau de réels ; refuse texte, cellules et complexes au lieu de les convertir en silence."""
+    if isinstance(v, (Char, Cell, Struct)):
+        raise MError(f"{name} : les arguments doivent être des nombres.")
+    x = numeric(v)
+    if np.iscomplexobj(x):
+        raise MError(f"{name} : les arguments doivent être réels (pas de nombre complexe).")
+    return np.asarray(x, dtype=float)
+
+
 def _vals(name, a, k):
-    """Premiers k arguments en tableaux de réels, rendus compatibles entre eux (comme MATLAB)."""
-    xs = [np.asarray(numeric(v), dtype=float) for v in a[:k]]
-    try:
-        return np.broadcast_arrays(*xs)
-    except ValueError:
+    """Premiers k arguments en tableaux de réels : même taille, ou scalaires (comme MATLAB)."""
+    xs = [_reel(name, v) for v in a[:k]]
+    big = next((x.shape for x in xs if x.size != 1), ())
+    if any(x.size != 1 and x.shape != big for x in xs):
         raise MError(f"{name} : les arguments doivent avoir la même taille (ou être des scalaires).")
+    return np.broadcast_arrays(*xs)
 
 
 def _loi(name, usage, nreq, defauts, fn):
@@ -78,7 +88,10 @@ def _alpha(name, extra):
 
 
 def _echantillon(name, v):
-    x = np.asarray(numeric(v), dtype=float).flatten()
+    x = _reel(name, v)
+    if x.ndim > 1 and 1 not in x.shape:
+        raise MError(f"{name} : x doit être un vecteur (MiniLab ne teste pas une matrice colonne par colonne).")
+    x = x.flatten()
     x = x[~np.isnan(x)]
     if x.size < 2:
         raise MError(f"{name} : il faut au moins 2 valeurs (hors NaN) par échantillon.")
@@ -131,7 +144,7 @@ def _ttest2(it, a, n):
 @builtin("anova1", "p = anova1(y)")
 def _anova1(it, a, n):
     _need("anova1", a, 1, "p = anova1(y)  ou  p = anova1(y, groupes)")
-    y = np.asarray(numeric(a[0]), dtype=float)
+    y = _reel("anova1", a[0])
     if len(a) >= 2 and not (isinstance(a[1], Char) and text_of(a[1]).lower() in ("on", "off")):
         g = a[1]
         labels = [text_of(v) for v in g.a.flatten(order="F")] if isinstance(g, Cell) else \
@@ -139,7 +152,10 @@ def _anova1(it, a, n):
         y = y.flatten()
         if len(labels) != y.size:
             raise MError("anova1 : il faut un nom de groupe par valeur (y et groupes de même longueur).")
-        groups = [y[[i for i, l in enumerate(labels) if l == k]] for k in dict.fromkeys(labels)]
+        par = {}
+        for v, l in zip(y, labels):
+            par.setdefault(l, []).append(v)
+        groups = [np.array(g) for g in par.values()]
     else:
         if y.ndim != 2:
             raise MError("anova1 : y doit être une matrice dont chaque colonne est un groupe.")
@@ -155,7 +171,9 @@ def _anova1(it, a, n):
 @builtin("boxplot", "boxplot(x)")
 def _boxplot(it, a, n):
     _need("boxplot", a, 1, "boxplot(x)  (un vecteur, ou une matrice : une boîte par colonne)")
-    x = np.asarray(numeric(a[0]), dtype=float)
+    x = _reel("boxplot", a[0])
+    if x.size == 0:
+        raise MError("boxplot : il n'y a aucune valeur à tracer.")
     cols = [x.flatten()] if x.ndim < 2 or 1 in x.shape else [x[:, j] for j in range(x.shape[1])]
     cols = [c[~np.isnan(c)] for c in cols]
     ax = it.figures.axes(fresh=True)

@@ -1857,5 +1857,9 @@ window.ENGLISH = {
 "normpdf, normcdf, norminv, binopdf, poisscdf, tinv et chi2cdf, avec les mêmes résultats que Matlab.": "normpdf, normcdf, norminv, binopdf, poisscdf, tinv and chi2cdf, with the same results as Matlab.",
 "Tests statistiques": "Statistical tests",
 "ttest et ttest2 (tests t) et anova1 (analyse de variance) donnent la décision, la probabilité critique et l'intervalle de confiance.": "ttest and ttest2 (t-tests) and anova1 (analysis of variance) give the decision, the p-value and the confidence interval.",
-"boxplot trace une boîte à moustaches par colonne, au style MiniLab.": "boxplot draws one box plot per column, in the MiniLab style."
+"boxplot trace une boîte à moustaches par colonne, au style MiniLab.": "boxplot draws one box plot per column, in the MiniLab style.",
+"{} : les arguments doivent être des nombres.": "{}: the arguments must be numbers.",
+"{} : les arguments doivent être réels (pas de nombre complexe).": "{}: the arguments must be real (no complex numbers).",
+"{} : x doit être un vecteur (MiniLab ne teste pas une matrice colonne par colonne).": "{}: x must be a vector (MiniLab does not test a matrix column by column).",
+"boxplot : il n'y a aucune valeur à tracer.": "boxplot: there is no value to plot."
 };

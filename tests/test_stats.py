@@ -83,7 +83,9 @@ if "ERREUR" in lancer("boxplot([1 2 3 9; 2 3 4 5])") or "ERREUR" in lancer("boxp
 for code, mot in [("normcdf()", "normcdf"), ("ttest([4 4 4])", "identiques"), ("ttest(5)", "au moins 2"),
                   ("ttest([1 2 3], 0, 'Foo', 1)", "inconnue"), ("ttest2([1 2 3])", "ttest2"),
                   ("anova1([1 2 3])", "plus de valeurs"), ("anova1([1 2 3]')", "2 groupes"), ("normcdf([1 2], [1 2 3])", "même taille"),
-                  ("anova1([1 2 3 4], [1 1 2])", "un nom de groupe")]:
+                  ("anova1([1 2 3 4], [1 1 2])", "un nom de groupe"),
+                  ("normcdf('a')", "nombres"), ("normcdf(1+2i)", "réels"), ("ttest([1 2; 3 4])", "vecteur"),
+                  ("normcdf([1 2 3], [1; 2])", "même taille"), ("boxplot([])", "aucune valeur"), ("ttest({1,2})", "nombres")]:
     s = lancer(code)
     if not (s.startswith("ERREUR") and mot in s):
         problemes.append(f"{code} : message attendu contenant « {mot} », reçu {s!r}")
