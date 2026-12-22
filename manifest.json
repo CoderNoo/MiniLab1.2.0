@@ -1,20 +1,14 @@
 {
- "version": "1.3.2",
- "notes": "Graphiques soignés au style MiniLab ; fichiers .m compatibles avec Matlab dans les deux sens ; lancer un script sans l'enregistrer ; noms de fichiers vérifiés",
+ "version": "1.3.3",
+ "notes": "Probabilités et statistiques, extensions facultatives (calcul symbolique) et barre du haut responsive",
  "changes": [
-  "[corrigé] Onglets : L'animation de l'onglet ne se rejoue plus à chaque modification de l'éditeur.",
-  "[amélioré] Lancer sans enregistrer : Un script sans titre s'exécute directement, sans fenêtre « Enregistrer sous ».",
-  "[amélioré] Noms de fichiers : Les caractères interdits sous Windows et les noms réservés sont refusés avec un message clair ; .m est ajouté si absent.",
-  "[amélioré] Erreurs : Le bandeau d'erreur tient sur une ligne ; le détail reste dans la console.",
-  "[amélioré] Conseils d'erreur : Ils s'appuient maintenant sur votre ligne, vos variables et votre dossier (taille réelle d'un tableau, nom proche, champ de structure, fichiers voisins), et un conseil de secours s'affiche même pour une erreur imprévue.",
-  "[amélioré] Barre du haut : Le bouton Exécuter reste sur la même ligne, même sur écran étroit.",
-  "[amélioré] Graphiques : Palette lisible par les daltoniens, axes ouverts, grille discrète, traits plus nets, jet et parula, commande shading.",
-  "[amélioré] Fenêtre des figures : Sa position et sa taille sont mémorisées et elle ne cache plus l'éditeur.",
-  "[amélioré] Affichage des résultats : Présentation des variables, matrices, entiers, booléens, structures et cellules alignée sur Matlab.",
-  "[nouveau] Compatibilité Matlab : MiniLab signale dans l'éditeur ce que Matlab refuserait (#, != et magic(4)(2)).",
-  "[amélioré] Fichiers .m : Les scripts créés dans Matlab (UTF-8, Windows-1252, fins de ligne Windows) se lisent sans problème."
+  "[nouveau] Lois de probabilité : normpdf, normcdf, norminv, binopdf, poisscdf, tinv et chi2cdf, avec les mêmes résultats que Matlab.",
+  "[nouveau] Tests statistiques : ttest et ttest2 (tests t) et anova1 (analyse de variance) donnent la décision, la probabilité critique et l'intervalle de confiance.",
+  "[nouveau] Graphiques : boxplot trace une boîte à moustaches par colonne, au style MiniLab.",
+  "[nouveau] Extensions facultatives : le calcul symbolique (syms, diff, int, solve, simplify, expand, factor, subs, limit) se télécharge à la demande, avec son poids annoncé, depuis l'erreur dans la console ou Paramètres > Extensions. Chaque extension est signée, analysée, puis exécutée dans un processus isolé qui bloque tout comportement dangereux, avec un message clair.",
+  "[corrigé] Barre du haut : Exécuter et Arrêter restent visibles à toute largeur, même avec le mode fantôme, la mise à jour et les notifications ; largeur minimale de 760 px."
  ],
- "url": "mises-a-jour/MiniLab_maj_1.3.2.zip",
- "sha256": "a2877a51b4d58f3f0dbf457957e01990635be6444b595aa6a4b3e89397372353",
- "signature": "f8a204c1d407893cb40c6b4dbc7a85e66b16ff0635ffc959e8a5dff34f75ae665ed80678730a5761d42ca44e3f2c25742b8ff01280104b5ec5c71cb8f2626e07"
+ "url": "mises-a-jour/MiniLab_maj_1.3.3.zip",
+ "sha256": "8066dbce86d566eb776ca2402ec4e008119e853fdc23ebdc05109b6f83100f1b",
+ "signature": "99975a56eb7aa03012b61815b483f8d1284850530e5154d2b45eab40b159a0c6192a7ed29d576c75b60f04e28435effd1c02f10488a167cb8af2b1e13aeef503"
 }

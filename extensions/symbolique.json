@@ -1,0 +1,8 @@
+{
+ "id": "symbolique",
+ "version": "1.0",
+ "notes": "Dérivées, intégrales, équations et simplifications exactes (syms, diff, int, solve, simplify, expand, factor, subs, limit).",
+ "url": "https://github.com/CoderNoo/MiniLab1.2.0/releases/download/ext-symbolique-1.0/MiniLab_ext_symbolique_1.0.zip",
+ "sha256": "0af5408e22c3dd837266d7bff036fdc772f34028f5891f62cefd5089ba4104c1",
+ "signature": "d63857dc414167e2c47a7e7bf733daa04680c1243cbd029156580a09241cb95df44921b1bacad4eb9c9ad1c2f5c9174c301c2860f712ce1bb80f21e03a88bc06"
+}
