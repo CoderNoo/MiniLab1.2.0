@@ -14,6 +14,9 @@ Depuis la version 1.2.8, une mise à jour en ligne n'est installée que si son `
 
 Vérifier vous-même : `python3 outils/verifier_publication.py` contrôle empreinte, contenu et signature avant publication.
 
+## Extensions facultatives
+Téléchargées à la demande, signées, analysées et exécutées dans un processus isolé qui coupe toute tentative dangereuse (Internet, fichiers, programmes) avec un message clair : voir `docs/EXTENSIONS.md`.
+
 ## Installateurs
 Ils sont fabriqués automatiquement par GitHub (dossier `.github/workflows`) à partir de ce code, sans compression UPX. Chaque publication (« Releases ») contient l'empreinte SHA-256 du fichier.
 Windows peut afficher « Windows a protégé votre ordinateur » pour tout programme récent non signé par un éditeur payant : cliquez sur « Informations complémentaires » puis « Exécuter quand même ».

@@ -9,7 +9,7 @@ import numpy as np
 
 from .analyse import MError, KEYWORDS
 from .protection import check_write
-from .valeurs import (Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
+from .valeurs import (Sym, Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer, FORMATS)
 
 BUILTINS = {}
@@ -81,6 +81,9 @@ _SCALAR_OPS = {
 
 
 def binary(op, x, y):
+    if isinstance(x, Sym) or isinstance(y, Sym):
+        from . import extensions
+        return extensions.operation(op, x, y)
     # chemin rapide : deux nombres réels ordinaires (le cas le plus fréquent dans une boucle)
     if (type(x) is np.ndarray and type(y) is np.ndarray and x.shape == (1, 1) and y.shape == (1, 1)
             and x.dtype == np.float64 and y.dtype == np.float64 and op in _SCALAR_OPS):
@@ -127,6 +130,9 @@ def float_binary(op, x, y):
 
 
 def unary(op, v):
+    if isinstance(v, Sym):
+        from . import extensions
+        return v if op == "+" else extensions.operation("neg" if op == "-" else op, v)
     if isinstance(v, Cell) and op == "'":
         return Cell(v.a.T)
     a = numeric(v)

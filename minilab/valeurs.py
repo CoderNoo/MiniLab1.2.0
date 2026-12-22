@@ -41,6 +41,14 @@ class Struct:
         self.f = dict(fields or {})
 
 
+class Sym:
+    """Expression symbolique : un arbre de données (t) et son texte (s), calculés par l'extension « Calcul symbolique »."""
+    __slots__ = ("t", "s")
+
+    def __init__(self, t, s):
+        self.t, self.s = t, s
+
+
 class StructArray(Cell):
     """Tableau de structures : s(2).nom. Chaque case de « a » est une Struct."""
 
@@ -151,7 +159,7 @@ def class_of(v):
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
     return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
-            MapObj: "containers.Map", ParserObj: "inputParser", TableObj: "table"}[type(v)]
+            MapObj: "containers.Map", ParserObj: "inputParser", TableObj: "table", Sym: "sym"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -427,6 +435,8 @@ def display(v, name=None, long=False, compact=False):
                 return "\n".join(v.lines())
             header = f"  {v.a.shape[0]}×{v.a.shape[1]} char array"
             body = "\n".join(f"    '{line}'" for line in v.lines())
+    elif isinstance(v, Sym):
+        return f"{name} =\n \n{v.s}\n " if name else v.s
     elif isinstance(v, StructArray):
         r, c = v.a.shape
         fields = v.a.flat[0].f if v.a.size else {}

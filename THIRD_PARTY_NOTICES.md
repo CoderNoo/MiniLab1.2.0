@@ -25,6 +25,8 @@ those announced by each project; **re-check them against the versions actually b
 | pyparsing | Analyse de texte (Matplotlib) | MIT |
 | python-dateutil | Dates (Matplotlib) | Apache 2.0 / BSD 3-Clause |
 | six | Compatibilité (python-dateutil) | MIT |
+| SymPy *(extension facultative, téléchargée à la demande)* | Calcul symbolique | BSD 3-Clause |
+| mpmath *(extension facultative, téléchargée à la demande)* | Arithmétique précise (SymPy) | BSD 3-Clause |
 
 Le navigateur (Microsoft Edge, Google Chrome ou Chromium) n'est **pas** distribué avec MiniLab : MiniLab
 utilise celui déjà installé sur l'ordinateur, selon sa propre licence.

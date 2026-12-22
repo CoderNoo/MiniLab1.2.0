@@ -14,7 +14,7 @@ class MError(Exception):
 KEYWORDS = {"if", "elseif", "else", "end", "for", "while", "switch", "case", "otherwise",
             "break", "continue", "return", "function", "try", "catch", "global", "persistent"}
 COMMANDS = {"clc", "clear", "close", "format", "hold", "grid", "who", "whos", "figure",
-            "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load", "type", "delete", "which", "echo", "diary", "what", "addpath", "rmpath", "yyaxis", "shading", "colormap", "drawnow", "beep", "exit", "quit"}
+            "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load", "type", "delete", "which", "echo", "diary", "what", "addpath", "rmpath", "yyaxis", "shading", "colormap", "drawnow", "beep", "exit", "quit", "syms"}
 OPS = ["==", "~=", "<=", ">=", "&&", "||", ".*", "./", ".\\", ".^", ".'",
        "+", "-", "*", "/", "\\", "^", "<", ">", "&", "|", "~", "=", "(", ")",
        "[", "]", "{", "}", ",", ";", ":", ".", "@", "'", "!"]

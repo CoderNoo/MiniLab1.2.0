@@ -158,6 +158,8 @@ def unknown_names(it, body, functions, path, libs=None, libs_all=None):
                 walk(st[2], line, set())
             elif kind == "command":
                 dynamic = dynamic or st[2] in ("load", "run", "cd")
+                if st[2] == "syms":
+                    defined.update(a for a in st[3] if a.isidentifier())
                 used.append((st[2], line))
             elif kind == "for":
                 defined.add(st[2])
@@ -214,6 +216,9 @@ def unknown_names(it, body, functions, path, libs=None, libs_all=None):
                                  f"Choisissez un autre nom de variable, ou tapez « clear {name} » pour la retrouver."})
 
     known = set(it.builtins) | defined | set(it.base.vars) | set(it.loaded_functions) | set(libs or ())
+    if not getattr(it, "exam", False):
+        from . import extensions
+        known |= extensions.noms_connus()       # fonctions d'extensions : l'erreur à l'exécution propose l'installation
     for folder in {it.cwd, os.path.dirname(path) if path else it.cwd}:
         try:
             names = os.listdir(folder)

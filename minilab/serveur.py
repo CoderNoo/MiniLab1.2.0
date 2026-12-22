@@ -15,6 +15,10 @@ import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
+if os.environ.get("MINILAB_EXT_WORKER"):          # processus isolé d'une extension : aucune application, juste son moteur
+    from . import extensions as _extensions
+    _extensions.worker_main()
+
 from .fiches import CATEGORIES, FUNCTIONS, LANGUAGE_HELP
 from .fiches_plus import CATEGORY_NOTES
 from .sorties import SORTIES
@@ -146,9 +150,9 @@ class Session:
                 text = lines[e.line - 1].rstrip()
         calls = list(e.calls)
         return {"message": e.message, "file": where, "line": e.line, "col": e.col, "source": text,
-                "advice": conseil(e.message, code=source, line=e.line, source=text or None, variables=self.it.base.vars,
+                "advice": "" if getattr(e, "ext", None) else conseil(e.message, code=source, line=e.line, source=text or None, variables=self.it.base.vars,
                                   noms_connus=set(self.it.builtins) | set(self.it.loaded_functions) | set(self.it.local_functions), cwd=self.it.cwd, examen=self.it.exam),
-                "fix": e.fix, "calls": calls, "command": None if filename else code}
+                "fix": e.fix, "calls": calls, "command": None if filename else code, "ext": getattr(e, "ext", None)}
 
     def snapshot(self):
         rows = []
@@ -518,6 +522,29 @@ class Session:
             rows = diagnostic.run(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), maj.current(), self.settings,
                                   self.settings["langue_effective"])
             return {"rows": rows, "text": diagnostic.as_text(rows, self.settings["langue_effective"])}
+        if name == "ext_list":
+            from . import extensions
+            return {"rows": extensions.liste(), "journal": extensions.lire_journal()[-30:], "ghost": maj.GHOST, "examen": self.settings["examen"]}
+        if name in ("ext_install", "ext_install_file"):
+            from . import extensions
+            if self.settings["examen"]:
+                raise ValueError("Mode examen : les extensions sont désactivées.")
+            if name == "ext_install":
+                if not self.settings["maj_url"]:
+                    raise ValueError("Aucune adresse de mise à jour.")
+                return {"id": extensions.exclusive(extensions.installer_en_ligne, str(d.get("id", "")), self.settings["maj_url"])}
+            return {"id": extensions.exclusive(extensions.installer_fichier_signe, base64.b64decode(d["data"]), base64.b64decode(d["desc"]))}
+        if name == "ext_progress":
+            from . import extensions
+            return dict(extensions.PROGRESS)
+        if name == "ext_toggle":
+            from . import extensions
+            extensions.regler(str(d.get("id", "")), bool(d.get("actif")))
+            return {"ok": True}
+        if name == "ext_remove":
+            from . import extensions
+            extensions.supprimer(str(d.get("id", "")))
+            return {"ok": True}
         if name == "update_progress":
             return dict(maj.PROGRESS)
         if name == "integrity":

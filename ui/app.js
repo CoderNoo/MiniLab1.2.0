@@ -441,6 +441,10 @@ function showError(ev, restored = false) {
       else setCmd(ev.command.replace(new RegExp(`(?<![\\w.])${bad}(?!\\w)`), word));
     }}));
   }
+  if (ev.ext) block.append(el("button", {className: "primary",
+    textContent: ev.ext.quarantaine ? `Voir « ${ev.ext.titre} » dans Paramètres`
+      : `Installer l'extension « ${ev.ext.titre} » (≈ ${ev.ext.taille_mo} Mo)`,
+    onclick: e => { e.stopPropagation(); offerExtension(ev.ext); }}));
   $("out").append(block);
   $("scroll").scrollTop = $("scroll").scrollHeight;
 }
@@ -971,11 +975,13 @@ async function offerUpdate(r) {
   catch (e) { message("⚠", "Mise à jour impossible", e.message); }
 }
 // suit le téléchargement et l'installation ; rend la version installée
-async function installWithProgress(version, action, online) {
-  const names = {recherche: "Recherche et signature", telechargement: "Téléchargement", empreinte: "Empreinte SHA-256", contenu: "Contenu du fichier", installation: "Installation sécurisée"};
+async function installWithProgress(version, action, online, cfg = null) {
+  let names = {recherche: "Recherche et signature", telechargement: "Téléchargement", empreinte: "Empreinte SHA-256", contenu: "Contenu du fichier", installation: "Installation sécurisée"};
   const hints = {recherche: "Adresse officielle et signature de l'auteur", telechargement: "Fichier reçu en entier", empreinte: "Le fichier est identique à celui publié",
     contenu: "Seuls des fichiers du programme, code valide", installation: "À côté de l'ancienne version, avec retour automatique"};
-  const order = online ? Object.keys(names) : ["contenu", "installation"];
+  if (cfg) { names = cfg.names; Object.assign(hints, cfg.hints); }
+  const order = cfg ? (online ? Object.keys(names) : cfg.offline) : online ? Object.keys(names) : ["contenu", "installation"];
+  const progressApi = cfg ? "ext_progress" : "update_progress";
   const bar = el("i"), detail = el("p", {className: "detail-line", textContent: "Préparation…"});
   const notes = {}, items = order.map(key => {
     const note = el("small", {textContent: hints[key]}); notes[key] = note;
@@ -985,9 +991,9 @@ async function installWithProgress(version, action, online) {
   document.activeElement.blur();
   $("overlay").replaceChildren(el("div", {className: "upd"},
     el("div", {className: "sheet-head upd-head"}, (() => { const t = el("span", {className: "sheet-icon"}); t.innerHTML = mlHTML(window.MiniIcons.svg("refresh", 22)); return t; })(),
-      el("div", {}, el("h3", {textContent: "Mise à jour de MiniLab"}), el("p", {textContent: version ? "Version " + version : "Fichier de mise à jour"}))),
+      el("div", {}, el("h3", {textContent: cfg ? cfg.title : "Mise à jour de MiniLab"}), el("p", {textContent: cfg ? cfg.sub : version ? "Version " + version : "Fichier de mise à jour"}))),
     el("div", {className: "upd-body"}, el("div", {className: "progress"}, bar), detail, el("ul", {className: "steps"}, ...items),
-      el("p", {className: "reassure", textContent: "🔒 Rien n'est installé tant que tous les contrôles ne sont pas réussis."}))));
+      el("p", {className: "reassure", textContent: cfg ? "🔒 L'extension ne s'exécute que dans un processus isolé, sans accès à Internet, à vos fichiers ni à d'autres programmes." : "🔒 Rien n'est installé tant que tous les contrôles ne sont pas réussis."}))));
   $("overlay").hidden = false;
   let reached = 0, finished = false;
   const show = (at, part, text) => {
@@ -1000,7 +1006,7 @@ async function installWithProgress(version, action, online) {
   const poll = async () => {
     while (!finished) {
       try {
-        const p = await api("update_progress"), at = order.indexOf(p.step);
+        const p = await api(progressApi), at = order.indexOf(p.step);
         for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text;
         if (!finished && at >= 0) {
           const loading = p.step === "telechargement";
@@ -1017,16 +1023,39 @@ async function installWithProgress(version, action, online) {
     const request = action();
     poll();
     const result = await request;
-    try { const p = await api("update_progress"); for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text; } catch (e) {}
+    try { const p = await api(progressApi); for (const [key, text] of Object.entries(p.notes || {})) if (notes[key]) notes[key].textContent = text; } catch (e) {}
     finished = true;
     await new Promise(ok => setTimeout(ok, Math.max(0, 900 - (performance.now() - started))));
     show(order.length, 0, "Tous les contrôles sont réussis. Installation terminée.");
     await new Promise(ok => setTimeout(ok, 1400));
-    return result.version;
+    return result.version || result.id;
   } finally {
     finished = true;
     $("overlay").hidden = true;
   }
+}
+// Extensions facultatives : téléchargées seulement à la demande, vérifiées et isolées (voir minilab/extensions.py)
+const EXT_STEPS = {recherche: "Recherche et signature", telechargement: "Téléchargement", empreinte: "Empreinte SHA-256", contenu: "Contrôle du contenu",
+  installation: "Installation", preparation: "Préparation du moteur"};
+const EXT_HINTS = {recherche: "Adresse officielle et signature de l'auteur", telechargement: "Fichier reçu en entier", empreinte: "Identique à celui qui a été signé",
+  contenu: "Chaque fichier et son code sont analysés avant d'être copiés", installation: "Aucune permission accordée", preparation: "Accélère le premier calcul"};
+async function installExtension(ext, files = null) {
+  const cfg = {title: `Extension « ${ext.titre} »`, sub: "Installation vérifiée", names: EXT_STEPS, hints: EXT_HINTS, offline: ["empreinte", "contenu", "installation", "preparation"]};
+  return installWithProgress("", () => files ? api("ext_install_file", files) : api("ext_install", {id: ext.id}), !files, cfg);
+}
+async function offerExtension(ext) {
+  if (ext.quarantaine) return openSettings("Extensions");
+  if (settings.examen) return message("🎓", "Mode examen", "Les extensions sont désactivées pendant un examen.");
+  if (settings.fantome) return message("👻", "Mode fantôme actif", "Aucun téléchargement n'est permis. Désactivez le mode fantôme, ou installez l'extension depuis un fichier (Paramètres > Extensions).");
+  const list = el("div", {className: "ext-facts"},
+    el("p", {textContent: `Téléchargement d'environ ${ext.taille_mo} Mo depuis le dépôt officiel de MiniLab (Internet nécessaire une seule fois).`}),
+    el("p", {textContent: "Signature de l'auteur et empreinte SHA-256 vérifiées avant toute installation."}),
+    el("p", {textContent: "Aucune permission : pas d'Internet, pas d'accès à vos fichiers, pas de lancement de programme. Tout est exécuté dans un processus isolé."}),
+    el("p", {textContent: "Retrait possible à tout moment dans Paramètres > Extensions."}));
+  const yes = await sheet("🧩", `Installer « ${ext.titre} » ?`, "Cette fonction fait partie d'une extension facultative.", list, [["Plus tard", false], ["Installer", true]]);
+  if (!yes) return;
+  try { await installExtension(ext); await message("✅", "Extension installée", "Relancez maintenant votre commande ou votre programme."); }
+  catch (e) { message("⚠", "Installation refusée", e.message); }
 }
 async function installed(v) {
   $("bUpdate").hidden = false; $("bUpdate").textContent = "↻ Redémarrer pour la " + v; $("bUpdate").onclick = () => installed(v);
@@ -1171,6 +1200,48 @@ function openSettings(startTab = 0) {
     catch (e) { quitting = false; listen(); return message("⚠", "Réinitialisation impossible", e.message); }
     location.reload();
   });
+  const extBox = el("div", {className: "ext-box"}), extFile = el("input", {type: "file", accept: ".zip,.json", multiple: true, hidden: true});
+  const renderExt = async () => {
+    let r;
+    try { r = await api("ext_list"); } catch (e) { extBox.replaceChildren(el("p", {className: "error", textContent: e.message})); return; }
+    const run = (fn, ok) => async () => { info.textContent = "Patientez…"; try { await fn(); info.textContent = ok || ""; } catch (e) { info.textContent = e.message; } renderExt(); };
+    const cards = r.rows.map(x => {
+      const state = x.quarantaine ? "⛔ Bloquée pour votre sécurité" : !x.version ? `Non installée · ≈ ${x.taille_mo} Mo` : x.actif ? `✔ Installée (version ${x.version})` : "⏸ Désactivée";
+      const buttons = [];
+      if (!x.version) buttons.push(el("button", {className: "primary", textContent: "Installer", onclick: run(async () => {
+        if (settings.examen) throw new Error("Mode examen : les extensions sont désactivées.");
+        if (settings.fantome) throw new Error("Mode fantôme actif : aucun téléchargement. Installez depuis un fichier.");
+        await installExtension({id: x.id, titre: x.titre}); }, "✔ Extension installée.")}));
+      if (x.version && x.quarantaine) buttons.push(el("button", {textContent: "Je comprends, réactiver", onclick: run(() => api("ext_toggle", {id: x.id, actif: true}), "Extension réactivée.")}));
+      if (x.version && !x.quarantaine) buttons.push(el("button", {textContent: x.actif ? "Désactiver" : "Activer", onclick: run(() => api("ext_toggle", {id: x.id, actif: !x.actif}))}));
+      if (x.version) buttons.push(el("button", {textContent: "Supprimer", className: "danger", onclick: run(async () => {
+        if (await sheet("⚠", `Supprimer « ${x.titre} » ?`, "Elle pourra être réinstallée plus tard.", el("p", {textContent: "Vos programmes ne sont pas modifiés."}), [["Annuler", false], ["Supprimer", true]])) await api("ext_remove", {id: x.id}); })}));
+      return el("div", {className: "ext-card" + (x.quarantaine ? " blocked" : "")},
+        el("b", {textContent: x.titre}), el("small", {textContent: state}), el("p", {textContent: x.description}),
+        x.quarantaine ? el("p", {className: "error", textContent: `Raison : ${x.quarantaine.raison || "comportement interdit"}. L'extension ne fonctionne plus tant que vous ne l'avez pas réactivée.`}) : "",
+        el("div", {className: "buttons"}, ...buttons));
+    });
+    const log = r.journal.slice().reverse().map(j => el("li", {}, el("small", {textContent: `${j.t} · ${j.ext} · ${j.evt}`}), j.detail ? el("span", {textContent: " " + j.detail}) : ""));
+    extBox.replaceChildren(
+      el("p", {textContent: "Fonctions facultatives, téléchargées seulement si vous le demandez. Elles ne sont pas dans le fichier de base de MiniLab."}),
+      el("p", {className: "badge", textContent: "🔒 Chaque extension est signée, vérifiée, analysée puis exécutée dans un processus isolé : sans Internet, sans accès à vos fichiers, sans lancement de programme."}),
+      r.examen ? el("p", {className: "error", textContent: "Mode examen : les extensions sont désactivées."}) : "",
+      r.ghost ? el("p", {className: "badge", textContent: "👻 Mode fantôme : téléchargement impossible ; installation depuis un fichier seulement."}) : "",
+      ...cards,
+      el("div", {className: "buttons"}, el("button", {textContent: "Installer depuis un fichier (.zip + .json signé)", onclick: () => extFile.click()}), extFile),
+      el("details", {}, el("summary", {textContent: "Journal de sécurité (ce qui a été installé, refusé ou bloqué)"}),
+        log.length ? el("ul", {className: "ext-log"}, ...log) : el("p", {textContent: "Rien à signaler."})));
+  };
+  extFile.onchange = async () => {
+    const picked = [...extFile.files]; extFile.value = "";
+    const zip = picked.find(f => f.name.toLowerCase().endsWith(".zip")), desc = picked.find(f => f.name.toLowerCase().endsWith(".json"));
+    if (!zip || !desc) { info.textContent = "Choisissez ensemble l'archive .zip et sa description signée .json."; return; }
+    const b64 = async f => { const bytes = new Uint8Array(await f.arrayBuffer()); let t = ""; for (let i = 0; i < bytes.length; i += 32768) t += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(t); };
+    info.textContent = "Patientez…";
+    try { await installExtension({id: "", titre: "extension"}, {data: await b64(zip), desc: await b64(desc)}); info.textContent = "✔ Extension installée."; }
+    catch (e) { info.textContent = e.message; }
+    renderExt();
+  };
   const pages = [
     ["Apparence", [row("Langue", f.langue), row("Thème", f.theme), row("Taille du texte", f.police), row("Format des nombres", f.format),
       row("Densité de l'interface", f.densite, "Compact : plus de place pour le code sur un petit écran"),
@@ -1196,6 +1267,7 @@ function openSettings(startTab = 0) {
       el("div", {className: "buttons"}, button("Vérifier maintenant", async () => { await apply(); if (settings.fantome) { info.textContent = "👻 Mode fantôme actif : aucune connexion."; return; } const r = await checkUpdate(false); if (r.available) offerUpdate(r); else info.textContent = "✔ MiniLab est à jour."; }),
         el("button", {textContent: "Installer un fichier .zip", onclick: () => file.click()}),
         button("Revenir à la version d'origine", async () => { await api("update_restore"); info.textContent = "Fait. Fermez puis rouvrez MiniLab."; }), file)]],
+    ["Extensions", [extBox]],
     ["Confidentialité", [
       el("p", {textContent: "MiniLab n'envoie jamais vos programmes, vos fichiers ni aucune information personnelle. Sa seule connexion est la recherche des mises à jour sur la page officielle."}),
       row("Mode fantôme", f.fantome, "Coupe tout contact : aucune vérification ni téléchargement, même connecté à Internet"),
@@ -1213,7 +1285,7 @@ function openSettings(startTab = 0) {
     nav.append(el("button", {onclick: () => { info.textContent = ""; open(i); }}, (() => { const t = el("i"); t.innerHTML = mlHTML(window.MiniIcons.svg(SETTINGS_ICONS[name] || "gear", 18)); return t; })(), el("span", {textContent: name})));
     content.append(el("section", {}, ...items));
   });
-  let current = typeof startTab === "number" ? startTab : 0;
+  let current = typeof startTab === "number" ? startTab : Math.max(0, pages.findIndex(p => p[0] === startTab));
   const open0 = open, none = el("p", {className: "none", textContent: "Aucun paramètre ne correspond à cette recherche.", hidden: true});
   const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const search = el("input", {type: "search", className: "settings-search", placeholder: "Chercher un paramètre…", title: "Tapez un mot (langue, thème, mémoire…) pour voir les paramètres qui le contiennent"});
@@ -1228,7 +1300,7 @@ function openSettings(startTab = 0) {
     }
     none.hidden = found > 0;
   };
-  open = i => { current = i; search.value = ""; for (const sec of content.children) for (const it of sec.children) it.hidden = false; none.hidden = true; open0(i); };
+  open = i => { current = i; if (pages[i][0] === "Extensions") renderExt(); search.value = ""; for (const sec of content.children) for (const it of sec.children) it.hidden = false; none.hidden = true; open0(i); };
   open(current);
   const original = {...settings};
   for (const k of ["theme", "police", "densite", "animations", "barre_etat"]) f[k].addEventListener("change", () => { settings = {...settings, ...Object.fromEntries([k].map(x => [x, read()[x]]))}; applySettings(); });
@@ -1578,7 +1650,7 @@ const actions = {
   vExam: () => quickSetting(settings.examen ? {examen: false, propositions: true, verification: true} : {examen: true, propositions: false, verification: false}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
   bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
-  bCheck: () => openSettings(2)};
+  bCheck: () => openSettings("Mises à jour")};
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 
 /* ---------------------------------------------------------------- notifications (locales, jamais envoyées) */
@@ -1593,7 +1665,7 @@ function entryLi(isDir, name, handlers) {
   li.dataset.dir = isDir ? "1" : "0";
   return li;
 }
-const SETTINGS_ICONS = {"Apparence": "palette", "Éditeur": "file", "Séance": "history", "Mises à jour": "refresh", "Confidentialité": "lock", "Réinitialiser": "reset", "Aide": "infoCircle"};
+const SETTINGS_ICONS = {"Apparence": "palette", "Éditeur": "file", "Séance": "history", "Mises à jour": "refresh", "Extensions": "gear", "Confidentialité": "lock", "Réinitialiser": "reset", "Aide": "infoCircle"};
 function glyph(icon) {
   const i = el("i");
   if (window.MiniIcons && window.MiniIcons.known(icon)) i.innerHTML = mlHTML(window.MiniIcons.byEmoji(icon, 18)); else i.textContent = icon;
@@ -1648,7 +1720,7 @@ function drawNotices() {
     notices.length ? el("button", {textContent: "Tout effacer", onclick: e => { e.stopPropagation(); notices = []; saveSession(); drawNotices(); }}) : ""),
     notices.length ? el("ul", {}, ...notices.map(row)) : el("p", {className: "empty", textContent: "Aucune notification pour le moment."}));
 }
-$("bGhost").onclick = () => openSettings(3);
+$("bGhost").onclick = () => openSettings("Confidentialité");
 $("bBell").onclick = e => {
   e.stopPropagation();
   const panel = $("notifPanel");

@@ -91,7 +91,7 @@ class GhostMode(ValueError):
     pass
 
 
-def download(url, step=None):
+def download(url, step=None, limit=MAX_SIZE):
     if GHOST:
         raise GhostMode("Mode fantôme actif : MiniLab ne contacte aucun serveur. Désactivez-le dans Paramètres > Confidentialité.")
     if not allowed_address(url):
@@ -103,10 +103,10 @@ def download(url, step=None):
                 raise ValueError("Redirection hors de GitHub refusée.")
             length = response.headers.get("Content-Length", "")
             total = int(length) if length.isdigit() else 0
-            if total > MAX_SIZE:
+            if total > limit:
                 raise ValueError("Fichier de mise à jour trop volumineux.")
             data = bytearray()
-            while len(data) <= MAX_SIZE:
+            while len(data) <= limit:
                 if step:
                     report_step(step, len(data), total)
                 block = response.read1(16384)
@@ -125,7 +125,7 @@ def download(url, step=None):
             raise ValueError("Connexion sécurisée refusée (certificat). Vérifiez la date du PC et Windows Update."
                              f"\nDétail : {e}")
         raise ValueError("Impossible de joindre le serveur : vérifiez la connexion à Internet.")
-    if len(data) > MAX_SIZE:
+    if len(data) > limit:
         raise ValueError("Fichier de mise à jour trop volumineux.")
     return bytes(data)
 

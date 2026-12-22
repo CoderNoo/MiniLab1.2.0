@@ -5,9 +5,9 @@ import sys
 import numpy as np
 
 from .analyse import MError, parse
-from .valeurs import (Char, Cell, Struct, Func, MapObj, ParserObj, TableObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
+from .valeurs import (Sym, Char, Cell, Struct, Func, MapObj, ParserObj, TableObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
                       text_of, class_of, StructArray, is_int, cast_int)
-from . import aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats  # noqa: F401  (le second ajoute des fonctions)
+from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -880,6 +880,10 @@ class Interpreter:
                 self.shadowed = warned | {found}
                 self.write(f"Attention : le fichier « {name}.m » du dossier courant remplace la fonction {name}.\n")
             return self.call_file(name, found, args, nargout)
+        ext = self.extension_pour(name, args)
+        if ext:
+            r = extensions.appeler(self, ext, name, args, nargout)
+            return [] if r is None else [r]
         if name in self.builtins:
             try:
                 result = self.builtins[name](self, args, nargout)
@@ -894,7 +898,19 @@ class Interpreter:
             if result is None:
                 return []
             return list(result) if isinstance(result, (tuple, list)) else [result]
+        manquante = None if self.exam else extensions.manquante(name)     # examen : aucun nom ni proposition
+        if manquante:
+            raise extensions.erreur_manquante(name, manquante)
         raise self.unknown(name)
+
+    def extension_pour(self, name, args):
+        """Extension qui doit traiter cet appel : une de ses nouvelles fonctions, ou une fonction de MiniLab appliquée à une expression symbolique."""
+        ext = extensions.fournisseur(name)
+        if ext:
+            return ext
+        if args and name in self.builtins and any(isinstance(a, Sym) for a in args) and extensions.surcharge(name):
+            return "symbolique"
+        return None
 
     def unknown(self, name):
         known = set(self.builtins) | set(self.scope.vars) | set(self.local_functions) | set(self.loaded_functions)
