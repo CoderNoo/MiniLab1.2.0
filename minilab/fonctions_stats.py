@@ -1,6 +1,6 @@
-"""Probabilités et statistiques (1.3.3) : lois usuelles, tests t, ANOVA, boîte à moustaches. Utilise scipy.stats."""
+"""Probabilités et statistiques (1.3.3) : lois usuelles, tests t, ANOVA, boîte à moustaches. Utilise scipy.special : scipy.stats n'est pas embarqué dans les installateurs déjà distribués."""
 import numpy as np
-from scipy import stats
+from scipy import special
 
 from .analyse import MError
 from .valeurs import Char, Cell, Struct, num, numeric, scalar, text_of
@@ -50,12 +50,19 @@ def _entier(x):
     return np.where(x == np.floor(x), x, np.nan)
 
 
-_loi("normpdf", "y = normpdf(x, mu, sigma)", 1, (0.0, 1.0), lambda x, m, s: np.where(s > 0, stats.norm.pdf(x, m, np.where(s > 0, s, 1)), np.nan))
-_loi("normcdf", "p = normcdf(x, mu, sigma)", 1, (0.0, 1.0), lambda x, m, s: np.where(s > 0, stats.norm.cdf(x, m, np.where(s > 0, s, 1)), np.nan))
-_loi("norminv", "x = norminv(p, mu, sigma)", 1, (0.0, 1.0), lambda p, m, s: np.where((s > 0) & (p >= 0) & (p <= 1), stats.norm.ppf(p, m, np.where(s > 0, s, 1)), np.nan))
-_loi("tinv", "t = tinv(p, nu)", 2, (), lambda p, v: np.where((v > 0) & (p >= 0) & (p <= 1), stats.t.ppf(p, np.where(v > 0, v, 1)), np.nan))
-_loi("chi2cdf", "p = chi2cdf(x, nu)", 2, (), lambda x, v: np.where(v > 0, stats.chi2.cdf(x, np.where(v > 0, v, 1)), np.nan))
-_loi("poisscdf", "p = poisscdf(x, lambda)", 2, (), lambda x, l: np.where(l >= 0, stats.poisson.cdf(np.floor(x), np.where(l >= 0, l, 1)), np.nan))
+_loi("normpdf", "y = normpdf(x, mu, sigma)", 1, (0.0, 1.0), lambda x, m, s: np.where(s > 0, np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi)), np.nan))
+_loi("normcdf", "p = normcdf(x, mu, sigma)", 1, (0.0, 1.0), lambda x, m, s: np.where(s > 0, special.ndtr((x - m) / s), np.nan))
+_loi("norminv", "x = norminv(p, mu, sigma)", 1, (0.0, 1.0), lambda p, m, s: np.where((s > 0) & (p >= 0) & (p <= 1), m + s * special.ndtri(p), np.nan))
+_loi("tinv", "t = tinv(p, nu)", 2, (), lambda p, v: np.where((v > 0) & (p >= 0) & (p <= 1), np.where(p == 0, -np.inf, np.where(p == 1, np.inf, special.stdtrit(v, p))), np.nan))
+_loi("chi2cdf", "p = chi2cdf(x, nu)", 2, (), lambda x, v: np.where(v > 0, special.chdtr(v, np.maximum(x, 0)), np.nan))
+_loi("poisscdf", "p = poisscdf(x, lambda)", 2, (), lambda x, l: np.where(l >= 0, np.where(x < 0, 0.0, special.pdtr(np.floor(np.maximum(x, 0)), l)), np.nan))
+
+
+def pmf_binomiale(x, n, p):
+    with np.errstate(all="ignore"):
+        k = np.clip(x, 0, n)
+        y = np.exp(special.gammaln(n + 1) - special.gammaln(k + 1) - special.gammaln(n - k + 1) + special.xlogy(k, p) + special.xlog1py(n - k, -p))
+    return np.where((x >= 0) & (x <= n) & (x == np.floor(x)), y, 0.0)
 
 
 @builtin("binopdf", "y = binopdf(x, n, p)")
@@ -63,9 +70,7 @@ def _binopdf(it, a, n):
     _need("binopdf", a, 3, "y = binopdf(x, n, p)")
     x, nn, p = _vals("binopdf", a, 3)
     ok = (nn >= 0) & (nn == np.floor(nn)) & (p >= 0) & (p <= 1)
-    with np.errstate(all="ignore"):
-        y = stats.binom.pmf(x, np.where(ok, nn, 0), np.where(ok, p, 0))
-    y = np.where(x == np.floor(x), y, 0.0)               # MATLAB : 0 si x n'est pas entier
+    y = pmf_binomiale(x, np.where(ok, nn, 0), np.where(ok, p, 0))     # MATLAB : 0 si x n'est pas entier
     return num(np.where(ok, y, np.nan))
 
 
@@ -118,8 +123,8 @@ def _ttest(it, a, n):
         raise MError("ttest : toutes les valeurs sont identiques, le test n'a pas de sens (écart type nul).")
     se = sd / np.sqrt(nn)
     t = (x.mean() - m) / se
-    p = 2 * stats.t.sf(abs(t), nn - 1)
-    q = stats.t.ppf(1 - alpha / 2, nn - 1)
+    p = 2 * special.stdtr(nn - 1, -abs(t))
+    q = special.stdtrit(nn - 1, 1 - alpha / 2)
     return _sortie_test(it, n, p < alpha, p, [x.mean() - q * se, x.mean() + q * se], t, nn - 1, sd)
 
 
@@ -136,8 +141,8 @@ def _ttest2(it, a, n):
     se = sp * np.sqrt(1 / nx + 1 / ny)
     d = x.mean() - y.mean()
     t = d / se
-    p = 2 * stats.t.sf(abs(t), df)
-    q = stats.t.ppf(1 - alpha / 2, df)
+    p = 2 * special.stdtr(df, -abs(t))
+    q = special.stdtrit(df, 1 - alpha / 2)
     return _sortie_test(it, n, p < alpha, p, [d - q * se, d + q * se], t, df, sp)
 
 
@@ -164,7 +169,12 @@ def _anova1(it, a, n):
         raise MError("anova1 : il faut au moins 2 groupes non vides.")
     if sum(g.size for g in groups) - len(groups) < 1:
         raise MError("anova1 : il faut plus de valeurs que de groupes.")
-    p = stats.f_oneway(*groups).pvalue
+    tout = np.concatenate(groups)
+    entre = sum(g.size * (g.mean() - tout.mean()) ** 2 for g in groups)
+    dedans = sum(((g - g.mean()) ** 2).sum() for g in groups)
+    d1, d2 = len(groups) - 1, tout.size - len(groups)
+    with np.errstate(all="ignore"):
+        p = special.fdtrc(d1, d2, (entre / d1) / (dedans / d2))
     return num(np.array(p))
 
 

@@ -46,3 +46,34 @@
   up.addEventListener("click", () => scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" }));
   addEventListener("scroll", () => up.classList.toggle("on", document.documentElement.scrollTop > 700), { passive: true });
 })();
+
+/* Onglets de l'accueil (démonstrations et tâches) et recherche de fonction : tout se passe dans la page. */
+(function () {
+  function tabs(button, panel) {
+    var all = document.querySelectorAll("[data-" + button + "]");
+    all.forEach(function (b) {
+      b.addEventListener("click", function () {
+        all.forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); });
+        document.querySelectorAll("[data-" + panel + "]").forEach(function (p) { p.hidden = p.getAttribute("data-" + panel) !== b.getAttribute("data-" + button); });
+      });
+    });
+  }
+  tabs("demo", "pane");
+  tabs("task", "view");
+  var input = document.getElementById("fq"), out = document.getElementById("fres"), names = window.MINILAB_F, msg = window.MINILAB_M;
+  if (!input || !names) return;
+  var doc = document.querySelector('#nav a[href*="documentation"]').getAttribute("href");
+  function el(tag, text, attrs) { var e = document.createElement(tag); e.textContent = text; for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function link(n) { return el("a", n, { href: doc + n.replace(/\W/g, "_") + ".html" }); }
+  input.addEventListener("input", function () {
+    var q = input.value.trim(), low = q.toLowerCase();
+    out.textContent = "";
+    if (!q) return;
+    var found = names.indexOf(q) >= 0;
+    var near = names.filter(function (n) { return n !== q && n.toLowerCase().indexOf(low) >= 0; }).slice(0, 8);
+    if (found) out.append(link(q), el("span", msg.oui, { "class": "yes" }), el("br", ""));
+    else out.append(el("span", q + " " + msg.non + " ", { "class": "no" }),
+      el("a", msg.ask, { href: "https://github.com/" + window.MINILAB_REPO + "/issues/new?title=" + encodeURIComponent("Fonction demandée : " + q.slice(0, 60)) }), el("br", ""));
+    near.forEach(function (n) { out.append(link(n)); });
+  });
+})();

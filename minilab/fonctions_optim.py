@@ -181,6 +181,9 @@ def _copyfile(it, a, n):
         it.write("Copie annulée.\n")
         return bool_(False)
     check_write(target)
+    for racine, _, noms in os.walk(src):      # un dossier copié ne doit pas apporter de programme
+        for nom in noms:
+            check_write(os.path.join(target, os.path.relpath(racine, src), nom))
     try:
         shutil.copytree(src, target, dirs_exist_ok=True) if os.path.isdir(src) else shutil.copy2(src, target)
     except (OSError, shutil.Error) as e:

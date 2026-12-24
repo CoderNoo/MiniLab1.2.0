@@ -343,7 +343,8 @@ def _parse():
     functions, categories, language = {}, [], {}
     category = None
     from .fiches_plus import EXTRA
-    for line in (DATA + EXTRA).split("\n"):
+    from .fiches_compat import EXTRA as COMPAT
+    for line in (DATA + EXTRA + COMPAT).split("\n"):
         if line.startswith("# "):
             if "§" in line:
                 category, fr, en = line[2:].split("§")
