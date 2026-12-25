@@ -46,3 +46,46 @@
   up.addEventListener("click", () => scrollTo({ top: 0, behavior: calme ? "auto" : "smooth" }));
   addEventListener("scroll", () => up.classList.toggle("on", document.documentElement.scrollTop > 700), { passive: true });
 })();
+
+/* Accueil : démonstrations, visite au défilement et recherche de fonction. Tout se passe dans la page. */
+(function () {
+  var ide = document.getElementById("ide");
+  if (ide) {
+    var tabs = ide.querySelectorAll("[data-demo]");
+    tabs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        tabs.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        ide.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== b.getAttribute("data-demo"); });
+      });
+    });
+    document.getElementById("replay").addEventListener("click", function () {
+      ide.classList.add("stop"); void ide.offsetWidth; ide.classList.remove("stop");   // relance les animations
+    });
+  }
+  var steps = document.querySelectorAll("[data-step]");
+  if (steps.length && "IntersectionObserver" in window) {
+    var show = function (i) {
+      steps.forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-step") === i); });
+      document.querySelectorAll("[data-screen]").forEach(function (m) { m.classList.toggle("on", m.getAttribute("data-screen") === i); });
+    };
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) show(e.target.getAttribute("data-step")); }); }, { rootMargin: "-45% 0px -50% 0px" });
+    steps.forEach(function (s) { seen.observe(s); });
+    show("0");
+  }
+  var input = document.getElementById("fq"), out = document.getElementById("fres"), names = window.MINILAB_F, msg = window.MINILAB_M;
+  if (!input || !names) return;
+  var doc = document.querySelector('#nav a[href*="documentation"]').getAttribute("href");
+  function el(tag, text, attrs) { var e = document.createElement(tag); e.textContent = text; for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function link(n) { return el("a", n, { href: doc + n.replace(/\W/g, "_") + ".html" }); }
+  input.addEventListener("input", function () {
+    var q = input.value.trim(), low = q.toLowerCase();
+    out.textContent = "";
+    if (!q) return;
+    var found = names.indexOf(q) >= 0;
+    var near = names.filter(function (n) { return n !== q && n.toLowerCase().indexOf(low) >= 0; }).slice(0, 8);
+    if (found) out.append(link(q), el("span", msg.oui, { "class": "yes" }), el("br", ""));
+    else out.append(el("span", q + " " + msg.non + " ", { "class": "no" }),
+      el("a", msg.ask, { href: "https://github.com/" + window.MINILAB_REPO + "/issues/new?title=" + encodeURIComponent("Fonction demandée : " + q.slice(0, 60)) }), el("br", ""));
+    near.forEach(function (n) { out.append(link(n)); });
+  });
+})();
