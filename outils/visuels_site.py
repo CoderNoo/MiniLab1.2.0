@@ -9,20 +9,19 @@ from matplotlib.colors import to_hex
 from PIL import Image, ImageChops, ImageOps
 from minilab.interpreteur import Interpreter
 
-GALERIE = {
-    "surface": "[X, Y, Z] = peaks(45);\nsurf(X, Y, Z)\ntitle('surf(peaks)')",
-    "contours": "[X, Y, Z] = peaks(120);\ncontourf(X, Y, Z, 14)\ncolorbar\ntitle('contourf')",
+GALERIE = {          # uniquement des fonctions de la version publiée : le code affiché doit marcher chez la personne
+    "surface": "[X, Y] = meshgrid(-2.5:0.12:2.5);\nZ = 3*X.*exp(-X.^2 - Y.^2);\nsurf(X, Y, Z)\ntitle('surf')",
+    "contours": "[X, Y] = meshgrid(-3:0.05:3);\nZ = sin(X).*cos(Y) + 0.2*X;\ncontourf(X, Y, Z, 14)\ncolorbar\ntitle('contourf')",
     "polaire": "t = linspace(0, 2*pi, 600);\npolarplot(t, 1 + cos(7*t))\nhold on\npolarplot(t, 0.6*abs(sin(3*t)))\ntitle('polarplot')",
     "histogramme": "rng(4)\nhistogram(randn(1, 4000), 36)\ntitle('histogram')",
-    "champ": "[x, y] = meshgrid(-2:0.3:2);\nquiver(x, y, -y, x)\naxis equal\ntitle('quiver')",
-    "barres": "bar([12 15 11; 14 17 13; 9 14 16; 15 18 17])\ntitle('bar')\nlegend('TD', 'Examen', 'Projet', 'Location', 'northwest')",
+    "batons": "n = 0:30;\nstem(n, exp(-0.1*n).*cos(0.6*n))\ntitle('stem')",
 }
 
 DEMOS = [
     ("oscillations.m", "Oscillations", "Oscillations",
      "t = linspace(0, 10, 300);\nfor k = 1:3\n    y = exp(-0.3*t) .* cos(2*k*t);\n    plot(t, y), hold on\nend\nA = magic(4);\ndisp(sum(A))"),
     ("lissajous.m", "Courbes", "Curves",
-     "t = linspace(0, 2*pi, 500);\nfor k = [1 3 5]\n    plot((k+1)/6*cos(3*t), (k+1)/6*sin(4*t))\n    hold on\nend\naire = polyarea(cos(t), sin(t))"),
+     "t = linspace(0, 2*pi, 500);\nfor k = [1 3 5]\n    plot((k+1)/6*cos(3*t), (k+1)/6*sin(4*t))\n    hold on\nend\nrayon = max(sqrt(cos(3*t).^2 + sin(4*t).^2))"),
     ("fourier.m", "Séries de Fourier", "Fourier series",
      "x = linspace(-pi, pi, 400);\ns = 0*x;\nfor n = [1 3 5 7 9]\n    s = s + 4/pi * sin(n*x)/n;\n    if any(n == [1 3 9]), plot(x, s), hold on, end\nend\ncrete = max(abs(s))"),
 ]
