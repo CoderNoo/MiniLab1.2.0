@@ -2042,5 +2042,10 @@ window.ENGLISH = {
 "un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.": "a .m program can no longer write to files run when the session starts, nor create executable files.",
 "Les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.": "Copies installed with the installer can load the statistics and probability functions.",
 "Interface": "Interface",
-"arrondis et tailles de texte harmonisés.": "corner radii and text sizes harmonised."
+"arrondis et tailles de texte harmonisés.": "corner radii and text sizes harmonised.",
+"Surfaces": "Surfaces",
+"peaks, sphere, cylinder, ellipsoid et polyarea.": "peaks, sphere, cylinder, ellipsoid and polyarea.",
+"bar et barh acceptent une matrice (barres groupées ou empilées), comme Matlab ; quiver dessine en bleu.": "bar and barh accept a matrix (grouped or stacked bars), as in Matlab; quiver draws in blue.",
+"Installateurs": "Installers",
+"les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.": "copies installed with the installer can load the statistics and probability functions."
 };

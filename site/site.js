@@ -47,19 +47,31 @@
   addEventListener("scroll", () => up.classList.toggle("on", document.documentElement.scrollTop > 700), { passive: true });
 })();
 
-/* Onglets de l'accueil (démonstrations et tâches) et recherche de fonction : tout se passe dans la page. */
+/* Accueil : démonstrations, visite au défilement et recherche de fonction. Tout se passe dans la page. */
 (function () {
-  function tabs(button, panel) {
-    var all = document.querySelectorAll("[data-" + button + "]");
-    all.forEach(function (b) {
+  var ide = document.getElementById("ide");
+  if (ide) {
+    var tabs = ide.querySelectorAll("[data-demo]");
+    tabs.forEach(function (b) {
       b.addEventListener("click", function () {
-        all.forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); });
-        document.querySelectorAll("[data-" + panel + "]").forEach(function (p) { p.hidden = p.getAttribute("data-" + panel) !== b.getAttribute("data-" + button); });
+        tabs.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        ide.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== b.getAttribute("data-demo"); });
       });
     });
+    document.getElementById("replay").addEventListener("click", function () {
+      ide.classList.add("stop"); void ide.offsetWidth; ide.classList.remove("stop");   // relance les animations
+    });
   }
-  tabs("demo", "pane");
-  tabs("task", "view");
+  var steps = document.querySelectorAll("[data-step]");
+  if (steps.length && "IntersectionObserver" in window) {
+    var show = function (i) {
+      steps.forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-step") === i); });
+      document.querySelectorAll("[data-screen]").forEach(function (m) { m.classList.toggle("on", m.getAttribute("data-screen") === i); });
+    };
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) show(e.target.getAttribute("data-step")); }); }, { rootMargin: "-45% 0px -50% 0px" });
+    steps.forEach(function (s) { seen.observe(s); });
+    show("0");
+  }
   var input = document.getElementById("fq"), out = document.getElementById("fres"), names = window.MINILAB_F, msg = window.MINILAB_M;
   if (!input || !names) return;
   var doc = document.querySelector('#nav a[href*="documentation"]').getAttribute("href");

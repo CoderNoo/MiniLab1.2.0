@@ -12,7 +12,7 @@ from .analyse import MError, KEYWORDS
 from .protection import check_write
 from .valeurs import (Char, Cell, Struct, StructArray, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, cast_int, display, is_int)
-from .fonctions import BUILTINS, builtin, elementwise, two, binary, unary, limit
+from .fonctions import BUILTINS, builtin, elementwise, two, binary, unary, limit, barres
 
 
 def column(values):
@@ -951,8 +951,7 @@ def _area(it, a, n):
 
 @builtin("barh", "barh(x, y)")
 def _barh(it, a, n):
-    x, y, _ = xy(a)
-    it.figures.axes(True).barh(x, y)
+    barres(it, a, horizontal=True)
 
 
 @builtin("fill", "fill(x, y, 'couleur')")

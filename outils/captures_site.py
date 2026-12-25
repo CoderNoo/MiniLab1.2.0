@@ -1,6 +1,7 @@
 """Régénère les captures du site (site/img/capture-*.png) à partir de l'interface actuelle de MiniLab.
 Usage : python3 outils/captures_site.py   (nécessite Playwright + Chromium ; aucune donnée n'est envoyée)."""
-import os, sys, tempfile, threading
+import io, os, sys, tempfile, threading
+from PIL import Image
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ["MINILAB_DATA"] = tempfile.mkdtemp(); os.environ["MINILAB_SANS_FENETRE"] = "1"
 open(os.environ["MINILAB_DATA"] + "/reglages.json", "w").write('{"schema":3,"langue":"fr","accueil":false,"visite":true,"theme":"clair"}')
@@ -22,11 +23,15 @@ disp(valeurs')
 """
 srv, url = make_server([]); threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 772}); errs = []
+    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 772}, device_scale_factor=2); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.goto(url); pg.wait_for_timeout(2500)
     pg.evaluate("()=>{const d=document.getElementById('dlg'); if(d.open) d.close();}")
     def onglet(n): pg.click(f'#menu button[data-tab="{n}"]'); pg.wait_for_timeout(300)
-    def snap(nom): pg.wait_for_timeout(500); pg.screenshot(path=f"{SORTIE}/capture-{nom}.png")
+    def snap(nom):                          # .webp net (1920 px) pour l'accueil, .png 1280 px pour le partage et la page Apprendre
+        pg.wait_for_timeout(500)
+        im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
+        im.resize((1920, 1158), Image.LANCZOS).save(f"{SORTIE}/capture-{nom}.webp", "WEBP", quality=86, method=6)
+        im.resize((1280, 772), Image.LANCZOS).save(f"{SORTIE}/capture-{nom}.png", optimize=True)
     def cmd(c): pg.fill("#cmd", c); pg.press("#cmd", "Enter"); pg.wait_for_timeout(500)
     # le script est enregistré dans un dossier temporaire pour pouvoir l'exécuter sans boîte « Enregistrer sous »
     d = tempfile.mkdtemp(); open(d + "/oscillations.m", "w").write(CODE)

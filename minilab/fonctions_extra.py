@@ -1075,7 +1075,7 @@ def _pcolor(it, a, n):
 
 @builtin("quiver", "quiver(x, y, u, v)")
 def _quiver(it, a, n):
-    it.figures.axes(True).quiver(*(numeric(v) for v in a[:4]))
+    it.figures.axes(True).quiver(*(numeric(v) for v in a[:4]), color="#257de0")
 
 
 @builtin("polarplot", "polarplot(theta, r)")

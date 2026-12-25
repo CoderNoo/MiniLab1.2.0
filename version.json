@@ -3,8 +3,10 @@
   "notes": "Compatibilité Matlab élargie (près de 150 fonctions), protection renforcée contre les scripts malveillants",
   "changes": [
     "[nouveau] Près de 150 fonctions Matlab : statistiques glissantes, valeurs manquantes et aberrantes, lois de probabilité, trigonométrie, fonctions spéciales, matrices, texte (split, join, replace, compose), JSON, archives zip et vérifications mustBe…, chacune avec sa fiche.",
+    "[nouveau] Surfaces : peaks, sphere, cylinder, ellipsoid et polyarea.",
+    "[corrigé] Graphiques : bar et barh acceptent une matrice (barres groupées ou empilées), comme Matlab ; quiver dessine en bleu.",
     "[corrigé] Sécurité : un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.",
-    "[corrigé] Les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
+    "[corrigé] Installateurs : les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
     "[amélioré] Interface : arrondis et tailles de texte harmonisés."
   ]
 }

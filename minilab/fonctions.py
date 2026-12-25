@@ -1565,8 +1565,6 @@ def plotter(name, method, doc, logs=()):
             if len(x) != len(y):
                 raise MError(f"{name} : x et y doivent avoir la même longueur ({len(x)} et {len(y)}).")
             options = {**kw, **props}
-            if method == "bar":
-                options = {k: v for k, v in options.items() if k in ("color", "linewidth")}
             if method == "scatter":
                 options = {k: v for k, v in options.items() if k in ("color", "marker")}
             if method == "stem":
@@ -1581,8 +1579,74 @@ def plotter(name, method, doc, logs=()):
 
 
 plotter("plot", "plot", "Courbe 2D")
+def barres(it, args, horizontal=False):
+    """bar et barh comme Matlab : vecteur, ou matrice en barres groupées (ou 'stacked'), largeur et couleur facultatives."""
+    nom = "barh" if horizontal else "bar"
+    donnees, empile, couleur, options, i = [], False, None, {}, 0
+    while i < len(args):
+        v = args[i]
+        if isinstance(v, Char):
+            mot = v.text().lower()
+            if mot in ("stacked", "grouped"):
+                empile = mot == "stacked"
+            elif mot in ("facecolor", "edgecolor", "linewidth", "barwidth") and i + 1 < len(args):
+                val = args[i + 1]
+                val = val.text() if isinstance(val, Char) else numeric(val).ravel().tolist()
+                options[mot] = val[0] if isinstance(val, list) and len(val) == 1 else val
+                i += 1
+            elif mot and mot[0] in "rgbcmykw":
+                couleur = mot[0]
+            else:
+                raise MError(f"{nom} : option « {v.text()} » non reconnue.")
+        else:
+            donnees.append(numeric(v))
+        i += 1
+    if not donnees:
+        raise MError(f"{nom} attend des données à tracer.")
+    largeur = float(options.pop("barwidth", 0.8))
+    if len(donnees) == 3 or (len(donnees) == 2 and donnees[1].size == 1 and donnees[0].size != 1):
+        largeur = float(donnees.pop().flat[0])
+    y = np.asarray(donnees[-1], dtype=float)
+    y = y.reshape(-1, 1) if y.ndim < 2 or 1 in y.shape else y
+    x = np.asarray(donnees[0], dtype=float).ravel() if len(donnees) == 2 else np.arange(1, y.shape[0] + 1, dtype=float)
+    if len(x) != y.shape[0]:
+        if y.shape[1] == len(x):
+            y = y.T
+        else:
+            raise MError(f"{nom} : x et y doivent avoir la même longueur ({len(x)} et {y.shape[0]}).")
+    if y.size > 20000:
+        raise MError(f"{nom} : trop de barres (20 000 au maximum).")
+    couleur = options.pop("facecolor", couleur)
+    if couleur is not None:
+        options["color"] = couleur
+    ax = it.figures.axes(fresh=True)
+    groupes = y.shape[1]
+    ecart = float(np.min(np.diff(np.unique(x)))) if len(np.unique(x)) > 1 else 1.0
+    pas = largeur * ecart / (1 if empile else groupes)
+    base_pos, base_neg = np.zeros(len(x)), np.zeros(len(x))
+    tracer = ax.barh if horizontal else ax.bar
+    for k in range(groupes):
+        h = y[:, k]
+        kw = dict(options)
+        if empile:
+            position = x
+            base = np.where(h >= 0, base_pos, base_neg)
+            kw["left" if horizontal else "bottom"] = base
+            base_pos += np.where(h >= 0, h, 0)
+            base_neg += np.where(h < 0, h, 0)
+        else:
+            position = x + (k - (groupes - 1) / 2) * pas
+        tracer(position, h, pas, **kw)
+    if len(x) <= 20:                                  # une graduation par barre, comme Matlab
+        (ax.set_yticks if horizontal else ax.set_xticks)(x)
+
+
+@builtin("bar", "bar(x, y)", "Diagramme en barres")
+def _bar(it, args, nargout):
+    barres(it, args)
+
+
 plotter("scatter", "scatter", "Nuage de points")
-plotter("bar", "bar", "Diagramme en barres")
 plotter("stem", "stem", "Tracé en bâtons")
 plotter("stairs", "step", "Tracé en escalier")
 plotter("semilogy", "plot", "Axe y logarithmique", ("y",))

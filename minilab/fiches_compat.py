@@ -62,6 +62,12 @@ ldl§[L, D] = ldl(A)§Factorisation L*D*L' d'une matrice symétrique.§L*D*L' fa
 schur§T = schur(A) // [U, T] = schur(A)§Décomposition de Schur.§Schur decomposition.§T = schur([2 1; 1 2])
 hess§H = hess(A) // [P, H] = hess(A)§Forme de Hessenberg.§Hessenberg form.§H = hess([4 1 2; 1 3 0; 2 0 5])
 
+polyarea§aire = polyarea(x, y)§Aire d'un polygone donné par les coordonnées de ses sommets.§Area of a polygon given the coordinates of its vertices.§polyarea([0 4 4 0], [0 0 3 3])
+peaks§Z = peaks(n)§Surface d'essai à plusieurs sommets ; sans sortie, elle est dessinée.§Test surface with several peaks; without outputs, it is drawn.§Z = peaks(5);
+sphere§[X, Y, Z] = sphere(n)§Points d'une sphère de rayon 1 ; sans sortie, elle est dessinée.§Points of a unit sphere; without outputs, it is drawn.§[X, Y, Z] = sphere(8); size(X)
+cylinder§[X, Y, Z] = cylinder(r, n)§Surface de révolution de profil r ; sans sortie, elle est dessinée.§Surface of revolution with profile r; without outputs, it is drawn.§[X, Y, Z] = cylinder([1 2], 8); size(Z)
+ellipsoid§[X, Y, Z] = ellipsoid(xc, yc, zc, rx, ry, rz, n)§Points d'un ellipsoïde de centre et de rayons donnés.§Points of an ellipsoid with given centre and radii.§[X, Y, Z] = ellipsoid(0, 0, 0, 1, 2, 3, 8); max(Z(:))
+
 # polynomes
 polyvalm§Y = polyvalm(p, A)§Évalue un polynôme avec une matrice carrée.§Evaluates a polynomial with a square matrix.§polyvalm([1 0 1], [1 1; 0 1])
 

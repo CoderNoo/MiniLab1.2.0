@@ -1173,3 +1173,77 @@ def _unzip(it, a, n):
     except (OSError, zipfile.BadZipFile):
         raise MError(f"unzip : impossible de lire « {text_of(a[0])} ».")
     return cell_of([Char.of(t) for _, t in targets], (1, len(targets))) if n else ()
+
+
+# ---- surfaces et aire de polygone ----
+
+def _surface_ou_valeurs(it, x, y, z, nargout):
+    """Sans sortie demandée, la surface est dessinée ; sinon on rend les coordonnées."""
+    if nargout == 0:
+        BUILTINS["surf"](it, [mat(x), mat(y), mat(z)], 0)
+        return ()
+    return mat(x), mat(y), mat(z)
+
+
+def _finesse(name, a, k, defaut):
+    n = integer(a[k]) if len(a) > k else defaut
+    if not 1 <= n <= 1000:
+        raise MError(f"{name} : le nombre de faces doit être entre 1 et 1000.")
+    return n
+
+
+@builtin("peaks")
+def _peaks(it, a, n):
+    if a and numeric(a[0]).size > 1:
+        x = real(a[0])
+        y = real(a[1]) if len(a) > 1 else x
+    else:
+        x = y = np.linspace(-3, 3, _finesse("peaks", a, 0, 49))
+    if x.size == max(x.shape, default=0):               # vecteurs : on construit la grille
+        x, y = np.meshgrid(x.ravel(), y.ravel())
+    z = (3 * (1 - x) ** 2 * np.exp(-x ** 2 - (y + 1) ** 2)
+         - 10 * (x / 5 - x ** 3 - y ** 5) * np.exp(-x ** 2 - y ** 2)
+         - np.exp(-(x + 1) ** 2 - y ** 2) / 3)
+    if n == 1:
+        return mat(z)
+    return _surface_ou_valeurs(it, x, y, z, n)
+
+
+@builtin("sphere")
+def _sphere(it, a, n):
+    k = _finesse("sphere", a, 0, 20)
+    theta = np.linspace(-np.pi, np.pi, k + 1)
+    phi = np.linspace(-np.pi / 2, np.pi / 2, k + 1).reshape(-1, 1)
+    return _surface_ou_valeurs(it, np.cos(phi) * np.cos(theta), np.cos(phi) * np.sin(theta), np.sin(phi) * np.ones_like(theta), n)
+
+
+@builtin("cylinder")
+def _cylinder(it, a, n):
+    r = real(a[0]).ravel() if a else np.array([1.0, 1.0])
+    if r.size == 1:
+        r = np.repeat(r, 2)
+    theta = np.linspace(0, 2 * np.pi, _finesse("cylinder", a, 1, 20) + 1)
+    z = np.linspace(0, 1, r.size).reshape(-1, 1) * np.ones_like(theta)
+    return _surface_ou_valeurs(it, r.reshape(-1, 1) * np.cos(theta), r.reshape(-1, 1) * np.sin(theta), z, n)
+
+
+@builtin("ellipsoid")
+def _ellipsoid(it, a, n):
+    need("ellipsoid", a, 6)
+    xc, yc, zc, rx, ry, rz = (scalar(v) for v in a[:6])
+    k = _finesse("ellipsoid", a, 6, 20)
+    theta = np.linspace(-np.pi, np.pi, k + 1)
+    phi = np.linspace(-np.pi / 2, np.pi / 2, k + 1).reshape(-1, 1)
+    return _surface_ou_valeurs(it, xc + rx * np.cos(phi) * np.cos(theta), yc + ry * np.cos(phi) * np.sin(theta),
+                               zc + rz * np.sin(phi) * np.ones_like(theta), n)
+
+
+@builtin("polyarea")
+def _polyarea(it, a, n):
+    need("polyarea", a, 2)
+    x, y = real(a[0]), real(a[1])
+    if x.shape != y.shape:
+        raise MError("polyarea : x et y doivent avoir la même taille.")
+    axe = dim_of(x, a, 2)
+    aire = 0.5 * np.abs(np.sum(x * np.roll(y, -1, axe) - np.roll(x, -1, axe) * y, axis=axe, keepdims=True))
+    return mat(aire)

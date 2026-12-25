@@ -113,9 +113,9 @@ DL = f"https://github.com/{REPO}/releases/download/telechargement/"
 
 def dl_cards(c, full=False):
     return f'''<div class="dl">
-<div class="card" data-os="win"><div class="os">🪟</div><h3>Windows</h3><p>{c.t("Installateur (.exe) · Windows 10 et 11", "Installer (.exe) · Windows 10 and 11")}</p>
+<div class="card" data-os="win"><h3>Windows</h3><p>{c.t("Installateur (.exe) · Windows 10 et 11", "Installer (.exe) · Windows 10 and 11")}</p>
 <a class="btn primary" id="dl-win" href="{DL}MiniLab-Setup.exe" download>⬇ {c.t("Télécharger pour Windows", "Download for Windows")}</a><small id="sha-win"></small></div>
-<div class="card" data-os="linux"><div class="os">🐧</div><h3>Linux</h3><p>{c.t(".deb (Debian, Ubuntu, Mint) ou archive .tar.gz", ".deb (Debian, Ubuntu, Mint) or .tar.gz archive")}</p>
+<div class="card" data-os="linux"><h3>Linux</h3><p>{c.t(".deb (Debian, Ubuntu, Mint) ou archive .tar.gz", ".deb (Debian, Ubuntu, Mint) or .tar.gz archive")}</p>
 <a class="btn primary" id="dl-deb" href="{DL}minilab.deb" download>⬇ {c.t("Paquet .deb", ".deb package")}</a> <a class="btn outline" id="dl-tgz" href="{DL}minilab.tar.gz" download>⬇ .tar.gz</a></div></div>
 <p class="center" id="auto-msg" hidden></p>
 <p class="muted small center"><a href="https://github.com/{REPO}/releases/tag/telechargement">{c.t("Page des fichiers et empreintes", "Files and fingerprints page")}</a> · <a href="{c.asset("verifier.html")}{"?lang=en" if c.L == "en" else ""}">{c.t("Vérifier le fichier téléchargé", "Check the downloaded file")}</a></p>'''
@@ -156,28 +156,65 @@ def home(c):
                "MiniLab is a free, offline application that runs programs written in Matlab syntax (.m): editor, debugger, exercises, plots, built-in documentation. For Windows and Linux.")
     kw = c.t("alternative gratuite à Matlab, logiciel gratuit fichiers .m, compatible syntaxe Matlab, télécharger MiniLab, calcul numérique gratuit, éditeur .m", "free Matlab alternative, free .m file software, Matlab syntax compatible, download MiniLab, free numerical computing, .m editor")
     faqh = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
-    demos = [('Matrices', 'A = [4 1; 2 3];\nx = A \\ [1; 2]', 'x =\n\n    0.1000\n    0.6000'), ('Statistiques', 'notes = [12 15 9 18 14];\nm = mean(notes)\ns = std(notes)', 'm =\n\n    13.6000\n\n\ns =\n\n    3.3615'), ('Texte', "mots = split('lire comprendre pratiquer');\nphrase = join(mots, ' - ')", "phrase =\n\n    'lire - comprendre - pratiquer'")]
-    tabs = "".join(f'<button role="tab" aria-selected="{str(i == 0).lower()}" data-demo="{i}">{c.t(n, e)}</button>' for i, ((n, code, res), e) in enumerate(zip(demos, ("Matrices", "Statistics", "Text"))))
-    panes = "".join(f'<div class="pane" data-pane="{i}"{"" if i == 0 else " hidden"}><pre class="code">{esc(code)}</pre><pre class="out">{esc(res)}</pre></div>' for i, (n, code, res) in enumerate(demos))
-    pick = "".join(f'<button role="tab" aria-selected="{str(i == 0).lower()}" data-task="{i}">{s[1]}</button>' for i, s in enumerate(shots))
-    views = "".join(f'<div class="view" data-view="{i}"{"" if i == 0 else " hidden"}><div><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul></div><img src="{c.asset("img/capture-" + img + ".png")}" alt="{esc(tag)}, MiniLab" width="1280" height="772" loading="lazy"></div>' for i, (img, tag, h, p, ul) in enumerate(shots))
+    V = json.load(open(os.path.join(SRC, "demos.json"), encoding="utf-8"))
+    tabs, stages = "", ""
+    for i, d in enumerate(V["demos"]):
+        tabs += f'<button type="button" aria-pressed="{str(i == 0).lower()}" data-demo="{i}">{d[c.L]}</button>'
+        lines = "".join(f'<span class="l" style="--i:{n}">{surligner(l) or " "}</span>' for n, l in enumerate(d["code"].split("\n")))
+        paths = "".join(f'<path style="--i:{n}" stroke="{col}" pathLength="1" d="{chemin}"/>' for n, (col, chemin) in enumerate(d["paths"]))
+        axis = "".join(f'<line x1="{12 + 96 * k}" y1="12" x2="{12 + 96 * k}" y2="348"/>' for k in range(7)) + "".join(f'<line x1="12" y1="{12 + 84 * k}" x2="588" y2="{12 + 84 * k}"/>' for k in range(5))
+        console = esc(">> " + d["file"][:-2] + "\n" + d["console"])
+        stages += (f'<div class="demo" data-pane="{i}"{"" if i == 0 else " hidden"}><div class="ed"><p class="fname">{d["file"]}</p><pre tabindex="0"><code>{lines}</code></pre></div>'
+                   f'<div class="fig"><svg viewBox="0 0 600 360" role="img" aria-label="{esc(c.t("Courbes calculées par ce programme", "Curves computed by this program"))}"><g class="grille">{axis}</g><g class="courbes">{paths}</g></svg></div>'
+                   f'<pre class="cons">{console}</pre></div>')
+    figs = "".join(
+        f'<figure class="g-{n}"><img src="{c.asset("img/fig-" + n + ".webp")}" alt="{esc(c.t(fr, en))}" loading="lazy" width="{V["tailles"][n][0]}" height="{V["tailles"][n][1]}"><figcaption><code>{surligner(V["galerie"][n])}</code></figcaption></figure>'
+        for n, fr, en in (("surface", "Surface 3D dessinée par MiniLab", "3D surface drawn by MiniLab"), ("contours", "Courbes de niveau remplies", "Filled contour plot"),
+                          ("polaire", "Graphique polaire", "Polar plot"), ("histogramme", "Histogramme", "Histogram"), ("champ", "Champ de vecteurs", "Vector field"), ("barres", "Barres groupées", "Grouped bars")))
+    shot = lambda img, tag, i: f'<img src="{c.asset("img/capture-" + img + ".webp")}" alt="{esc(tag)}, MiniLab" width="1920" height="1158" loading="lazy" data-shot="{i}">'
+    steps = "".join(f'<article class="step" data-step="{i}"><h3>{h}</h3><p>{p}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul>{shot(img, tag, i)}</article>' for i, (img, tag, h, p, ul) in enumerate(shots))
+    screen = "".join(shot(img, tag, i).replace("data-shot", 'class="on" data-screen' if i == 0 else "data-screen") for i, (img, tag, h, p, ul) in enumerate(shots))
+    cats = "".join(f'<li><a href="{c.link("doc")}#{cid}"><span>{c.t(fr, en)}</span><b>{sum(1 for f in FUNCS.values() if f["cat"] == cid)}</b></a></li>'
+                   for cid, fr, en in sorted(CATS, key=lambda k: -sum(1 for f in FUNCS.values() if f["cat"] == k[0])) if any(f["cat"] == cid for f in FUNCS.values()))
     names = json.dumps(sorted(FUNCS))
     msg = json.dumps({"oui": c.t("est dans MiniLab.", "is in MiniLab."), "non": c.t("n'est pas encore dans MiniLab.", "is not in MiniLab yet."), "ask": c.t("La demander", "Request it")}, ensure_ascii=False)
-    return head(c, title, desc, faq_ld, kw) + top(c) + f'''
-<section class="lab"><div class="wrap">
-<div class="pitch"><h1>{c.t("Vos scripts Matlab, sur votre PC, gratuitement", "Your Matlab scripts, on your PC, for free")}</h1>
-<p>{c.t("MiniLab exécute les programmes .m hors ligne, explique les erreurs en français et vous accompagne avec des exercices.", "MiniLab runs .m programs offline, explains errors in plain words and coaches you with exercises.")}</p>
-<p class="buttons"><a class="btn primary" href="{c.link("dl")}?auto=1">{c.t("Télécharger pour Windows ou Linux", "Download for Windows or Linux")}</a></p>
-<p class="muted small">{c.t("Version", "Version")} {VERSION} · {c.t("Sans compte ni abonnement. Usage non commercial libre.", "No account, no subscription. Free for non-commercial use.")}</p></div>
-<div class="term"><div class="termtabs" role="tablist">{tabs}</div>{panes}<p class="termnote">{c.t("Sorties réelles de MiniLab.", "Real MiniLab output.")}</p></div></div></section>
-<section class="finder"><div class="wrap narrow"><h2>{c.t("Votre fonction est-elle là ?", "Is your function there?")}</h2>
-<label for="fq">{c.t(f"Cherchez parmi {NFUNC} fonctions", f"Search {NFUNC} functions")}</label>
-<input id="fq" type="search" placeholder="movsum, jsondecode, eig…" autocomplete="off" spellcheck="false"><p id="fres" aria-live="polite"></p></div></section>
-<section id="visite"><div class="wrap"><h2>{c.t("Que voulez-vous faire ?", "What do you want to do?")}</h2><div class="tasks" role="tablist">{pick}</div>{views}</div></section>
-<section class="alt" id="comparaison"><div class="wrap"><div class="sec-head"><h2>{c.t("MiniLab, Matlab ou Octave ?", "MiniLab, Matlab or Octave?")}</h2><p>{c.t("Ce que MiniLab fait, et ce qu'il ne fait pas.", "What MiniLab does, and what it does not.")}</p></div>
-<div class="tablewrap"><table class="cmp"><thead><tr><th></th><th class="us">MiniLab</th><th>Matlab</th><th>GNU Octave</th></tr></thead><tbody>{tbl}</tbody></table></div></div></section>
-<section id="faq"><div class="wrap narrow"><h2>FAQ</h2>{faqh}</div></section>
-<script>window.MINILAB_F={names};window.MINILAB_M={msg};</script>''' + foot(c)
+    promises = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in (
+        (c.t("Tout reste sur votre PC", "Everything stays on your PC"), c.t("Aucun compte, aucune télémétrie. Le mode fantôme coupe tout contact avec Internet.", "No account, no telemetry. Ghost mode cuts all contact with the Internet.")),
+        (c.t("Des mises à jour vérifiées", "Verified updates"), c.t("Chaque mise à jour est signée par l'auteur ; un fichier modifié est refusé.", "Every update is signed by the author; a modified file is refused.")),
+        (c.t("Des erreurs qui s'expliquent", "Errors that explain themselves"), c.t("La ligne fautive, la raison en clair et une piste pour corriger.", "The faulty line, the reason in plain words and a way to fix it."))))
+    return head(c, title, desc, faq_ld, kw) + top(c) + f"""
+<section class="hero"><div class="wrap">
+<div class="pitch"><h1>{c.t("Vos scripts Matlab tournent ici.", "Your Matlab scripts run here.")}</h1>
+<div class="side"><p>{c.t("MiniLab exécute vos fichiers .m sur votre PC, gratuitement et sans Internet.", "MiniLab runs your .m files on your PC, free and without the Internet.")}</p>
+<p class="buttons"><a class="btn light" href="{c.link("dl")}?auto=1">{c.t("Télécharger MiniLab", "Download MiniLab")}</a></p>
+<p class="small">{c.t(f"Version {VERSION} pour Windows et Linux. Usage non commercial libre.", f"Version {VERSION} for Windows and Linux. Free for non-commercial use.")}</p></div></div>
+<div class="ide" id="ide"><div class="ide-bar"><div class="ide-tabs">{tabs}</div><button type="button" class="run" id="replay">{c.t("Exécuter", "Run")}</button></div>{stages}</div>
+<p class="proof">{c.t("Code, courbes et console produits par MiniLab lui-même.", "Code, curves and console produced by MiniLab itself.")}</p></div></section>
+<section class="gallery" id="graphiques"><div class="wrap"><div class="sec-head"><h2>{c.t("Quelques lignes, une figure.", "A few lines, one figure.")}</h2><p>{c.t("Surfaces, niveaux, polaires, champs de vecteurs : ces images sortent de MiniLab, avec le code écrit dessous.", "Surfaces, contours, polar plots, vector fields: these pictures come out of MiniLab, with the code written below.")}</p></div>
+<div class="mosaic">{figs}</div></div></section>
+<section class="tour" id="visite"><div class="wrap"><div class="sec-head"><h2>{c.t("De l'écriture à la correction", "From writing to fixing")}</h2></div>
+<div class="tour-grid"><div class="steps-col">{steps}</div><div class="screen" aria-hidden="true">{screen}</div></div></div></section>
+<section class="library" id="fonctions"><div class="wrap"><div class="lib-head"><p class="count">{NFUNC}</p><div><h2>{c.t("fonctions, chacune expliquée", "functions, each one explained")}</h2>
+<label for="fq">{c.t("La vôtre est-elle là ?", "Is yours there?")}</label><input id="fq" type="search" placeholder="movsum, jsondecode, eig…" autocomplete="off" spellcheck="false"><p id="fres" aria-live="polite"></p></div></div>
+<ul class="cats">{cats}</ul></div></section>
+<section id="comparaison"><div class="wrap"><div class="sec-head"><h2>{c.t("MiniLab, Matlab ou Octave ?", "MiniLab, Matlab or Octave?")}</h2><p>{c.t("Ce que MiniLab fait, et ce qu'il ne fait pas.", "What MiniLab does, and what it does not.")}</p></div>
+<div class="tablewrap"><table class="cmp"><thead><tr><th></th><th class="us">MiniLab</th><th>Matlab</th><th>GNU Octave</th></tr></thead><tbody>{tbl}</tbody></table></div>
+<ul class="promises">{promises}</ul></div></section>
+<section id="faq" class="alt"><div class="wrap faq-grid"><h2>{c.t("Questions fréquentes", "Frequently asked questions")}</h2><div>{faqh}</div></div></section>
+<section class="closing"><div class="wrap"><h2>{c.t("Ouvrez votre premier fichier .m", "Open your first .m file")}</h2>
+<p class="buttons"><a class="btn light" href="{DL}MiniLab-Setup.exe" download>{c.t("Télécharger pour Windows", "Download for Windows")}</a><a class="btn edge" href="{DL}minilab.deb" download>{c.t("Paquet Linux (.deb)", "Linux package (.deb)")}</a></p>
+<p class="small"><a href="{c.link("dl")}">{c.t("Autres formats, empreintes et guide d'installation", "Other formats, fingerprints and installation guide")}</a></p></div></section>
+<script>window.MINILAB_F={names};window.MINILAB_M={msg};</script>""" + foot(c)
+
+
+def surligner(code):
+    """Coloration des extraits de code Matlab (commentaires, textes, mots clés, nombres)."""
+    motif = re.compile(r"(?P<c>%[^\n]*)|(?P<s>'[^'\n]*')|(?P<k>\b(?:for|end|if|else|while|function)\b)|(?P<n>\b\d+(?:\.\d+)?\b)")
+    out, last = "", 0
+    for m in motif.finditer(code):
+        out += esc(code[last:m.start()]) + f'<i class="t{m.lastgroup}">{esc(m.group())}</i>'
+        last = m.end()
+    return out + esc(code[last:])
 
 
 def download(c):
@@ -267,7 +304,7 @@ def docs_index(c):
     for cid, fr, en in CATS:
         names = [n for n, f in FUNCS.items() if f["cat"] == cid]
         if not names: continue
-        body += f'<h2 class="cat">{t(fr, en)} <small class="muted">({len(names)})</small></h2><div class="fn-grid">' + "".join(
+        body += f'<h2 class="cat" id="{cid}">{t(fr, en)} <small class="muted">({len(names)})</small></h2><div class="fn-grid">' + "".join(
             f'<a href="{slug(n)}.html" data-n="{esc(n.lower())} {esc(FUNCS[n][c.L].lower())}">{esc(n)}</a>' for n in names) + "</div>"
     body += "</div></article>"
     write(c, body + foot(c), "0.8")
@@ -316,7 +353,7 @@ def not_found():
 
 
 if os.path.isdir(OUT): shutil.rmtree(OUT)
-shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("donnees.json", "index.html", "en", "sitemap.xml"))
+shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("donnees.json", "demos.json", "index.html", "en", "sitemap.xml"))
 for L in ("fr", "en"):
     write_ctx = lambda k: Ctx(L, k)
     c = write_ctx("home"); write(c, home(c), "1.0")
