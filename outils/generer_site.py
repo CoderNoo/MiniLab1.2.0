@@ -209,7 +209,7 @@ def home(c):
 <section class="tour" id="visite"><div class="wrap"><div class="sec-head"><h2>{c.t("De l'écriture à la correction", "From writing to fixing")}</h2></div>
 <div class="tour-grid"><div class="steps-col">{steps}</div><div class="screen" aria-hidden="true">{screen}</div></div></div></section>
 <section class="library" id="fonctions"><div class="wrap"><div class="lib-head"><p class="count">{NFUNC}</p><div><h2>{c.t("fonctions, chacune expliquée", "functions, each one explained")}</h2>
-<label for="fq">{c.t("La vôtre est-elle là ?", "Is yours there?")}</label><input id="fq" type="search" placeholder="movsum, jsondecode, eig…" autocomplete="off" spellcheck="false"><p id="fres" aria-live="polite"></p></div></div>
+<label for="fq">{c.t("La vôtre est-elle là ?", "Is yours there?")}</label><input id="fq" type="search" placeholder="linspace, eig, fprintf…" autocomplete="off" spellcheck="false"><p id="fres" aria-live="polite"></p></div></div>
 <ul class="cats">{cats}</ul></div></section>
 <section id="comparaison"><div class="wrap"><div class="sec-head"><h2>{c.t("MiniLab, Matlab ou Octave ?", "MiniLab, Matlab or Octave?")}</h2><p>{c.t("Ce que MiniLab fait, et ce qu'il ne fait pas.", "What MiniLab does, and what it does not.")}</p></div>
 <div class="tablewrap"><table class="cmp"><thead><tr><th></th><th class="us">MiniLab</th><th>Matlab</th><th>GNU Octave</th></tr></thead><tbody>{tbl}</tbody></table></div>
@@ -324,7 +324,7 @@ def docs_index(c):
         liens += f'<li><a href="#{cid}">{t(fr, en)}</a></li>'
         blocs += f'<section class="bloc"><h2 class="cat" id="{cid}">{t(fr, en)} <small class="muted">({len(names)})</small></h2><div class="fn-grid">' + "".join(
             f'<a href="{slug(n)}.html" data-n="{esc(n.lower())} {esc(FUNCS[n][c.L].lower())}">{esc(n)}</a>' for n in names) + "</div></section>"
-    body += (f'<article class="doc"><div class="wrap ranged"><nav class="toc" aria-label="{t("Familles", "Families")}"><ul>{liens}</ul></nav><div class="blocs">'
+    body += (f'<article class="doc"><div class="wrap ranged"><nav class="toc familles" aria-label="{t("Familles", "Families")}"><ul>{liens}</ul></nav><div class="blocs">'
              f'<input class="search" id="fsearch" type="search" placeholder="{t("Rechercher une fonction…", "Search a function…")}" aria-label="{t("Rechercher", "Search")}"><p class="muted small" id="fcount"></p>{blocs}</div></div></article>')
     write(c, body + foot(c), "0.8")
     for n, f in FUNCS.items():
