@@ -49,6 +49,34 @@ class Sym:
         self.t, self.s = t, s
 
 
+class Lti:
+    """Fonction de transfert num(s)/den(s) (dt = 0), ou num(z)/den(z) échantillonnée toutes les dt secondes."""
+    __slots__ = ("num", "den", "dt")
+
+    def __init__(self, num, den, dt=0.0):
+        self.num, self.den, self.dt = num, den, dt
+
+    def text(self):
+        var = "z" if self.dt else "s"
+
+        def poly(c):
+            out = ""
+            for i, v in enumerate(c):
+                k = len(c) - 1 - i
+                if v == 0 and len(c) > 1:
+                    continue
+                t = f"{abs(v):.4g}"
+                x = "" if k == 0 else var if k == 1 else f"{var}^{k}"
+                t = x if t == "1" and x else (t + " " + x).strip()
+                out += (("-" if v < 0 else "") if not out else (" - " if v < 0 else " + ")) + t
+            return out or "0"
+        top, bottom = poly(self.num), poly(self.den)
+        width = max(len(top), len(bottom))
+        lines = [f"  {top.center(width).rstrip()}", "  " + "-" * width, f"  {bottom.center(width).rstrip()}"]
+        kind = f"Fonction de transfert échantillonnée (Ts = {self.dt:g})" if self.dt else "Fonction de transfert continue"
+        return "\n".join([""] + lines + ["", kind + "."])
+
+
 class StructArray(Cell):
     """Tableau de structures : s(2).nom. Chaque case de « a » est une Struct."""
 
@@ -159,7 +187,7 @@ def class_of(v):
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
     return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
-            MapObj: "containers.Map", ParserObj: "inputParser", TableObj: "table", Sym: "sym"}[type(v)]
+            MapObj: "containers.Map", ParserObj: "inputParser", TableObj: "table", Sym: "sym", Lti: "tf"}[type(v)]
 
 
 def scalar(v, what="La valeur"):
@@ -435,6 +463,8 @@ def display(v, name=None, long=False, compact=False):
                 return "\n".join(v.lines())
             header = f"  {v.a.shape[0]}×{v.a.shape[1]} char array"
             body = "\n".join(f"    '{line}'" for line in v.lines())
+    elif isinstance(v, Lti):
+        return f"{name} =\n{v.text()}\n " if name else v.text()
     elif isinstance(v, Sym):
         return f"{name} =\n \n{v.s}\n " if name else v.s
     elif isinstance(v, StructArray):

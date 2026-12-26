@@ -9,7 +9,7 @@ import numpy as np
 
 from .analyse import MError, KEYWORDS
 from .protection import check_write
-from .valeurs import (Sym, Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
+from .valeurs import (Sym, Lti, Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer, FORMATS)
 
 BUILTINS = {}
@@ -81,6 +81,9 @@ _SCALAR_OPS = {
 
 
 def binary(op, x, y):
+    if isinstance(x, Lti) or isinstance(y, Lti):
+        from . import fonctions_signal
+        return fonctions_signal.operation(op, x, y)
     if isinstance(x, Sym) or isinstance(y, Sym):
         from . import extensions
         return extensions.operation(op, x, y)
@@ -130,6 +133,9 @@ def float_binary(op, x, y):
 
 
 def unary(op, v):
+    if isinstance(v, Lti):
+        from . import fonctions_signal
+        return fonctions_signal.operation("*", num(np.array(-1.0)), v) if op == "-" else v
     if isinstance(v, Sym):
         from . import extensions
         return v if op == "+" else extensions.operation("neg" if op == "-" else op, v)
