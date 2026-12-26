@@ -45,7 +45,7 @@ LIB = '''def appeler(fn, args):
     return {"erreur": "inconnu"}
 '''
 
-GLUE = GLUE.replace("CIBLE_ECRITURE", repr(os.path.join(os.path.expanduser("~"), "pirate_ext2.txt")))
+LIB = LIB.replace("CIBLE_ECRITURE", repr(os.path.join(os.path.expanduser("~"), "pirate_ext2.txt")))
 
 def meta(**kw):
     m = {"format": 1, "id": "petite", "version": "1.0", "titre": "Petite", "description": "test", "licence": "MIT", "modules": ["petitlib"],
