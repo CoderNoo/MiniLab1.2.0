@@ -457,6 +457,8 @@ function handle(ev) {
   else if (ev.type === "debug" || ev.type === "debug_end") window.onDebugEvent && window.onDebugEvent(ev);
   else if (ev.type === "edit") ev.path ? editPath(ev.path) : newDoc();
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
+  else if (ev.type === "dialog") window.scriptDialog(ev);
+  else if (ev.type === "notice") window.scriptNotice(ev);
   else if (ev.type === "error") {
     showError(ev);
   }
@@ -1882,3 +1884,41 @@ src.addEventListener("input", drawPosition);
     autoCheck(true);
   } catch (e) { $("splash").remove(); document.body.textContent = e.message; }
 })();
+
+/* Boîtes demandées par un script (inputdlg, questdlg, listdlg, uigetfile, msgbox…). Le texte du script est
+   toujours posé en textContent, jamais interprété comme du HTML. */
+window.scriptDialog = async ev => {
+  const body = el("div", {className: "script-dialog"});
+  const line = text => el("p", {textContent: text, style: "white-space:pre-wrap;margin:0 0 8px"});
+  const stacked = "display:flex;flex-direction:column;gap:4px;margin:0 0 12px";
+  if (ev.text) body.append(line(ev.text));
+  let buttons = [["OK", () => null], ["Annuler", () => null]];
+  if (ev.box === "input") {
+    const fields = ev.prompts.map((p, i) => el("input", {type: "text", value: ev.defaults[i] || ""}));
+    body.append(...fields.map((f, i) => el("label", {style: stacked}, ev.prompts[i], f)));
+    buttons = [["OK", () => fields.map(f => f.value)], ["Annuler", () => null]];
+    body.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("dlg").finish(fields.map(f => f.value)); } });
+  } else if (ev.box === "buttons") {
+    buttons = ev.buttons.map(b => [b, () => b]);
+  } else {
+    const files = ev.box === "file";
+    const items = files ? ev.files : ev.items;
+    const list = el("select", {size: Math.min(12, Math.max(4, items.length)), multiple: !files && ev.multiple, style: "width:100%"},
+      ...items.map((t, i) => el("option", {value: String(i), textContent: t})));
+    if (files) {
+      const name = el("input", {type: "text", value: ev.default || "", style: "width:100%"});
+      list.onchange = () => { if (list.selectedIndex >= 0) name.value = items[list.selectedIndex]; };
+      body.append(line(ev.folder), list, el("label", {style: stacked}, "Nom", name));
+      buttons = [[ev.save ? "Enregistrer" : "Ouvrir", () => name.value.trim() || null], ["Annuler", () => null]];
+    } else {
+      body.append(list);
+      buttons = [["OK", () => [...list.selectedOptions].map(o => Number(o.value) + 1)], ["Annuler", () => null]];
+    }
+  }
+  $("status").textContent = "En attente d'une réponse";
+  const answer = await modal(ev.title, body, buttons);
+  api("input", {text: JSON.stringify(answer === undefined ? null : answer)});
+};
+window.scriptNotice = ev => {
+  modal(ev.title, el("p", {textContent: ev.text, style: "white-space:pre-wrap"}), [["Fermer", () => null]]);
+};

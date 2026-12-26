@@ -202,6 +202,19 @@
     }
     page.scrollTop = 0;
   }
+  async function exportPdf() {
+    const article = box.querySelector("article");
+    const kind = {H1: "titre", H2: "titre", H3: "sous", H4: "sous", PRE: "code"};
+    const wanted = "h1,h2,h3,h4,p,li,pre,tr";
+    const blocks = [...article.querySelectorAll(wanted)].filter(e => !e.parentElement.closest("p,li,pre,tr"))
+      .map(e => [kind[e.tagName] || "texte", e.tagName === "TR" ? [...e.cells].map(c => c.innerText).join("   ") : e.innerText]);
+    const title = (article.querySelector("h1,h2") || {}).textContent || "Documentation";
+    try {
+      const done = await api("doc_pdf", {title, blocks});
+      if (done.error) throw new Error(done.error);
+      await modal(L("PDF enregistré", "PDF saved"), el("p", {textContent: done.path, style: "word-break:break-all"}), [["OK", () => null]]);
+    } catch (e) { await modal(L("Le PDF n'a pas pu être créé", "The PDF could not be created"), el("p", {textContent: e.message}), [["OK", () => null]]); }
+  }
   function close() { if (box) box.remove(); box = null; cmd.focus(); }
   function open(name) {
     close();
@@ -217,7 +230,7 @@
     };
     box = el("div", {id: "docs", className: "nofr"},
       el("div", {className: "bar"}, el("strong", {textContent: "📘 Documentation"}), search,
-        el("button", {textContent: L("Exporter en PDF", "Export as PDF"), title: L("Imprime la page affichée : choisissez « Enregistrer au format PDF » comme imprimante", "Prints the displayed page: choose “Save as PDF” as the printer"), onclick: () => window.print()}),
+        el("button", {textContent: L("Exporter en PDF", "Export as PDF"), title: L("Enregistre la page affichée en PDF dans le dossier courant", "Saves the displayed page as a PDF in the current folder"), onclick: exportPdf}),
         button(L("✕ Fermer", "✕ Close"), close)),
       el("div", {className: "body"}, el("nav"), el("article")));
     document.body.append(box);

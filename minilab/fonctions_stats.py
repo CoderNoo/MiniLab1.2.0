@@ -1,6 +1,6 @@
 """Probabilités et statistiques (1.3.3) : lois usuelles, tests t, ANOVA, boîte à moustaches. Utilise scipy.special : scipy.stats n'est pas embarqué dans les installateurs déjà distribués."""
 import numpy as np
-from scipy import special
+from .paresseux import special
 
 from .analyse import MError
 from .valeurs import Char, Cell, Struct, num, numeric, scalar, text_of

@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import re
 import queue
 import secrets
 import shutil
@@ -22,7 +23,8 @@ if os.environ.get("MINILAB_EXT_WORKER"):          # processus isolé d'une exten
 from .fiches import CATEGORIES, FUNCTIONS, LANGUAGE_HELP
 from .fiches_plus import CATEGORY_NOTES
 from .sorties import SORTIES
-from . import garde, icone_windows
+from . import garde, icone_windows, pdf
+from .protection import check_write
 from . import donnees, fenetre, maj, seance
 from .conseils import advice, check
 from .ciblage import conseil
@@ -56,6 +58,8 @@ class Session:
         self.lock = threading.Lock()
         self.output_size = 0
         self.it = Interpreter(write=self.write, read=self.ask)
+        self.it.dialog_hook = self.dialog
+        self.it.notify_hook = lambda spec: self.emit("notice", **spec)
         self.it.cwd = folder
         self.it.on_clc = lambda: self.emit("clc")
         self.it.on_edit = lambda path: self.emit("edit", path=path)
@@ -102,6 +106,14 @@ class Session:
 
     def ask(self, prompt):
         self.emit("input", prompt=prompt)
+        return self.wait_answer()
+
+    def dialog(self, spec):
+        """Boîte de dialogue d'un script (inputdlg, questdlg…) : la fenêtre répond en texte JSON."""
+        self.emit("dialog", **spec)
+        return self.wait_answer()
+
+    def wait_answer(self):
         while True:
             if self.it.stop:
                 raise KeyboardInterrupt
@@ -455,6 +467,13 @@ class Session:
             if os.path.getsize(path) > 2_000_000:
                 raise ValueError("Fichier trop volumineux (plus de 2 Mo).")
             return {"path": path, "content": read_text(path)}
+        if name == "doc_pdf":
+            titre = re.sub(r'[^\w .\-]+', " ", str(d.get("title", ""))).strip()[:60] or "Documentation"
+            chemin = os.path.join(it.cwd, f"MiniLab - {titre}.pdf")
+            check_write(chemin)
+            blocs = [(str(s), str(t)) for s, t in d.get("blocks", [])][:4000]
+            pdf.ecrire(chemin, blocs)
+            return {"path": chemin}
         if name == "save":
             path = self.path(d["path"])
             if not path.lower().endswith(".m"):

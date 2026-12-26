@@ -1,12 +1,16 @@
 {
-  "version": "1.3.4",
-  "notes": "Compatibilité Matlab élargie (près de 150 fonctions), protection renforcée contre les scripts malveillants",
-  "changes": [
-    "[nouveau] Près de 150 fonctions Matlab : statistiques glissantes, valeurs manquantes et aberrantes, lois de probabilité, trigonométrie, fonctions spéciales, matrices, texte (split, join, replace, compose), JSON, archives zip et vérifications mustBe…, chacune avec sa fiche.",
-    "[nouveau] Surfaces : peaks, sphere, cylinder, ellipsoid et polyarea.",
-    "[corrigé] Graphiques : bar et barh acceptent une matrice (barres groupées ou empilées), comme Matlab ; quiver dessine en bleu.",
-    "[corrigé] Sécurité : un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.",
-    "[corrigé] Installateurs : les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
-    "[amélioré] Interface : arrondis et tailles de texte harmonisés."
-  ]
+ "version": "1.3.4",
+ "notes": "Compatibilité Matlab élargie (plus de 250 fonctions), boîtes de dialogue, export PDF réparé, démarrage plus léger",
+ "changes": [
+  "[nouveau] Boîtes de dialogue des scripts : inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
+  "[nouveau] Plus de 100 fonctions de plus : matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.",
+  "[corrigé] Documentation : « Exporter en PDF » crée directement le fichier dans le dossier courant.",
+  "[corrigé] Démarrage : environ 25 Mo de mémoire en moins.",
+  "[nouveau] Près de 150 fonctions Matlab : statistiques glissantes, valeurs manquantes et aberrantes, lois de probabilité, trigonométrie, fonctions spéciales, matrices, texte (split, join, replace, compose), JSON, archives zip et vérifications mustBe…, chacune avec sa fiche.",
+  "[nouveau] Surfaces : peaks, sphere, cylinder, ellipsoid et polyarea.",
+  "[corrigé] Graphiques : bar et barh acceptent une matrice (barres groupées ou empilées), comme Matlab ; quiver dessine en bleu.",
+  "[corrigé] Sécurité : un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.",
+  "[corrigé] Installateurs : les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
+  "[amélioré] Interface : arrondis et tailles de texte harmonisés."
+ ]
 }

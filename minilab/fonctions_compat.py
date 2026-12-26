@@ -8,7 +8,7 @@ import uuid
 import zipfile
 
 import numpy as np
-from scipy import linalg, special
+from .paresseux import linalg, special
 
 from .analyse import MError
 from .protection import check_write
