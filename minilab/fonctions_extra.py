@@ -8,6 +8,7 @@ import time
 
 import numpy as np
 
+from . import pdf
 from .analyse import MError
 from .protection import check_write
 from .valeurs import (Char, Cell, Struct, Func, MapObj, num, numeric, size_of, scalar, integer, text_of, display, is_int)
@@ -961,7 +962,10 @@ def save_figure(it, path, kind=None):
         return
     check_write(full)
     fig.tight_layout()
-    fig.savefig(full, format=ext)
+    try:
+        pdf.enregistrer(fig, full, ext, "figure")
+    except ValueError as e:
+        raise MError(str(e))
     it.write(f"Figure enregistrée : {path}\n")
 
 

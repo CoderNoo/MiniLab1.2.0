@@ -2088,6 +2088,9 @@ window.ENGLISH = {
 "Plus de 100 fonctions de plus": "Over 100 more functions",
 "matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.": "sparse matrices (stored in full), iterative solvers, residues, geometry, 3D plots, charts, color scales and tick labels.",
 "« Exporter en PDF » crée directement le fichier dans le dossier courant.": "“Export as PDF” now creates the file directly in the current folder.",
+"Export PDF : fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.": "PDF export: now also works on installer-based copies, for documentation and figures.",
+"fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.": "now also works on installer-based copies, for documentation and figures.",
+"Export PDF": "PDF export",
 "Démarrage": "Startup",
 "environ 25 Mo de mémoire en moins.": "about 25 MB less memory."
 };

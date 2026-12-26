@@ -445,7 +445,7 @@ class Session:
                 raise ValueError("Format inconnu : choisissez PNG, SVG ou PDF.")
             import io
             buf = io.BytesIO()
-            fig.savefig(buf, format=fmt, dpi=max(50, min(600, int(d.get("dpi", 200)))))
+            pdf.enregistrer(fig, buf, fmt, max(50, min(600, int(d.get("dpi", 200)))))
             return {"data": base64.b64encode(buf.getvalue()).decode(), "mime": {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}[fmt]}
         if name == "figclose":
             self.it.figures.close(int(d["number"]))
