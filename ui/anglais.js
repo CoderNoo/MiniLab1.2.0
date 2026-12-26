@@ -2082,5 +2082,12 @@ window.ENGLISH = {
 "Plus de 100 fonctions de plus : matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.": "Over 100 more functions: sparse matrices (stored in full), iterative solvers, residues, geometry, 3D plots, charts, color scales and tick labels.",
 "Documentation : « Exporter en PDF » crée directement le fichier dans le dossier courant.": "Documentation: “Export as PDF” now creates the file directly in the current folder.",
 "Démarrage : environ 25 Mo de mémoire en moins.": "Startup: about 25 MB less memory.",
-"Compatibilité Matlab élargie (plus de 250 fonctions), boîtes de dialogue, export PDF réparé, démarrage plus léger": "Much wider Matlab compatibility (over 250 functions), dialog boxes, PDF export fixed, lighter startup"
+"Compatibilité Matlab élargie (plus de 250 fonctions), boîtes de dialogue, export PDF réparé, démarrage plus léger": "Much wider Matlab compatibility (over 250 functions), dialog boxes, PDF export fixed, lighter startup",
+"Boîtes de dialogue des scripts": "Script dialog boxes",
+"inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.": "inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
+"Plus de 100 fonctions de plus": "Over 100 more functions",
+"matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.": "sparse matrices (stored in full), iterative solvers, residues, geometry, 3D plots, charts, color scales and tick labels.",
+"« Exporter en PDF » crée directement le fichier dans le dossier courant.": "“Export as PDF” now creates the file directly in the current folder.",
+"Démarrage": "Startup",
+"environ 25 Mo de mémoire en moins.": "about 25 MB less memory."
 };
