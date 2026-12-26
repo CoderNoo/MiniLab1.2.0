@@ -70,7 +70,7 @@ OFFICIAL = ("https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/",
 def official_file(manifest_url, file_url):
     if manifest_url.startswith("http://127.0.0.1:"):          # essais
         return file_url.startswith(manifest_url.rsplit("/", 1)[0] + "/")
-    bases = OFFICIAL + ((signature.mirror().rsplit("/", 1)[0] + "/",) if signature.mirror() else ())
+    bases = OFFICIAL + tuple(u.rsplit("/", 1)[0] + "/" for u in fallbacks())
     return file_url.startswith(bases) and "/../" not in file_url and "%2e" not in file_url.lower()
 
 
@@ -79,9 +79,17 @@ def official_redirect(url, final):
     if url.startswith("http://127.0.0.1:"):
         return final.startswith("http://127.0.0.1:")
     host = urlparse(final).hostname or ""
-    repli = urlparse(signature.mirror() or "").hostname
-    return final.startswith("https://") and (host == "github.com" or host.endswith(".githubusercontent.com")
-                                              or (repli is not None and (host == repli or host.endswith("." + repli))))
+    if host == "github.com" or host.endswith(".githubusercontent.com"):
+        return final.startswith("https://")
+    replis = [urlparse(u).hostname for u in fallbacks()]
+    return final.startswith("https://") and any(host == r or host.endswith("." + r) for r in replis)
+
+
+def fallbacks():
+    """Adresses de secours : celle annoncée et signée par la clé de secours, puis le site intégré à MiniLab.
+    Sans vérification de signature active, aucune adresse intégrée n'est acceptée."""
+    found = [signature.mirror(), donnees.MIRROR_URL if signature.enabled() else None]
+    return [u for u in found if u]
 
 
 GHOST = False          # mode fantôme : aucune connexion, quoi qu'il arrive (réglé par le serveur)
@@ -131,18 +139,24 @@ def download(url, step=None, limit=MAX_SIZE):
 
 
 def fetch_manifest(url):
-    """Lit le fichier de description ; en cas de panne du site officiel, essaie l'adresse de repli signée (si connue)."""
-    try:
-        info = json.loads(download(url).decode("utf-8-sig"))
-    except ValueError as first:
-        backup = signature.mirror()
-        if not backup or backup == url:
+    """Lit le fichier de description ; si l'adresse officielle ne répond plus, essaie les adresses de secours.
+    La signature de l'auteur est exigée quelle que soit la voie : un site de secours détourné ne peut rien faire installer."""
+    official = url == donnees.UPDATE_URL
+    failure = None
+    for address in [url] + [u for u in (fallbacks() if official else [signature.mirror()]) if u and u != url]:
+        try:
+            info = json.loads(download(address).decode("utf-8-sig"))
+            if not isinstance(info, dict):
+                raise ValueError("Fichier de description illisible.")
+            signature.check_manifest(info)
+        except GhostMode:
             raise
-        url = backup
-        info = json.loads(download(url).decode("utf-8-sig"))
-    signature.check_manifest(info)
-    info["_signee"] = signature.enabled()
-    return url, info
+        except (ValueError, KeyError) as e:
+            failure = failure or e                         # le message de la voie principale est le plus utile
+            continue
+        info["_signee"] = signature.enabled()
+        return address, info
+    raise failure if isinstance(failure, ValueError) else ValueError("Fichier de description incomplet.")
 
 
 def check(url):

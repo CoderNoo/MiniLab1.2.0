@@ -59,6 +59,8 @@ def friendly_error(name, exc, args=()):
     if isinstance(exc, (AttributeError, TypeError)) and kinds:
         return f"{who} n'accepte pas ces types d'arguments ({kinds}). Tapez help {name} pour voir l'usage." if name else \
             f"{who} n'est pas possible avec ces types de valeurs."
+    from . import rapports                                  # cas non prévu : probablement un défaut de MiniLab
+    rapports.capturer(exc, "fonction")
     if name:
         return f"{who} : arguments invalides. Tapez help {name} pour voir l'usage."
     return "Cette opération n'est pas possible avec ces valeurs."

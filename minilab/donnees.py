@@ -5,6 +5,7 @@ import threading
 
 LOCK = threading.RLock()
 UPDATE_URL = "https://raw.githubusercontent.com/CoderNoo/MiniLab1.2.0/main/manifest.json"
+MIRROR_URL = "https://minilab-opal.vercel.app/manifest.json"     # seconde voie, si GitHub ne répond plus
 
 
 def folder():
@@ -22,7 +23,7 @@ DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": T
             "historique": True, "maj_url": UPDATE_URL, "maj_auto": True, "dossier": "",
             "verification": True, "rouvrir": True, "variables": True, "schema": 2,
             "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False,
-            "ouverture": "meme", "fenetre_lancement": "derniere", "limite_temps": 0, "examen": False, "economie_memoire": True,
+            "ouverture": "meme", "fenetre_lancement": "derniere", "limite_temps": 0, "examen": False, "economie_memoire": True, "rapports": "demander",
             "animations": True, "densite": "confortable", "tabulation": 4, "barre_etat": True}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
 
 

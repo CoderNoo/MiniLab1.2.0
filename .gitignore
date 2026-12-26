@@ -6,3 +6,4 @@ build/
 *.spec
 site-pret/
 site-genere/
+node_modules/

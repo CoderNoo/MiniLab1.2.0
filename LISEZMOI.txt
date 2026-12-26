@@ -40,9 +40,9 @@ MISES À JOUR
 
 VOS DONNÉES
  Réglages, historique, brouillons : %APPDATA%\MiniLab, sur chaque PC uniquement.
- MiniLab n'est relié ni à Claude ni à vos conversations, et n'envoie rien. Son seul
- accès à Internet est le téléchargement des mises à jour, et seulement si vous avez
- indiqué une adresse (le serveur voit alors votre adresse IP, comme tout site web).
+ MiniLab n'est relié ni à Claude ni à vos conversations. Ses accès à Internet : les mises à
+ jour et, avec votre accord, les rapports de panne (le serveur voit alors votre adresse IP,
+ comme tout site web).
  Ce que vous joignez vous-même à une conversation avec Claude (code, captures) y est
  en revanche visible : retirez-en les informations personnelles. Ne publiez jamais vos
  fichiers personnels dans le dépôt des mises à jour.
@@ -91,10 +91,9 @@ NOUVEAUTÉS 1.2.3
  Progression des mises à jour ; rapport d'erreur anonymisé ; icône multi-tailles.
 
 CONFIDENTIALITÉ
- MiniLab n'envoie ni fichiers, ni statistiques, ni rapports. Sa seule communication externe est la
- recherche de mise à jour (désactivable dans les paramètres) ; l'hébergeur (GitHub) voit alors
- votre adresse IP. Le rapport d'erreur reste sur le PC tant que vous ne le copiez pas vous-même ;
- relisez-le avant de le partager.
+ MiniLab n'envoie ni vos fichiers, ni vos programmes, ni statistiques. Il recherche les mises à jour
+ (désactivable ; GitHub, ou le site de MiniLab en secours) et, seulement avec votre accord, envoie
+ des rapports de panne sans donnée personnelle. L'hébergeur voit alors votre adresse IP.
  Confirmation avant écrasement ; mises à jour du dépôt officiel seulement ; tests : python tests/test_regression.py
 
 NOUVEAUTÉS 1.2.4

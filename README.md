@@ -43,7 +43,8 @@ Le dépôt doit rester public et garder son nom : les copies installées viennen
 ## Vos données
 
 Réglages, historique et fichiers non enregistrés restent sur votre ordinateur. MiniLab n'envoie ni
-fichiers ni informations ; la recherche de mise à jour contacte seulement GitHub.
+fichiers ni programmes. Connexions : la recherche de mise à jour (GitHub, ou le site en secours) et, avec votre accord
+seulement, les rapports de panne ([détails](docs/CONFIDENTIALITE.md)).
 
 ## Licence
 

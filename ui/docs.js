@@ -125,7 +125,7 @@
       ["MiniLab fonctionne hors ligne. Il ne contacte Internet que pour chercher et télécharger ses mises à jour sur son dépôt officiel.", "MiniLab works offline. It only uses the Internet to look for and download its updates from its official repository."],
       ["Vos fichiers, paramètres, historique et notifications restent sur votre ordinateur.", "Your files, settings, history and notifications stay on your computer."],
       ["Depuis la version 1.2.8, chaque mise à jour en ligne est signée par l'auteur : MiniLab vérifie la signature avant d'installer et refuse tout fichier non signé ou modifié. Une mise à jour défaillante est annulée toute seule : MiniLab revient à la version qui fonctionnait.", "Since version 1.2.8, every online update is signed by the author: MiniLab checks the signature before installing and refuses any unsigned or modified file. A faulty update is cancelled automatically: MiniLab goes back to the version that worked."],
-      ["Aucune donnée personnelle n'est envoyée. Un rapport d'erreur n'est partagé que si vous le copiez vous-même, après anonymisation.", "No personal data is sent. An error report is only shared if you copy it yourself, after anonymisation."]]]];
+      ["Vos programmes et fichiers ne sont jamais envoyés. Un rapport de panne de MiniLab ne part qu'avec votre accord, et la fenêtre montre son contenu exact.", "Your programs and files are never sent. A MiniLab crash report is only sent with your consent, and the window shows its exact content."]]]];
 
   let box = null, current = {chapter: 0}, query = "";
   const L = (fr, en) => I18N.lang === "en" ? en : fr;

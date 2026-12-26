@@ -5,7 +5,8 @@ try { sessionStorage.setItem("jeton", token); } catch (e) {}
 
 const windowId = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const windowErrors = [];
-addEventListener("error", e => { windowErrors.push(`${e.message} (ligne ${e.lineno})`); surprise(); });
+addEventListener("error", e => { windowErrors.push(`${e.message} (ligne ${e.lineno})`); surprise();
+  if (e.filename) api("jserror", {genre: e.error && e.error.name || "Erreur", fichier: e.filename, ligne: e.lineno}).catch(() => {}); });
 addEventListener("unhandledrejection", e => { windowErrors.push(String(e.reason && e.reason.message || e.reason)); surprise(); });
 /* Filet de sécurité : un problème imprévu de l'interface ne passe jamais en silence, et le travail reste intact. */
 let lastSurprise = 0;
@@ -459,6 +460,7 @@ function handle(ev) {
   else if (ev.type === "input") { awaiting = true; $("prompt").textContent = ev.prompt || "? "; $("status").textContent = "En attente d'une saisie"; cmd.focus(); }
   else if (ev.type === "dialog") window.scriptDialog(ev);
   else if (ev.type === "notice") window.scriptNotice(ev);
+  else if (ev.type === "report") setTimeout(offerReports, 1500);
   else if (ev.type === "error") {
     showError(ev);
   }
@@ -531,7 +533,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
   return new Promise(done => {
     const finish = v => { d.close(); done(v); };
     const actions = el("div", {className: "actions"}, ...buttons.map(([label, value]) => el("button", {textContent: label,
-      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation"].includes(label) ? "" : "primary",
+      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation", "Ne pas envoyer"].includes(label) ? "" : "primary",
       onclick: () => finish(typeof value === "function" ? value() : value)})));
     const tile = el("span", {className: "sheet-icon"});
     tile.innerHTML = mlHTML(window.MiniIcons ? window.MiniIcons.byEmoji(icon, 22) : "");
@@ -1152,6 +1154,37 @@ async function errorReport() {
     info.textContent = "Rapport copié.";
   };
 }
+/* Rapports de panne : rien ne part sans accord ; la fenêtre montre exactement ce qui serait envoyé. */
+const reportView = list => el("div", {}, ...list.map(r => el("details", {},
+  el("summary", {textContent: `${r.date} · ${r.rapport.genre}` + (r.rapport.cadres.length ? ` · ${r.rapport.cadres.at(-1).fichier}, ligne ${r.rapport.cadres.at(-1).ligne}` : "") + (r.fois > 1 ? ` · ×${r.fois}` : "")}),
+  el("pre", {className: "report", textContent: r.rapport.cadres.map((c, i) => `${c.fichier}:${c.ligne}  ${r.lignes[i] || ""}`).join("\n")}),
+  el("small", {textContent: "Contenu exact qui serait envoyé :"}),
+  el("pre", {className: "report", textContent: JSON.stringify(r.rapport, null, 1)}))));
+let askedReports = false;
+async function offerReports() {
+  if (settings.fantome || settings.examen || settings.rapports === "jamais" || !navigator.onLine || quitting) return;
+  if (settings.rapports === "toujours") return void api("reports", {action: "auto"}).catch(() => {});
+  if (askedReports || busy || $("dlg").open) return;          // on ne coupe ni un calcul ni une autre fenêtre ; une seule demande par séance
+  const r = await api("reports").catch(() => null);
+  if (!r || !r.pending || r.blocked) return;
+  askedReports = true;
+  const answer = await sheet("🛈", "MiniLab a rencontré un problème", "Voulez-vous envoyer le rapport à l'auteur ?",
+    el("div", {}, el("p", {textContent: "Il contient l'endroit du code de MiniLab en cause, la version et le système. Aucun programme, fichier, nom de variable ni nom d'utilisateur."}),
+      reportView(r.reports.filter(x => x.etat === "attente"))),
+    [["Plus tard", "later"], ["Ne pas envoyer", "no"], ["Toujours envoyer", "always"], ["Envoyer", "yes"]]);
+  if (answer === "no") return void api("reports", {action: "refuse"});
+  if (answer === "always") settings = (await api("settings", {settings: {...settings, rapports: "toujours"}})).settings;
+  if (answer === "always" || answer === "yes") {
+    const sent = (await api("reports", {action: "send"})).sent;
+    message("🛈", "Rapport", sent ? "Rapport envoyé. Merci." : "Envoi impossible pour le moment : le rapport reste sur votre ordinateur.");
+  }
+}
+async function showReports() {
+  const r = await api("reports");
+  const answer = await sheet("🛈", "Rapports de problème", r.reports.length ? "Gardés sur cet ordinateur" : "Aucun problème enregistré",
+    reportView(r.reports), r.reports.length ? [["Fermer", null], ["Tout effacer", "delete"]] : [["Fermer", null]]);
+  if (answer === "delete") await api("reports", {action: "delete"});
+}
 function openSettings(startTab = 0) {
   const select = (value, options) => { const s = el("select", {}, ...options.map(([v, t]) => el("option", {value: v, textContent: t}))); s.value = value; return s; };
   const check = key => el("input", {type: "checkbox", checked: settings[key]});
@@ -1161,6 +1194,7 @@ function openSettings(startTab = 0) {
     format: select(settings.format, [["short", "short (4 décimales)"], ["long", "long (15 décimales)"]]),
     langue: select(settings.langue, [["auto", "Automatique (langue du système)"], ["fr", "Français"], ["en", "English"]]),
     fantome: check("fantome"),
+    rapports: select(settings.rapports, [["demander", "Me demander à chaque fois"], ["toujours", "Toujours envoyer"], ["jamais", "Ne jamais envoyer"]]),
     economie_memoire: check("economie_memoire"),
     densite: select(settings.densite, [["confortable", "Confortable"], ["compact", "Compact"]]),
     animations: check("animations"), barre_etat: check("barre_etat"),
@@ -1271,8 +1305,10 @@ function openSettings(startTab = 0) {
         button("Revenir à la version d'origine", async () => { await api("update_restore"); info.textContent = "Fait. Fermez puis rouvrez MiniLab."; }), file)]],
     ["Extensions", [extBox]],
     ["Confidentialité", [
-      el("p", {textContent: "MiniLab n'envoie jamais vos programmes, vos fichiers ni aucune information personnelle. Sa seule connexion est la recherche des mises à jour sur la page officielle."}),
+      el("p", {textContent: "MiniLab n'envoie jamais vos programmes, vos fichiers ni aucune information personnelle. Ses seules connexions : la recherche des mises à jour, et les rapports de panne si vous les acceptez."}),
       row("Mode fantôme", f.fantome, "Coupe tout contact : aucune vérification ni téléchargement, même connecté à Internet"),
+      row("Rapports de panne", f.rapports, "Uniquement les défauts de MiniLab, pas les erreurs de vos programmes"),
+      el("div", {className: "buttons"}, el("button", {textContent: "Voir les rapports", onclick: showReports})),
       el("p", {className: "badge", textContent: "Le fonctionnement local (calculs, graphiques, fichiers) n'est jamais affecté."}),
       el("small", {textContent: "En mode fantôme, vous pouvez toujours installer une mise à jour reçue à la main (fichier .zip) depuis la page Mises à jour."})]],
     ["Réinitialiser", [el("p", {textContent: "Choisissez ce qu'il faut réinitialiser :"}),
@@ -1822,7 +1858,8 @@ addEventListener("pagehide", () => {
   fetch("/api/bye", {method: "POST", keepalive: true, headers, body: "{}"}).catch(() => {});
 });
 const autoCheck = atOpen => { if (settings.maj_url && settings.maj_auto && !settings.fantome && navigator.onLine && !quitting) checkUpdate(true, atOpen === true); };
-addEventListener("online", () => autoCheck());
+addEventListener("online", () => { autoCheck(); offerReports(); });
+setTimeout(() => offerReports(), 8000);
 setInterval(() => autoCheck(), 6 * 3600 * 1000);
 
 // l'écran de chargement reste au moins un court instant, pour éviter un simple clignotement

@@ -25,7 +25,7 @@ from .fiches_plus import CATEGORY_NOTES
 from .sorties import SORTIES
 from . import garde, icone_windows, pdf
 from .protection import check_write
-from . import donnees, fenetre, maj, seance
+from . import donnees, fenetre, maj, rapports, seance
 from .conseils import advice, check
 from .ciblage import conseil
 from .analyse import MError, KEYWORDS, parse
@@ -83,6 +83,7 @@ class Session:
         donnees.drop_obsolete()
         if not self.settings["historique"]:
             donnees.forget_history()
+        rapports.PREVENIR[:] = [lambda: self.emit("report")]
         self.client = ""                       # fenêtre active (une seule à la fois)
         self.server = self.restart = None
         if self.settings["rouvrir"]:
@@ -243,6 +244,7 @@ class Session:
         except Exception as e:
             traceback.print_exc()
             seance.note(traceback.format_exc())
+            rapports.capturer(e)
             self.emit("error", message=f"Erreur interne de MiniLab (ce n'est pas une faute de votre programme) : {type(e).__name__}: {e}. "
                       "Votre travail est conservé. Vous pouvez continuer ; si cela se reproduit, copiez le rapport d'erreur (Aide).", file=None, line=None,
                       advice="Relancez la ligne seule dans la fenêtre de commande pour savoir si elle est en cause, puis copiez le rapport (Aide) pour le signaler.")
@@ -432,6 +434,21 @@ class Session:
             kind = "dir" if os.path.isdir(path) else "file" if os.path.isfile(path) else "none"
             return {"path": path, "kind": kind, "parent": os.path.dirname(path),
                     "parent_ok": os.path.isdir(os.path.dirname(path))}
+        if name == "jserror":
+            rapports.capturer_fenetre(d.get("genre", ""), d.get("fichier", ""), d.get("ligne", 0))
+            return {"ok": True}
+        if name == "reports":                   # rapports de panne : ce qui est gardé, et ce qui serait envoyé
+            interdit = bool(self.settings["fantome"] or self.it.exam)
+            action = d.get("action")
+            if action == "delete":
+                rapports.effacer()
+            elif action == "refuse":
+                rapports.marquer([r["rapport"]["empreinte"] for r in rapports.en_attente()], "refuse")
+            sent = 0
+            if action == "send" or (action == "auto" and self.settings["rapports"] == "toujours"):
+                sent = rapports.envoyer(interdit)
+            return {"reports": rapports.apercu(), "mode": self.settings["rapports"], "blocked": interdit,
+                    "pending": len(rapports.en_attente()), "sent": sent, "address": rapports.adresse()}
         if name == "mkdir":
             path = self.path(d["name"], d["folder"])
             os.makedirs(path, exist_ok=False)
@@ -845,6 +862,7 @@ def make_server(files=(), port=0):
             if not alive and "--sans-fenetre" not in sys.argv:       # aucune fenêtre ouverte : on en ouvre une (position mémorisée)
                 alive = start_window(url, 0)
             return AlreadyRunning(alive), url
+    rapports.installer()                          # pannes en arrière-plan, et arrêt brutal de la séance précédente
     session = Session(work_folder(donnees.settings()))
     session.secondary = secondary
     refresh_association()
@@ -934,6 +952,7 @@ def make_server(files=(), port=0):
             except Exception as e:
                 if not isinstance(e, (ValueError, OSError)):
                     seance.note(traceback.format_exc())
+                    rapports.capturer(e, "requete")
                 result = {"error": str(e)}
             self.send(200, json.dumps(result).encode())
 

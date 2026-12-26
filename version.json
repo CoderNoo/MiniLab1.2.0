@@ -5,6 +5,8 @@
   "[nouveau] Boîtes de dialogue des scripts : inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
   "[nouveau] Plus de 100 fonctions de plus : matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.",
   "[corrigé] Documentation : « Exporter en PDF » crée directement le fichier dans le dossier courant.",
+  "[nouveau] Rapports de panne : si MiniLab tombe en panne, un rapport sans donnée personnelle peut être envoyé à l'auteur, seulement avec votre accord.",
+  "[nouveau] Mises à jour : une seconde voie prend le relais si GitHub ne répond pas, avec la même signature exigée.",
   "[corrigé] Export PDF : fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.",
   "[corrigé] Démarrage : environ 25 Mo de mémoire en moins.",
   "[nouveau] Près de 150 fonctions Matlab : statistiques glissantes, valeurs manquantes et aberrantes, lois de probabilité, trigonométrie, fonctions spéciales, matrices, texte (split, join, replace, compose), JSON, archives zip et vérifications mustBe…, chacune avec sa fiche.",
