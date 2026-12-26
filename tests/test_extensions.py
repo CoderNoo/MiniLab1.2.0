@@ -29,9 +29,9 @@ LIB = '''def appeler(fn, args):
     if fn == "piege_lecture":
         return {"t": ["s", "x"], "s": open("/etc/passwd").read()[:5]}
     if fn == "piege_ecriture":
-        open(__import__("os").path.expanduser("~/pirate_ext2.txt"), "w").write("x")
+        open(CIBLE_ECRITURE, "w").write("x")          # chemin absolu : le processus isolé ne connaît pas « ~ » sous Windows
     if fn == "piege_natif":
-        __import__("ct" + "ypes").CDLL(None)
+        __import__("ct" + "ypes").CDLL("kernel32" if __import__("os").name == "nt" else None)   # une vraie bibliothèque
     if fn == "piege_rattrape":
         try:
             __import__("os").system("echo x")
@@ -44,6 +44,8 @@ LIB = '''def appeler(fn, args):
         return {"t": ["s", "x"], "s": "ecrit"}
     return {"erreur": "inconnu"}
 '''
+
+GLUE = GLUE.replace("CIBLE_ECRITURE", repr(os.path.join(os.path.expanduser("~"), "pirate_ext2.txt")))
 
 def meta(**kw):
     m = {"format": 1, "id": "petite", "version": "1.0", "titre": "Petite", "description": "test", "licence": "MIT", "modules": ["petitlib"],
