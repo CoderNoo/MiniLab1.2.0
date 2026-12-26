@@ -2091,6 +2091,7 @@ window.ENGLISH = {
 "Export PDF : fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.": "PDF export: now also works on installer-based copies, for documentation and figures.",
 "fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.": "now also works on installer-based copies, for documentation and figures.",
 "Export PDF": "PDF export",
+"Signal et automatique, plus de 300 fonctions Matlab ajoutées, boîtes de dialogue, rapports de panne avec accord": "Signal and control, over 300 new Matlab functions, dialog boxes, crash reports with your consent",
 "Signal et automatique : tf, step, bode, margin, feedback, lsim, butter, fir1, filtfilt, freqz, pwelch, findpeaks et une cinquantaine d'autres fonctions, sans rien télécharger.": "Signal and control: tf, step, bode, margin, feedback, lsim, butter, fir1, filtfilt, freqz, pwelch, findpeaks and about fifty more functions, with nothing to download.",
 "tf, step, bode, margin, feedback, lsim, butter, fir1, filtfilt, freqz, pwelch, findpeaks et une cinquantaine d'autres fonctions, sans rien télécharger.": "tf, step, bode, margin, feedback, lsim, butter, fir1, filtfilt, freqz, pwelch, findpeaks and about fifty more functions, with nothing to download.",
 "Signal et automatique": "Signal and control",

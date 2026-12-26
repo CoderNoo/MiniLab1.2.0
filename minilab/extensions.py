@@ -45,8 +45,9 @@ REVOQUEES = set()                   # empreintes d'archives retirées par l'aute
 CONNUES = {
     "symbolique": {
         "titre": "Calcul symbolique",
-        "description": "Dérivées, intégrales, équations et simplifications exactes (syms, diff, int, solve, simplify, expand, factor, subs, limit).",
-        "fonctions": ["syms", "sym", "int", "solve", "simplify", "expand", "subs", "limit"],
+        "description": "Dérivées, intégrales, équations et simplifications exactes (syms, diff, int, solve, taylor, laplace, ilaplace, symsum, partfrac, simplify…).",
+        "fonctions": ["syms", "sym", "int", "solve", "simplify", "expand", "subs", "limit",
+                      "taylor", "laplace", "ilaplace", "symsum", "partfrac", "collect", "vpasolve"],
         "surcharges": ["diff", "factor", "double", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "log", "sqrt", "abs"],
         "taille_mo": 4,
         "fichier": "extensions/symbolique.json",
@@ -510,7 +511,7 @@ def quarantaine(ext_id, raison):
 
 # ---------------------------------------------------------------- arbres de données (seul langage échangé)
 TAGS = {"s", "i", "q", "f", "c", "+", "*", "^", "fn", "=", "l"}
-FONCTIONS_ARBRE = {"sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "log", "abs", "erf", "erfc"}
+FONCTIONS_ARBRE = {"sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "log", "abs", "erf", "erfc", "heaviside", "dirac"}
 CONSTANTES = {"pi", "E", "I", "oo"}
 NOM_SYMBOLE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,30}")
 ENTIER = re.compile(r"-?[0-9]{1,400}")

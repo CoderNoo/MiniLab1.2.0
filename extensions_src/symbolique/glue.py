@@ -4,9 +4,10 @@ import operator
 import sympy as sp
 
 FONCTIONS = {"sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "asin": sp.asin, "acos": sp.acos, "atan": sp.atan,
-             "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "exp": sp.exp, "log": sp.log, "abs": sp.Abs, "erf": sp.erf, "erfc": sp.erfc}
+             "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "exp": sp.exp, "log": sp.log, "abs": sp.Abs, "erf": sp.erf, "erfc": sp.erfc,
+             "heaviside": sp.Heaviside, "dirac": sp.DiracDelta}
 NOMS_SORTIE = {sp.sin: "sin", sp.cos: "cos", sp.tan: "tan", sp.asin: "asin", sp.acos: "acos", sp.atan: "atan", sp.sinh: "sinh",
-               sp.cosh: "cosh", sp.tanh: "tanh", sp.exp: "exp", sp.log: "log", sp.Abs: "abs", sp.erf: "erf", sp.erfc: "erfc"}
+               sp.cosh: "cosh", sp.tanh: "tanh", sp.exp: "exp", sp.log: "log", sp.Abs: "abs", sp.erf: "erf", sp.erfc: "erfc", sp.Heaviside: "heaviside", sp.DiracDelta: "dirac"}
 CONSTANTES = {"pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo}
 NOM = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,30}")
 
@@ -150,4 +151,48 @@ def appeler(fn, args):
         if v.imag != 0:
             raise ValueError("double : le résultat est complexe, MiniLab ne le convertit pas encore.")
         return {"nombre": v.real}
+    if fn == "taylor" and 1 <= len(a) <= 4:
+        x = un_symbole(a, 1, "taylor")
+        point = a[2] if len(a) > 2 else sp.Integer(0)
+        ordre = int(a[3]) if len(a) > 3 else 6                 # comme Matlab : 6 termes, jusqu'au degré 5
+        if not 1 <= ordre <= 30:
+            raise ValueError("taylor : l'ordre doit être entre 1 et 30.")
+        return sortie(sp.series(a[0], x, point, ordre).removeO())
+    if fn == "laplace" and 1 <= len(a) <= 3:
+        t = a[1] if len(a) > 1 else (sp.Symbol("t") if sp.Symbol("t") in a[0].free_symbols else un_symbole(a, 1, "laplace"))
+        s = a[2] if len(a) > 2 else sp.Symbol("s")
+        positif = sp.Symbol("tau", positive=True)
+        res = sp.laplace_transform(a[0].subs(t, positif), positif, s, noconds=True)
+        if res.has(sp.LaplaceTransform):
+            raise ValueError("laplace : pas de transformée connue pour cette expression.")
+        return sortie(res)
+    if fn == "ilaplace" and 1 <= len(a) <= 3:
+        s = a[1] if len(a) > 1 else (sp.Symbol("s") if sp.Symbol("s") in a[0].free_symbols else un_symbole(a, 1, "ilaplace"))
+        t = a[2] if len(a) > 2 else sp.Symbol("t")
+        positif = sp.Symbol(t.name, positive=True)              # t > 0 : la solution causale, sans échelon à écrire
+        res = sp.inverse_laplace_transform(a[0], s, positif)
+        if res.has(sp.InverseLaplaceTransform):
+            raise ValueError("ilaplace : pas de transformée inverse connue pour cette expression.")
+        return sortie(res.subs(positif, t))
+    if fn == "symsum" and len(a) in (3, 4):
+        k = a[1] if len(a) == 4 else un_symbole(a[:1], 1, "symsum")
+        res = sp.summation(a[0], (k, a[-2], a[-1]))
+        if res.has(sp.Sum):
+            raise ValueError("symsum : cette somme n'a pas d'expression exacte simple.")
+        return sortie(res)
+    if fn == "partfrac" and len(a) in (1, 2):
+        return sortie(sp.apart(a[0], un_symbole(a, 1, "partfrac")))
+    if fn == "collect" and len(a) == 2:
+        return sortie(sp.collect(sp.expand(a[0]), a[1]))
+    if fn == "vpasolve" and 1 <= len(a) <= 3:
+        eq = a[0].lhs - a[0].rhs if isinstance(a[0], sp.Equality) else a[0]
+        x = un_symbole([eq] + a[1:2], 1, "vpasolve")
+        if len(a) > 2:
+            res = [sp.nsolve(eq, x, a[2])]
+        elif eq.is_polynomial(x):
+            res = sp.Poly(eq, x).nroots()
+        else:
+            res = [sp.nsolve(eq, x, 1)]
+        res = [sp.Float(r, 15) if r.is_real else r.evalf(15) for r in res]
+        return sortie(res if len(res) != 1 else res[0])
     raise ValueError(f"{fn} : appel non pris en charge.")

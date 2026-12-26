@@ -18,7 +18,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RACINE)
 from minilab import extensions  # noqa: E402
 
-ID, VERSION = "symbolique", "1.0"
+ID, VERSION = "symbolique", "1.1"
 # Parties de SymPy qui ne servent pas au calcul de MiniLab (tests, essais de vitesse, compilation, logiciels externes, graphiques 3D…).
 EXCLUS = ("/tests/", "/testing/", "/benchmarks/", "sympy/parsing/autolev/", "sympy/parsing/latex/", "sympy/parsing/c/", "sympy/parsing/fortran/",
           "sympy/utilities/_compilation/", "sympy/utilities/autowrap", "sympy/physics/", "sympy/diffgeom/", "sympy/vector/", "sympy/categories/",
@@ -54,7 +54,7 @@ def main(roues, sortie):
     meta = {"format": 1, "id": ID, "version": VERSION, "titre": c["titre"], "description": c["description"],
             "licence": "BSD-3-Clause (SymPy, mpmath)", "modules": ["sympy", "mpmath"], "fonctions": c["fonctions"],
             "surcharges": c["surcharges"], "permissions": {"reseau": False, "fichiers": False, "processus": False},
-            "fichiers": {n: hashlib.sha256(d).hexdigest() for n, d in sorted(fichiers.items())}, "minilab_min": "1.3.3"}
+            "fichiers": {n: hashlib.sha256(d).hexdigest() for n, d in sorted(fichiers.items())}, "minilab_min": "1.3.4"}
     os.makedirs(sortie, exist_ok=True)
     zip_path = os.path.join(sortie, f"MiniLab_ext_{ID}_{VERSION}.zip")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

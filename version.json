@@ -1,6 +1,6 @@
 {
  "version": "1.3.4",
- "notes": "Compatibilité Matlab élargie (plus de 250 fonctions), boîtes de dialogue, export PDF réparé, démarrage plus léger",
+ "notes": "Signal et automatique, plus de 300 fonctions Matlab ajoutées, boîtes de dialogue, rapports de panne avec accord",
  "changes": [
   "[nouveau] Boîtes de dialogue des scripts : inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
   "[nouveau] Plus de 100 fonctions de plus : matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.",
