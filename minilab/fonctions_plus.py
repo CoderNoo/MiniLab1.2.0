@@ -109,7 +109,6 @@ def _isa(it, a, n):
 builtin("isinteger", "isinteger(x)")(lambda it, a, n: bool_(class_of(a[0]) in INTS))
 builtin("isfloat", "isfloat(x)")(lambda it, a, n: bool_(class_of(a[0]) in ("double", "single")))
 builtin("iscellstr", "iscellstr(c)")(lambda it, a, n: bool_(type(a[0]) is Cell and all(isinstance(v, Char) for v in a[0].a.flat)))
-builtin("isobject", "isobject(x)")(lambda it, a, n: bool_(False))
 
 
 # ------------------------------------------------------------------ tableaux

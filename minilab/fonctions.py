@@ -442,14 +442,6 @@ def _sort(it, args, nargout):
     return (Char(out) if isinstance(args[0], Char) else out), num(i + 1)
 
 
-@builtin("unique", "unique(x)", "Valeurs distinctes triées")
-def _unique(it, args, nargout):
-    a = numeric(args[0])
-    u = np.unique(a)
-    out = u.reshape((1, -1) if a.shape[0] == 1 else (-1, 1))
-    return Char(out) if isinstance(args[0], Char) else out
-
-
 @builtin("find", "find(x, n)", "Indices des éléments non nuls")
 def _find(it, args, nargout):
     a = numeric(args[0])
@@ -1062,8 +1054,6 @@ def _error(it, a, n):
 
 builtin("warning", "warning('message')", "Affiche un avertissement")(
     lambda it, a, n: it.write("Attention : " + format_text(text_of(a[0]), a[1:]) + "\n"))
-builtin("nargin", "nargin", "Nombre d'arguments reçus")(lambda it, a, n: num(it.scope.nargin))
-builtin("nargout", "nargout", "Nombre de sorties demandées")(lambda it, a, n: num(it.scope.nargout))
 builtin("clc", "clc", "Efface la fenêtre de commande")(lambda it, a, n: it.on_clc())
 
 
