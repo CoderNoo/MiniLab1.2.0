@@ -62,3 +62,12 @@ Reprendre `FEUILLE_DE_ROUTE.md` à partir du Carnet.
 ## Conformité
 - Faire la recherche de marque sur « MiniLab » avant toute communication large.
 - Garder la mention de non-affiliation à MathWorks et les licences des bibliothèques à jour à chaque ajout.
+
+## Design futur (noté le 27 décembre 2026)
+
+Règle : on retouche sans déplacer les repères (mêmes onglets, mêmes panneaux, mêmes dessins d'icônes, mêmes couleurs).
+Constats tirés de captures en 1280×760, à confirmer sur le PC Windows.
+
+1. 1.3.5, respirer : accueil moins chargé (retirer la carte « Bienvenue » qui répète le bandeau) ; la notification de version ne recouvre plus l'historique.
+2. 1.3.6, gagner de la place : ruban repliable (il occupe environ un sixième de la hauteur) ; panneaux vides (espace de travail, historique) plus discrets ; éditeur vide qui propose d'ouvrir un exemple.
+3. Ensuite : thème sombre et lisibilité vérifiés écran par écran ; micro-réactions des boutons, sans animation décorative.
