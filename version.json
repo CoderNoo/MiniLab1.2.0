@@ -16,6 +16,6 @@
   "[corrigé] Sécurité : un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.",
   "[corrigé] Installateurs : les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
   "[amélioré] Interface : arrondis et tailles de texte harmonisés.",
-  "[amélioré] Icônes plus nettes en petite taille et nouvel en-tête de bienvenue ; les messages des panneaux vides sont traduits en anglais."
+  "[amélioré] Icônes adoucies (mêmes dessins) et nouvel en-tête de bienvenue ; les messages des panneaux vides sont traduits en anglais."
  ]
 }

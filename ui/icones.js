@@ -11,6 +11,7 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
     saveAs: '<path d="M5 3h11l3 3v6M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M7 3v5h8V3M7 21v-7h4M16 21l5-5-2-2-5 5v2z"/>',
+    broom: '<path d="M14 3l7 7M15 9l-6 6M4 20l4-1 7-7-3-3-7 7z"/><path d="M4 20l1-4"/>',
     eraser: '<path d="M8 20h12M5 15l9-9a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3l-7 7H8l-3-3a2 2 0 0 1 0-1z"/><path d="M9 11l5 5"/>',
     emptySet: '<circle cx="12" cy="12" r="8"/><path d="M6 18L18 6"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="7"/>',
@@ -87,8 +88,8 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     scatter: '<path d="M3 3v18h18"/><circle cx="8" cy="14" r="1.3"/><circle cx="12" cy="9" r="1.3"/><circle cx="14" cy="15" r="1.3"/><circle cx="18" cy="7" r="1.3"/><circle cx="10" cy="18" r="1.3"/>',
     pie: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
     area: '<path d="M3 3v18h18"/><path d="M5 17l4-6 4 3 6-8v12H5z"/>',
-    surface: '<path d="M3 9c3-6 6-6 9-3s6 3 9-3M3 15c3-6 6-6 9-3s6 3 9-3M3 21c3-6 6-6 9-3s6 3 9-3M3 9v12M12 6v12M21 3v12"/>',
-    contour: '<path d="M5 8c3-6 14-6 16 1s-4 12-10 11S2 14 5 8z"/><path d="M8.5 9.5c2-3 7-3 8 .5s-2 6-5 5.5-4.5-3-3-6z"/><circle cx="12" cy="11.5" r="1" fill="currentColor"/>',
+    surface: '<path d="M3 15l9-5 9 5-9 5z"/><path d="M3 15v-3l9-5 9 5v3M12 10v10"/>',
+    contour: '<path d="M4 12c0-5 4-8 9-8s7 4 7 8-3 8-8 8-8-3-8-8z"/><path d="M9 12c0-3 2-4 4-4s3 2 3 4-2 4-4 4-3-1-3-4z"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
     xAxis: '<path d="M3 12h18M17 8l4 4-4 4M7 8l-4 4 4 4" />',
     yAxis: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
@@ -103,8 +104,8 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     closeBox: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/>',
-    svg: '<path d="M5 17C6 8 18 16 19 7"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="17" y="3" width="4" height="4" rx="1"/><path d="M3 5h9"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/>',
-    pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M7.4 17.6v-5h1.2a1.4 1.4 0 0 1 0 2.8H7.4M11.3 12.6v5h.5a2.2 2.5 0 0 0 0-5zM17 12.6h-2v5M15 15h1.6" stroke-width="1.2"/>',
+    svg: '<path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12h6"/>',
+    pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 17v-4h1.5a1.2 1.2 0 0 1 0 2.4H8M13 17v-4h1a2 2 0 0 1 0 4zM18 13h-1v4M17 15h1" stroke-width="1.3"/>',
     panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5 8h2M5 11h2" />',
     panelRight: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="M17 8h2M17 11h2"/>',
     panelBottom: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/><path d="M6 17h4"/>',
@@ -133,7 +134,7 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     language: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
-    memory: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    memory: '<rect x="4" y="8" width="16" height="9" rx="1.5"/><path d="M8 8v9M12 8v9M16 8v9M7 20v-3M12 20v-3M17 20v-3"/>',
     gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
     mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
     warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
@@ -175,7 +176,7 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     "📁":"folder","💾":"save","🎨":"palette","🔔":"bell","🐞":"bug","⏱":"timer","🧠":"memory","🛡":"shield","🩺":"pulse","📝":"exam","🔍":"search","✔":"check","✅":"check","⬇":"download","🔄":"refresh","✖":"close","⏳":"hourglass","⧉":"copy","🎓":"cap","📄":"file","🗗":"screen","⚡":"gauge","🛠":"check","ℹ️":"infoCircle","▶":"play","📁":"folder","📂":"folderOpen","✎":"pencil","↻":"refresh","🗑":"trash","➜":"arrowRight","▦":"grid","🧹":"eraser","📋":"clipboard","📈":"chartLine","－":"minus","＋":"plus","％":"percent","⤢":"fullscreen","✕":"close","✂":"scissors","●":"dot","⎘":"copy","⊟":"minus","⇥":"indent","↷":"redo","↶":"undo","↩":"undo","a":"search","A":"text"};
   const svg = (name, size) => {
     const p = P[name] || P.info;
-    return `<svg class="ic" viewBox="0 0 24 24" width="${size || 22}" height="${size || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    return `<svg class="ic" viewBox="0 0 24 24" width="${size || 22}" height="${size || 22}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   };
   const apply = root => {
     (root || document).querySelectorAll("h2[data-ic]").forEach(h => {

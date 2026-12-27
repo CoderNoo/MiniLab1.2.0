@@ -2085,7 +2085,7 @@ window.ENGLISH = {
 "Compatibilité Matlab élargie (plus de 250 fonctions), boîtes de dialogue, export PDF réparé, démarrage plus léger": "Much wider Matlab compatibility (over 250 functions), dialog boxes, PDF export fixed, lighter startup",
 "Boîtes de dialogue des scripts": "Script dialog boxes",
 "inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.": "inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
-"Icônes plus nettes en petite taille et nouvel en-tête de bienvenue ; les messages des panneaux vides sont traduits en anglais.": "Sharper icons at small sizes and a new welcome header; empty-panel messages are now translated into English.",
+"Icônes adoucies (mêmes dessins) et nouvel en-tête de bienvenue ; les messages des panneaux vides sont traduits en anglais.": "Softer icons (same designs) and a new welcome header; empty-panel messages are now translated into English.",
 "Plus de 100 fonctions de plus": "Over 100 more functions",
 "matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.": "sparse matrices (stored in full), iterative solvers, residues, geometry, 3D plots, charts, color scales and tick labels.",
 "« Exporter en PDF » crée directement le fichier dans le dossier courant.": "“Export as PDF” now creates the file directly in the current folder.",

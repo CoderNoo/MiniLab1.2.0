@@ -1,63 +1,29 @@
 """Génère ui/fichier_m.ico : l'icône des fichiers .m (page cornée, onde orange, « .m » bleu nuit).
-Même palette que l'icône de l'application, mais une silhouette de document pour qu'on les distingue."""
-import math, os, sys
-from PIL import Image, ImageDraw, ImageFont
+Même palette que l'icône de l'application, mais une silhouette de document pour qu'on les distingue.
+Le même dessin à toutes les tailles, rendu directement depuis le vectoriel."""
+import math, os
+from rendu_svg import rendre
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAVY, ORANGE, GREEN, PAGE, EDGE, FOLD = (31, 58, 95), (255, 179, 51), (92, 184, 92), (255, 255, 255), (150, 163, 184), (222, 229, 240)
-FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"]
+ONDE = " ".join(f"{270 + i * 1.5:.1f},{400 - 95 * math.sin(i / 300 * 2 * math.pi):.1f}" for i in range(0, 301, 3))
 
 
-def font(size):
-    for f in FONTS:
-        if os.path.isfile(f):
-            return ImageFont.truetype(f, size)
-    return ImageFont.load_default()
+def svg(t):
+    petit = t <= 24                                   # mêmes formes ; traits et « .m » un peu plus pleins pour rester lisibles
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{t}" height="{t}" viewBox="0 0 1024 1024">
+<path d="M150 90 Q150 40 200 40 H644 L874 270 V934 Q874 984 824 984 H200 Q150 984 150 934 Z" fill="#fff"/>
+<path d="M157 700 H867 V934 Q867 977 824 977 H200 Q157 977 157 934 Z" fill="#1f3a5f"/>
+<path d="M644 40 L874 270 H690 Q644 270 644 224 Z" fill="#dee5f0" stroke="#96a3b8" stroke-width="14" stroke-linejoin="round"/>
+<path d="M150 90 Q150 40 200 40 H644 L874 270 V934 Q874 984 824 984 H200 Q150 984 150 934 Z" fill="none" stroke="#96a3b8" stroke-width="14" stroke-linejoin="round"/>
+<polyline points="{ONDE}" fill="none" stroke="#ffb333" stroke-width="{84 if petit else 62}" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="270" y="560" width="210" height="40" rx="20" fill="#5cb85c"/>
+<text x="512" y="{940 if petit else 920}" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-weight="bold" font-size="{390 if petit else 330 if t <= 32 else 290}" text-anchor="middle" fill="#fff">.m</text>
+</svg>'''
 
 
-def draw_small(size):
-    """16 à 32 px : la page sert de fond à un grand « .m » lisible, dessiné pour sa taille."""
-    S = 1024
-    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    x0, y0, x1, y1, fold = 64, 0, 960, 1023, 256
-    d.polygon([(x0, y0), (x1 - fold, y0), (x1, y0 + fold), (x1, y1), (x0, y1)], fill=PAGE, outline=EDGE, width=64)
-    d.polygon([(x1 - fold, y0), (x1 - fold, y0 + fold), (x1, y0 + fold)], fill=EDGE)
-    d.line([(224, 288), (384, 160), (544, 288), (704, 160)], fill=ORANGE, width=96, joint="curve")
-    d.rectangle([x0, 448, x1, y1], fill=NAVY)
-    f = font(560)
-    box = d.textbbox((0, 0), ".m", font=f)
-    if box[2] - box[0] > 830:
-        f = font(int(560 * 830 / (box[2] - box[0])))
-        box = d.textbbox((0, 0), ".m", font=f)
-    d.text((S / 2 - (box[0] + box[2]) / 2, 736 - (box[1] + box[3]) / 2), ".m", font=f, fill=PAGE)
-    return im.resize((size, size), Image.BOX)
-
-
-def draw(size):
-    if size <= 32:
-        return draw_small(size)
-    S = 1024                                         # dessin grand, puis réduit : bords lisses
-    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    x0, y0, x1, y1, fold, r = 150, 40, 874, 984, 230, 50
-    outline = [(x0, y0 + r), (x0 + r, y0), (x1 - fold, y0), (x1, y0 + fold), (x1, y1 - r), (x1 - r, y1), (x0 + r, y1), (x0, y1 - r)]
-    d.polygon(outline, fill=PAGE, outline=EDGE, width=14)
-    d.polygon([(x1 - fold, y0), (x1 - fold, y0 + fold), (x1, y0 + fold)], fill=FOLD, outline=EDGE, width=14)
-    d.rounded_rectangle([x0 + 7, 700, x1 - 7, y1 - 7], radius=r, fill=NAVY)   # bandeau bleu en bas
-    d.rectangle([x0 + 7, 700, x1 - 7, 760], fill=NAVY)
-    pts = [(x0 + 120 + i * 1.5, 400 + math.sin(i / 300 * 2 * math.pi) * -95) for i in range(0, 301)]
-    for p in pts:                                    # onde orange comme sur l'icône de l'application
-        d.ellipse([p[0] - 31, p[1] - 31, p[0] + 31, p[1] + 31], fill=ORANGE)
-    d.rounded_rectangle([x0 + 120, 560, x0 + 330, 600], radius=20, fill=GREEN)
-    f = font(300)
-    box = d.textbbox((0, 0), ".m", font=f)
-    d.text(((x0 + x1) / 2 - (box[0] + box[2]) / 2, (700 + y1 - 7) / 2 - (box[1] + box[3]) / 2), ".m", font=f, fill=PAGE)
-    return im.resize((size, size), Image.LANCZOS)
-
-
-SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
-images = [draw(s) for s in SIZES]
+TAILLES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
+images = rendre(svg, TAILLES)
 dest = os.path.join(ROOT, "ui", "fichier_m.ico")
-images[-1].save(dest, format="ICO", sizes=[(s, s) for s in SIZES], append_images=images[:-1])
-draw(256).save(os.path.join(ROOT, "ui", "fichier_m.png"))
+images[-1].save(dest, format="ICO", sizes=[(s, s) for s in TAILLES], append_images=images[:-1])
+images[-1].save(os.path.join(ROOT, "ui", "fichier_m.png"))
 print("écrit", dest)
