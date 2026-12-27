@@ -57,7 +57,8 @@ const I18N = (() => {
   }
   function text(node) {
     const parent = node.parentElement;
-    if (!parent || parent.closest(SKIP) || parent.tagName === "SCRIPT") return;
+    // les messages de liste vide (variables, historique) sont de MiniLab, pas de l'utilisateur : on les traduit
+    if (!parent || (parent.closest(SKIP) && !parent.closest(".empty-row,li.empty")) || parent.tagName === "SCRIPT") return;
     update(node, "text", node.data, v => node.data = v);
   }
   function attributes(element) {

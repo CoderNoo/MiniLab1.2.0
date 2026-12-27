@@ -56,12 +56,31 @@ def render():
     return icon
 
 
+def render_small(size):
+    """16 à 32 px : dessiné pour sa taille (traits plus épais, sans lueur), sinon la réduction rend l'icône floue."""
+    mask = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=200, fill=255)
+    icon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    icon.paste(gradient((S, S), (38, 84, 140), (16, 36, 70)), (0, 0), mask)
+
+    def paint(color, fn):
+        m = Image.new("L", (S, S), 0)
+        fn(ImageDraw.Draw(m))
+        icon.paste(Image.new("RGBA", (S, S), color), (0, 0), m)
+
+    paint((255, 170, 60, 255), lambda d: stroke(d, [(140 + i * 7.44, 310 - 130 * math.sin(i / 100 * 2 * math.pi)) for i in range(101)], 128))
+    paint((255, 255, 255, 255), lambda d: stroke(d, [(160, 560), (370, 715), (160, 870)], 128))
+    paint((110, 214, 130, 255), lambda d: d.rectangle([512, 768, 896, 896], fill=255))
+    return icon.resize((size, size), Image.BOX)
+
+
 def main():
     big = render()
     png = big.resize((256, 256), Image.LANCZOS)
     png.save(os.path.join(ROOT, "ui", "icone.png"))
     sizes = [16, 24, 32, 48, 64, 128, 256]
-    big.save(os.path.join(ROOT, "ui", "icone.ico"), sizes=[(s, s) for s in sizes])
+    frames = [render_small(s) if s <= 32 else big.resize((s, s), Image.LANCZOS) for s in sizes]
+    frames[-1].save(os.path.join(ROOT, "ui", "icone.ico"), sizes=[(s, s) for s in sizes], append_images=frames[:-1])
     big.resize((64, 64), Image.LANCZOS).save(os.path.join(ROOT, "site", "favicon.png"))
     img_dir = os.path.join(ROOT, "site", "img")
     if os.path.isdir(img_dir):
