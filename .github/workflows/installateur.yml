@@ -13,6 +13,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 25
     env:
       PYTHONUTF8: "1"
     steps:
@@ -53,7 +54,9 @@ jobs:
           if ($LASTEXITCODE) { throw "le programme installé échoue" }
           # mise à jour par-dessus, comme MiniLab la lance : il doit redémarrer tout seul
           Get-Process MiniLab -ErrorAction SilentlyContinue | Stop-Process -Force
-          $p = Start-Process "dist\MiniLab-Setup-$v.exe" "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELANCE=1" -Wait -PassThru
+          $p = Start-Process "dist\MiniLab-Setup-$v.exe" "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELANCE=1" -PassThru
+          # pas de -Wait : il attendrait aussi le MiniLab relancé, qui reste ouvert
+          if (-not $p.WaitForExit(300000)) { throw "mise à jour par-dessus : trop longue" }
           if ($p.ExitCode) { throw "mise à jour par-dessus : code $($p.ExitCode)" }
           Start-Sleep 10
           if (-not (Get-Process MiniLab -ErrorAction SilentlyContinue)) { throw "MiniLab n'a pas redémarré" }
