@@ -11,6 +11,8 @@
      La signature de l'auteur est vérifiée avant toute installation ;
   2. les **rapports de panne**, seulement si vous les acceptez.
 
+Sous Windows, une copie posée par l'installateur lit aussi sur GitHub la description de l'installateur en même temps que la recherche de mises à jour. L'installateur lui-même n'est téléchargé qu'avec votre accord. Le mode fantôme bloque les deux.
+
 ## Rapports de panne
 
 Quand MiniLab lui-même tombe en panne (pas quand votre programme contient une erreur), un rapport est gardé sur votre

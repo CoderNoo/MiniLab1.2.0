@@ -1,21 +1,8 @@
 {
- "version": "1.3.4",
- "notes": "Signal et automatique, plus de 300 fonctions Matlab ajoutées, boîtes de dialogue, rapports de panne avec accord",
+ "version": "1.3.5",
+ "notes": "Mise à jour de l'installation Windows depuis MiniLab, version exacte dans les applications de Windows",
  "changes": [
-  "[nouveau] Boîtes de dialogue des scripts : inputdlg, questdlg, menu, listdlg, uigetfile, uiputfile, uigetdir, msgbox, errordlg, warndlg, helpdlg.",
-  "[nouveau] Plus de 100 fonctions de plus : matrices creuses (gardées en entier), solveurs itératifs, résidus, géométrie, graphiques 3D, diagrammes, échelles et graduations.",
-  "[corrigé] Documentation : « Exporter en PDF » crée directement le fichier dans le dossier courant.",
-  "[nouveau] Signal et automatique : tf, step, bode, margin, feedback, lsim, butter, fir1, filtfilt, freqz, pwelch, findpeaks et une cinquantaine d'autres fonctions, sans rien télécharger.",
-  "[nouveau] Rapports de panne : si MiniLab tombe en panne, un rapport sans donnée personnelle peut être envoyé à l'auteur, seulement avec votre accord.",
-  "[nouveau] Mises à jour : une seconde voie prend le relais si GitHub ne répond pas, avec la même signature exigée.",
-  "[corrigé] Export PDF : fonctionne aussi sur les copies installées avec l'installateur, pour la documentation et les figures.",
-  "[corrigé] Démarrage : environ 25 Mo de mémoire en moins.",
-  "[nouveau] Près de 150 fonctions Matlab : statistiques glissantes, valeurs manquantes et aberrantes, lois de probabilité, trigonométrie, fonctions spéciales, matrices, texte (split, join, replace, compose), JSON, archives zip et vérifications mustBe…, chacune avec sa fiche.",
-  "[nouveau] Surfaces : peaks, sphere, cylinder, ellipsoid et polyarea.",
-  "[corrigé] Graphiques : bar et barh acceptent une matrice (barres groupées ou empilées), comme Matlab ; quiver dessine en bleu.",
-  "[corrigé] Sécurité : un programme .m ne peut plus écrire dans les fichiers lancés au démarrage de la session ni créer de fichier exécutable.",
-  "[corrigé] Installateurs : les copies installées avec l'installateur peuvent charger les fonctions de statistiques et de probabilités.",
-  "[amélioré] Interface : arrondis et tailles de texte harmonisés.",
-  "[amélioré] Icônes adoucies (mêmes dessins) et nouvel en-tête de bienvenue ; les messages des panneaux vides sont traduits en anglais."
+  "[nouveau] Windows : quand l'installation doit changer, MiniLab la renouvelle lui-même après votre accord, avec signature vérifiée, et rouvre vos onglets.",
+  "[corrigé] Windows : Paramètres > Applications affiche la version de MiniLab réellement utilisée."
  ]
 }

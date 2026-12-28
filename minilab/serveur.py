@@ -24,6 +24,7 @@ from .fiches import CATEGORIES, FUNCTIONS, LANGUAGE_HELP
 from .fiches_plus import CATEGORY_NOTES
 from .sorties import SORTIES
 from . import garde, icone_windows, pdf
+from . import base
 from .protection import check_write
 from . import donnees, fenetre, maj, rapports, seance
 from .conseils import advice, check
@@ -146,6 +147,12 @@ class Session:
                 donnees.remove("variables.json")
         except Exception:
             seance.note(traceback.format_exc())
+
+    def reprendre_onglets(self):
+        """Après un redémarrage de mise à jour, les onglets ouverts reviennent même si « rouvrir » est désactivé."""
+        session = donnees.load("seance.json", None)
+        if isinstance(session, dict):
+            donnees.save("seance.json", dict(session, reprise=True))
 
     def describe(self, e, code, filename):
         """Tout ce qu'il faut pour expliquer une erreur : quoi, pourquoi, où."""
@@ -309,7 +316,19 @@ class Session:
             if self.busy:
                 raise ValueError("Arrêtez d'abord l'exécution en cours (Ctrl+C).")
             self.remember_state()
+            self.reprendre_onglets()
             self.restart()
+            return {"ok": True}
+        if name == "base_check":
+            return base.verifier()
+        if name == "base_install":
+            if self.busy:
+                raise ValueError("Arrêtez d'abord l'exécution en cours (Ctrl+C).")
+            chemin = maj.exclusive(base.telecharger)
+            self.remember_state()
+            self.reprendre_onglets()
+            base.lancer(chemin)
+            self.quitter()
             return {"ok": True}
         if name == "reset":
             if self.busy:
@@ -981,6 +1000,15 @@ def make_server(files=(), port=0):
         subprocess.Popen(command + ["--sans-fenetre"], env=env)
 
     session.restart = lambda: threading.Thread(target=relaunch, daemon=False).start()
+
+    def stop_for_installer():
+        time.sleep(0.6)                          # laisser partir la réponse
+        server.shutdown()
+        server.server_close()
+        donnees.remove("instance.json")
+
+    session.quitter = lambda: threading.Thread(target=stop_for_installer, daemon=False).start()
+    base.inscrire_version()
 
     def watch():
         silent, previous = 0, time.monotonic()

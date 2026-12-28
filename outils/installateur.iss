@@ -62,8 +62,16 @@ Root: HKA; Subkey: "Software\Classes\Applications\MiniLab.exe\SupportedTypes"; V
 Source: "..\ui\fichier_m.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
+; relance après une mise à jour de l'installation demandée depuis MiniLab (/RELANCE=1)
+Filename: "{app}\MiniLab.exe"; Flags: nowait; Check: Relance
 Filename: "{app}\MiniLab.exe"; Description: "{cm:LaunchProgram,MiniLab}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; arrête le moteur s'il tourne encore ; les données et les fichiers .m sont conservés
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM MiniLab.exe"; Flags: runhidden; RunOnceId: "stop"
+
+[Code]
+function Relance: Boolean;
+begin
+  Result := ExpandConstant('{param:relance|0}') = '1';
+end;

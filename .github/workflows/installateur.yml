@@ -4,7 +4,7 @@ on:
   # lancement à la demande : étiquette setup-*, envoi sur la branche construire-installateurs, ou bouton « Run workflow »
   push:
     tags: ["setup-*"]
-    branches: ["construire-installateurs"]
+    branches: ["construire-installateurs", "essai-installateur"]
   workflow_dispatch:
 
 permissions:
@@ -51,6 +51,15 @@ jobs:
           if (-not (Test-Path "HKCU:\Software\Classes\MiniLab.m\shell\open\command")) { throw "association .m absente" }
           python outils/test_exe.py "$app\MiniLab.exe"
           if ($LASTEXITCODE) { throw "le programme installé échoue" }
+          # mise à jour par-dessus, comme MiniLab la lance : il doit redémarrer tout seul
+          Get-Process MiniLab -ErrorAction SilentlyContinue | Stop-Process -Force
+          $p = Start-Process "dist\MiniLab-Setup-$v.exe" "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELANCE=1" -Wait -PassThru
+          if ($p.ExitCode) { throw "mise à jour par-dessus : code $($p.ExitCode)" }
+          Start-Sleep 10
+          if (-not (Get-Process MiniLab -ErrorAction SilentlyContinue)) { throw "MiniLab n'a pas redémarré" }
+          Get-Process MiniLab | Stop-Process -Force
+          Start-Sleep 3
+          "Mise à jour par-dessus et redémarrage vérifiés."
           Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
           Start-Sleep 8
           if (Test-Path "$app\MiniLab.exe") { throw "désinstallation incomplète" }
@@ -70,6 +79,8 @@ jobs:
             dist/MiniLab-Setup-*.exe
             dist/MiniLab-Setup-*.sha256
       - name: Publier sur la release « telechargement » (adresse fixe)
+        # un envoi sur la branche essai-installateur construit et essaie sans rien publier
+        if: github.ref_name != 'essai-installateur'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -85,3 +96,10 @@ jobs:
           gh release upload telechargement dist\MiniLab-Setup.exe dist\MiniLab-Setup.exe.sha256 --clobber
           if ($LASTEXITCODE) { throw "dépôt des fichiers impossible" }
           "Version $v publiée : MiniLab-Setup.exe ($h)"
+          # adresse propre à la version, jamais réécrite : c'est elle que l'auteur signe (installateur.json)
+          gh release view "setup-$v" 2>&1 | Out-Null
+          if ($LASTEXITCODE) {
+            gh release create "setup-$v" dist\MiniLab-Setup.exe --title "Installateur Windows $v" --notes "Utilisé par MiniLab pour renouveler son installation." --target main --latest=false
+            if ($LASTEXITCODE) { throw "release setup-$v impossible" }
+          }
+          $global:LASTEXITCODE = 0

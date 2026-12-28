@@ -831,7 +831,7 @@ async function restoreSession(r) {
   let active = 0, recovered = false;
   for (const [i, t] of (Array.isArray(s.tabs) ? s.tabs : []).entries()) {
     const unsaved = t && typeof t.content === "string" && t.content !== t.saved;
-    if (!t || (!settings.rouvrir && !unsaved)) continue;
+    if (!t || (!settings.rouvrir && !unsaved && !s.reprise)) continue;
     let d = null;
     if (typeof t.content === "string" && typeof t.name === "string") d = {path: t.path || null, name: t.name, content: t.content, saved: t.saved};
     else if (t.path) try {
@@ -966,8 +966,36 @@ async function checkUpdate(silent, atOpen) {
         if (atOpen && !working()) offerUpdate(r);
       }
     }
+    else await checkBase(silent, atOpen);
     return r;
   } catch (e) { if (!silent) throw e; }       // hors ligne : aucun message
+}
+// la « base » (MiniLab.exe et ses bibliothèques, Windows) : rarement, et seulement avec l'accord de l'utilisateur
+async function offerBase(b) {
+  const ok = await sheet("⬇", "Mise à jour de l'installation", `Version ${b.version} — installation actuelle : ${b.current}`,
+    el("div", {}, el("p", {textContent: "MiniLab a besoin de renouveler son installation Windows. Il la télécharge, vérifie la signature de l'auteur, l'installe par-dessus l'ancienne puis redémarre."}),
+      bullets(["Vos fichiers, paramètres et onglets ouverts sont conservés.", "Aucun droit administrateur n'est demandé."])), [["Plus tard", false], ["Installer et redémarrer", true]]);
+  if (!ok) return;
+  if (busy) return message("⚠", "Mise à jour impossible", "Arrêtez d'abord l'exécution en cours (Ctrl+C).");
+  overlay("⬇", "Mise à jour de l'installation", "Téléchargement et vérification… MiniLab redémarrera tout seul.");
+  try {
+    await flushSession(); quitting = true;
+    await api("base_install");
+    overlay("🗗", "MiniLab redémarre", "Une nouvelle fenêtre va s'ouvrir. Vous pouvez fermer celle-ci.");
+    window.close();
+  } catch (e) { quitting = false; $("overlay").hidden = true; message("⚠", "Mise à jour impossible", e.message); }
+}
+let baseOffered = false;
+async function checkBase(silent, atOpen) {
+  try {
+    const b = await api("base_check");
+    if (!b.available) return b;
+    $("bUpdate").hidden = !!settings.fantome;
+    $("bUpdate").textContent = "⬇ Installation " + b.version;
+    $("bUpdate").onclick = () => offerBase(b);
+    if (silent && !baseOffered) { baseOffered = true; if (atOpen && !working()) offerBase(b); }
+    return b;
+  } catch (e) { if (!silent) throw e; return {available: false}; }
 }
 async function offerUpdate(r) {
   const notes = r.notes.split(/(?<=[.;])\s+|\s*;\s*|,\s+/).filter(Boolean);
@@ -1074,9 +1102,8 @@ function overlay(icon, title, text) {
   $("overlay").hidden = false;
 }
 async function restart() {
-  try { await flushSession(); await api("restart"); }
-  catch (e) { return message("⚠", "Redémarrage impossible", e.message); }
-  quitting = true;
+  try { await flushSession(); quitting = true; await api("restart"); }
+  catch (e) { quitting = false; return message("⚠", "Redémarrage impossible", e.message); }
   overlay("↻", "Redémarrage de MiniLab…", "Quelques secondes.");
   await new Promise(ok => setTimeout(ok, 1500));
   for (let i = 0; i < 60; i++) {
