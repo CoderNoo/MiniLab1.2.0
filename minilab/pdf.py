@@ -49,7 +49,7 @@ def enregistrer(figure, cible, fmt, dpi=200):
     except ImportError:
         if fmt != "pdf":
             raise ValueError(f"Cette installation ne sait pas écrire en {fmt.upper()} : choisissez PNG ou PDF.")
-        ecrire_images(cible, [figure], dpi)
+        ecrire_images(cible, [figure], dpi if isinstance(dpi, (int, float)) else 200)
 
 
 def ecrire_images(cible, figures, dpi=150):
