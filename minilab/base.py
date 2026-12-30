@@ -52,7 +52,13 @@ def verifier():
     """Dit si une base plus récente est proposée. Ne télécharge que la petite description."""
     if not installee():
         return {"available": False}
-    info, actuelle = _description(), version_base()
+    try:
+        info = _description()
+    except ValueError as e:
+        if "erreur 404" not in str(e):
+            raise
+        return {"available": False}                   # aucun installateur publié pour l'instant : rien à proposer
+    actuelle = version_base()
     return {"available": maj.version_tuple(info["version"]) > maj.version_tuple(actuelle),
             "version": info["version"], "current": actuelle}
 

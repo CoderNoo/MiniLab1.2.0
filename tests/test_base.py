@@ -34,6 +34,12 @@ base.version_base = lambda: "1.3.4"
 fichiers = {base.DESCRIPTION_URL: json.dumps(info).encode(), info["url"]: exe}
 maj.download = lambda url, step=None, limit=0: fichiers[url]
 chemin = base.telecharger()
+base.installee = lambda: True
+def absent(url, step=None, limit=0):
+    raise ValueError("Fichier de mise à jour introuvable (erreur 404)")
+garde_download, maj.download = maj.download, absent
+check("aucun installateur publié : rien à proposer, pas d'erreur", base.verifier() == {"available": False})
+maj.download = garde_download
 check("installateur écrit dans le dossier de données", open(chemin, "rb").read() == exe and chemin.startswith(os.environ["MINILAB_DATA"]))
 os.remove(chemin); fichiers[info["url"]] = exe + b"piege"
 refuse("fichier différent de celui signé", base.telecharger)
