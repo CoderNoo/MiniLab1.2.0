@@ -13,7 +13,7 @@ class MError(Exception):
 
 KEYWORDS = {"if", "elseif", "else", "end", "for", "while", "switch", "case", "otherwise",
             "break", "continue", "return", "function", "try", "catch", "global", "persistent"}
-COMMANDS = {"clc", "clear", "close", "format", "hold", "grid", "who", "whos", "figure",
+COMMANDS = {"clc", "clear", "clearvars", "close", "format", "hold", "grid", "who", "whos", "figure",
             "axis", "cd", "help", "doc", "lookfor", "more", "mkdir", "ver", "colorbar", "view", "clf", "pwd", "ls", "dir", "edit", "run", "save", "load", "type", "delete", "which", "echo", "diary", "what", "addpath", "rmpath", "yyaxis", "shading", "colormap", "drawnow", "beep", "exit", "quit", "syms"}
 OPS = ["==", "~=", "<=", ">=", "&&", "||", ".*", "./", ".\\", ".^", ".'",
        "+", "-", "*", "/", "\\", "^", "<", ">", "&", "|", "~", "=", "(", ")",
@@ -119,6 +119,8 @@ def _tokenize(src):
             # syntaxe « commande » : hold on, format long, close all, clear x y
             if start_stmt and word in COMMANDS:
                 rest = re.compile(r"[ \t]+([A-Za-z\.\~/\\0-9_][^;,\n%]*)").match(src, i)
+                if word == "clearvars":                          # « clearvars -except x »
+                    rest = re.compile(r"[ \t]+((?:-except\b)?[^;,\n%=(]*)").match(src, i) or rest
                 if word in ("help", "doc", "format"):           # « help + », « format + »
                     rest = re.compile(r"[ \t]+(?![=(])([^ \t;,\n]+)").match(src, i) or rest
                 if rest and (word in ("help", "doc", "format") or not re.match(r"[ \t]*[=(]", src[i:])):

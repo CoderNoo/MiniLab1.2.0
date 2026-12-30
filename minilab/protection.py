@@ -3,6 +3,7 @@ le code de MiniLab, ses données (réglages, clés, séance) et les dossiers sys
 ne peut ainsi ni saboter MiniLab (mises à jour, signature) ni abîmer le système."""
 import os
 from .valeurs import MError
+from . import confiance
 
 _SYSTEME = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/lib", "/lib64", "/sys", "/proc", "/dev", "/var/lib", "/opt")
 
@@ -64,3 +65,7 @@ def check_write(path):
     # Windows ignore les points et espaces en fin de nom : « x.bat. » est bien un .bat.
     if os.path.basename(str(path)).rstrip(". ").lower().endswith(_PROGRAMMES):
         raise MError("MiniLab refuse de créer ou de modifier un fichier qui peut s'exécuter (.bat, .exe, .sh…).")
+    try:
+        confiance.verifier(str(path))
+    except PermissionError:
+        raise MError("Écriture refusée : ce script n'est pas autorisé à modifier des fichiers hors de son dossier.")

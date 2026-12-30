@@ -47,8 +47,9 @@
       {c: "n = input('n = ');\ndisp(n^2)"}]],
     ["Fichiers et séance", "Files and session", [
       ["Ctrl+S enregistre, Ctrl+O ouvre. MiniLab retrouve vos onglets au démarrage (réglable dans Paramètres).", "Ctrl+S saves, Ctrl+O opens. MiniLab restores your tabs at start-up (see Settings)."],
-      ["save et load gardent des variables dans un fichier .mat.", "save and load keep variables in a .mat file."],
-      ["La mention %% sépare un script en sections exécutables avec Ctrl+Entrée.", "A %% line splits a script into sections that run with Ctrl+Enter."]]],
+      ["save et load gardent des variables dans un fichier .mat. readtable, readmatrix et writetable lisent et écrivent les fichiers .csv et .xlsx ; audioread et audiowrite les sons .wav.", "save and load keep variables in a .mat file. readtable, readmatrix and writetable read and write .csv and .xlsx files; audioread and audiowrite handle .wav sounds."],
+      ["La mention %% sépare un script en sections exécutables avec Ctrl+Entrée.", "A %% line splits a script into sections that run with Ctrl+Enter."],
+      ["Un script venu d'ailleurs demande votre accord avant d'écrire ou de supprimer un fichier en dehors de son dossier.", "A script that comes from elsewhere asks for your agreement before writing or deleting a file outside its folder."]]],
     ["Comprendre les erreurs", "Understanding errors", [
       ["Un message d'erreur indique la ligne et propose un conseil. Cliquez sur « Aller à la ligne ».", "An error message gives the line and a tip. Click “Go to line”."],
       ["Causes fréquentes : un indice 0 (le premier est 1), des tailles incompatibles (essayez size), un end oublié, ou * au lieu de .*.", "Common causes: an index of 0 (the first is 1), incompatible sizes (try size), a missing end, or * instead of .*."]]],
@@ -62,8 +63,9 @@
       ["Faites glisser les séparations pour régler les tailles. Double-cliquez sur « Fenêtre de commande » ou sur la barre des onglets pour agrandir, puis encore pour revenir.", "Drag the separators to resize. Double-click “Command Window” or the tab bar to enlarge, and again to go back."]]],
     ["Différences avec Matlab", "Differences from Matlab", [
       ["MiniLab exécute les programmes écrits avec la syntaxe de Matlab : scripts, fonctions (varargin, varargout, nargin, nargout, persistent, sous-fonctions), fonctions anonymes, cellules, structures (s.(nom)), containers.Map, try/catch et MException, eval, fichiers (fopen, fgetl, fscanf…), graphiques avec identifiants (set, get, gcf, gca), entiers typés, formats d'affichage (short, long, short e, long g, bank, rat, hex…).", "MiniLab runs programs written in Matlab syntax: scripts, functions (varargin, varargout, nargin, nargout, persistent, subfunctions), anonymous functions, cells, structures (s.(name)), containers.Map, try/catch and MException, eval, files (fopen, fgetl, fscanf…), plots with handles (set, get, gcf, gca), typed integers, display formats (short, long, short e, long g, bank, rat, hex…)."],
-      ["Ce qui n'existe pas (encore) : les tableaux à plus de deux dimensions, table, datetime, categorical, classdef (programmation objet), le calcul symbolique (syms), le calcul parallèle (parpool), Simulink et les boîtes à outils.", "What does not exist (yet): arrays with more than two dimensions, table, datetime, categorical, classdef (object-oriented programming), symbolic math (syms), parallel computing (parpool), Simulink and toolboxes."],
+      ["Ce qui n'existe pas (encore) : les tableaux à plus de deux dimensions (donc les images en couleur), les tableaux de chaînes string, categorical, les fuseaux horaires, classdef (programmation objet), le calcul parallèle (parpool), Simulink et les boîtes à outils. Le calcul symbolique (syms) vient d'une extension, sans dsolve.", "What does not exist (yet): arrays with more than two dimensions (so no colour images), string arrays, categorical, time zones, classdef (object-oriented programming), parallel computing (parpool), Simulink and toolboxes. Symbolic math (syms) comes from an extension, without dsolve."],
       ["Par sécurité, system, dos, unix, getenv et les accès réseau ne sont volontairement pas disponibles. Écraser ou supprimer un fichier demande votre confirmation.", "For safety, system, dos, unix, getenv and network access are deliberately not available. Overwriting or deleting a file asks for your confirmation."],
+      ["Les dates et les durées fonctionnent comme dans Matlab (datetime, duration, calendarDuration, NaT) : help datetime donne les formes d'appel.", "Dates and durations work as in Matlab (datetime, duration, calendarDuration, NaT): help datetime gives the call forms."],
       ["Les messages d'erreur sont ceux de MiniLab, rédigés pour être clairs ; ils ne reprennent pas mot pour mot ceux de Matlab. Un programme qui réussit dans Matlab donne ici le même résultat ; seul l'affichage peut être un peu plus soigné.", "Error messages are MiniLab's own, written to be clear; they are not word for word those of Matlab. A program that succeeds in Matlab gives the same result here; only the display may be a little tidier."],
       ["single est calculé en double. Les fonctions des boîtes à outils (traitement du signal, statistiques avancées…) ne sont reprises que pour les plus courantes (fft, interp1, spline, corrcoef…).", "single is computed in double. Toolbox functions (signal processing, advanced statistics…) are only provided for the most common ones (fft, interp1, spline, corrcoef…)."],
       ["La liste complète des fonctions, classée par thème, est dans la colonne de gauche.", "The full list of functions, grouped by topic, is in the left column."]]],
@@ -229,9 +231,9 @@
       draw();
     };
     box = el("div", {id: "docs", className: "nofr"},
-      el("div", {className: "bar"}, el("strong", {textContent: "📘 Documentation"}), search,
+      el("div", {className: "bar"}, (() => { const title = el("strong"); title.innerHTML = mlHTML(window.MiniIcons.byEmoji("📘", 18)); title.append("Documentation"); return title; })(), search,
         el("button", {textContent: L("Exporter en PDF", "Export as PDF"), title: L("Enregistre la page affichée en PDF dans le dossier courant", "Saves the displayed page as a PDF in the current folder"), onclick: exportPdf}),
-        button(L("✕ Fermer", "✕ Close"), close)),
+        button(L("Fermer", "Close"), close)),
       el("div", {className: "body"}, el("nav"), el("article")));
     document.body.append(box);
     draw();

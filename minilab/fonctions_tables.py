@@ -8,7 +8,7 @@ import numpy as np
 
 from .analyse import MError
 from .protection import check_write
-from .valeurs import Char, Cell, Struct, TableObj, num, numeric, size_of, display
+from .valeurs import Char, Cell, Struct, TableObj, num, numeric, size_of, display, temporel
 from .fonctions import BUILTINS, builtin
 from .fonctions_plus import bool_, cell_of
 from .fonctions_extra import as_text
@@ -24,6 +24,10 @@ def cell_column(items):
 
 def make_column(v, what="La colonne"):
     """Met une valeur sous forme de colonne : vecteur ligne → colonne, texte → une case, liste de textes → colonne de textes."""
+    if temporel(v):
+        if min(v.a.shape) > 1:
+            raise MError(f"{what} doit être un vecteur.")
+        return v.new(v.a.reshape((-1, 1), order="F"))
     if isinstance(v, Char):
         return cell_column([v]) if v.a.size else cell_column([Char.of("")])
     if isinstance(v, Cell):
@@ -73,6 +77,8 @@ def set_column(t, name, value, inplace=False):
 
 # ------------------------------------------------------------------ sélection
 def pick_rows(col, pos):
+    if temporel(col):
+        return col.new(col.a[pos, :])
     return Cell(col.a[pos, :]) if isinstance(col, Cell) else col[pos, :]
 
 
@@ -168,7 +174,11 @@ def split_options(a, allowed=("variablenames",)):
 @builtin("table", "T = table(col1, col2, ..., 'VariableNames', {'Nom', 'Age'})")
 def _table(it, a, n):
     values, opts = split_options(a)
-    names = names_of(opts["variablenames"]) if "variablenames" in opts else [f"Var{k + 1}" for k in range(len(values))]
+    given, it.input_names = getattr(it, "input_names", []), []
+    if "variablenames" in opts:
+        names = names_of(opts["variablenames"])
+    else:
+        names = [given[k] if k < len(given) and given[k] else f"Var{k + 1}" for k in range(len(values))]
     if len(names) != len(values):
         raise MError(f"table : {len(values)} colonne(s) mais {len(names)} nom(s) de variable.")
     return build(names, values)
@@ -222,7 +232,7 @@ def _sortrows(it, a, n):
         if key not in t.cols:
             raise MError(f"sortrows : la table n'a pas de colonne « {key} ».")
         col = t.cols[key]
-        values = [c.text() for c in col.a.flatten(order="F")] if isinstance(col, Cell) else col.flatten(order="F")
+        values = [c.text() for c in col.a.flatten(order="F")] if isinstance(col, Cell) else (col.a if temporel(col) else col).flatten(order="F")
         part = np.array([values[k] for k in order], dtype=object if isinstance(col, Cell) else float)
         idx = sorted(range(len(part)), key=lambda k: part[k], reverse=descend)      # tri stable
         order = order[idx]

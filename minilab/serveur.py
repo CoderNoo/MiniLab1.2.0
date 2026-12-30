@@ -26,7 +26,7 @@ from .sorties import SORTIES
 from . import garde, icone_windows, pdf
 from . import base
 from .protection import check_write
-from . import donnees, fenetre, maj, rapports, seance
+from . import confiance, donnees, fenetre, maj, rapports, seance
 from .conseils import advice, check
 from .ciblage import conseil
 from .analyse import MError, KEYWORDS, parse
@@ -522,6 +522,9 @@ class Session:
                 return {"changed": True}
             if not os.path.isdir(os.path.dirname(path)):
                 raise ValueError(f"Le dossier n'existe pas : {os.path.dirname(path)}")
+            # ce que vous écrivez dans MiniLab est de confiance ; un fichier venu d'ailleurs le reste tant que vous ne l'avez pas autorisé
+            if not os.path.isfile(path) or confiance.autorise(read_text(path)):
+                confiance.autoriser(d["content"])
             donnees.keep_version(path)
             # écriture en deux temps : une coupure de courant ne détruit pas l'ancien fichier
             with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:

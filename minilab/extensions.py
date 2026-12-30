@@ -410,8 +410,11 @@ def installer(data, ext_id=None, entree=None):
             f.write(contenu)
     etape("preparation")
     try:                                            # compile une fois pour toutes : le moteur démarre en 2 s au lieu de 8
-        import compileall
-        compileall.compile_dir(os.path.join(temp, "lib"), quiet=2, force=True)
+        try:                                  # simple accélération : absent de l'installation Windows 1.2.1
+            import compileall
+            compileall.compile_dir(os.path.join(temp, "lib"), quiet=2, force=True)
+        except ImportError:
+            pass
     except Exception:
         pass
     shutil.rmtree(cible, ignore_errors=True)

@@ -6,8 +6,10 @@ import numpy as np
 
 from .analyse import MError, parse
 from .valeurs import (Sym, Char, Cell, Struct, Func, MapObj, ParserObj, TableObj, num, numeric, size_of, truth, display, StructArray, is_int, cast_int, Integer,
-                      text_of, class_of, StructArray, is_int, cast_int)
-from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal  # noqa: F401  (le second ajoute des fonctions)
+                      text_of, class_of, StructArray, is_int, cast_int, temporel)
+from .temps import Temporal
+from . import confiance
+from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal, fonctions_temps, fonctions_fichiers  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -20,6 +22,10 @@ class Continue(Exception):
 
 class Return(Exception):
     pass
+
+
+class TemporalRange(Exception):
+    """Une borne de « a:b » est une date ou une durée."""
 
 
 MAX_ELEMENTS = 20_000_000
@@ -55,7 +61,7 @@ def friendly_error(name, exc, args=()):
     if "ufunc" in text or "must be real number" in text or "complex" in text:
         return f"{who} n'accepte pas les nombres complexes."
     kinds = ", ".join(dict.fromkeys(class_of(a) for a in args if hasattr(a, "__class__") and type(a) in
-                                    (np.ndarray, Char, Cell, Struct, Func, StructArray, MapObj, Integer, TableObj)))
+                                    (np.ndarray, Char, Cell, Struct, Func, StructArray, MapObj, Integer, TableObj, Temporal)))
     if isinstance(exc, (AttributeError, TypeError)) and kinds:
         return f"{who} n'accepte pas ces types d'arguments ({kinds}). Tapez help {name} pour voir l'usage." if name else \
             f"{who} n'est pas possible avec ces types de valeurs."
@@ -102,6 +108,9 @@ class Interpreter:
             self.filename = filename
         try:
             body, functions = parse(source)
+            if filename and not confiance.autorise(source):     # les fonctions restent surveillées, même appelées plus tard
+                for f in functions.values():
+                    f["origine"] = (source, filename)
             if filename:
                 self.local_functions = functions
                 self.loaded_functions.update(functions)       # reste appelable depuis la fenêtre de commande
@@ -115,6 +124,9 @@ class Interpreter:
                                f"{first['name']}({', '.join(first['params'])}).\n")
                     return
                 self.call_user(first, [], 0)
+            elif filename:
+                with confiance.execution(source, filename, self.read):
+                    self.exec_block(body)
             else:
                 self.exec_block(body)
         except Return:
@@ -203,8 +215,14 @@ class Interpreter:
         self.exec_block(other)
 
     def st_for(self, var, it, body):
+        bounds = None
         if it[0] == "range":
-            start, step, count = self.range_parts(it)
+            try:
+                bounds = self.range_parts(it)
+            except TemporalRange:
+                pass
+        if bounds:
+            start, step, count = bounds
             items = (num(start + k * step) for k in range(count))
         else:
             v = self.eval(it)
@@ -379,6 +397,11 @@ class Interpreter:
         (kind, arg), rest = chain[0], chain[1:]
         if kind == ".":
             arg = self.field_name(arg)
+        if temporel(current) and kind == ".":
+            from . import temps
+            if rest:
+                value = self.assign_into(temps.member(current, arg), rest, value)
+            return temps.set_member(current, arg, value)
         if isinstance(current, TableObj):
             from .fonctions_tables import table_assign
             return table_assign(self, current, kind, arg, rest, value)
@@ -479,6 +502,8 @@ class Interpreter:
         if isinstance(current, StructArray) and isinstance(value, np.ndarray) and value.shape == (0, 0):
             return StructArray(self.delete(current.a, args))
         deleting = isinstance(value, np.ndarray) and value.shape == (0, 0)
+        if temporel(current) or temporel(value):
+            return self.set_temporal(current, args, value, deleting)
         if current is None:
             current = {Char: Char.of(""), Cell: Cell.empty()}.get(type(value), np.zeros((0, 0)))
         if isinstance(current, Cell):
@@ -507,6 +532,24 @@ class Interpreter:
             dtype = float
         out = self.set_array(base.astype(dtype, copy=False), args, new, lambda s: np.zeros(s, dtype=dtype))
         return Char(out) if chars else out
+
+    def set_temporal(self, current, args, value, deleting):
+        """t(i) = date : les cases ajoutées entre-temps sont NaT (ou une durée nulle)."""
+        from . import temps
+        if deleting:
+            return current.new(self.delete(current.a, args))
+        if current is None or (isinstance(current, np.ndarray) and current.size == 0):
+            current = value.new(np.zeros((0, 0), dtype=value.dtype))
+        if not temporel(value):
+            if current.kind == "datetime" and isinstance(value, (Char, Cell)):
+                value = temps.as_datetime(value, current)
+            elif current.kind == "duration" and isinstance(value, np.ndarray):
+                value = temps.Duration(temps.days_of(value), current.fmt)
+        if not temporel(value) or value.kind != current.kind:
+            raise MError(f"Cette case attend une valeur {current.kind}.")
+        if current.kind == "datetime":
+            return current.new(self.set_array(current.a, args, value.a, lambda s: np.full(s, np.nan)))
+        return current.new(self.set_array(current.a, args, value.a, lambda s: np.zeros(s, dtype=current.dtype)))
 
     def positions(self, idx, length, growing=False):
         """Convertit un indice MATLAB en positions numpy (base 0)."""
@@ -626,6 +669,8 @@ class Interpreter:
             out = a[np.ix_(self.positions(args[0], r), self.positions(args[1], c))]
         else:
             raise MError("Seules les matrices à 1 ou 2 dimensions sont prises en charge.")
+        if temporel(value):
+            return value.new(out.copy())
         return type(value)(out) if isinstance(value, (Char, Cell)) else out.copy()
 
     def index_args(self, value, exprs):
@@ -678,7 +723,11 @@ class Interpreter:
         if k == "un":
             return fonctions.unary(e[1], self.eval(e[2]))
         if k == "range":
-            start, step, count = self.range_parts(e)
+            try:
+                start, step, count = self.range_parts(e)
+            except TemporalRange:
+                from . import temps
+                return temps.colon(*[None if x is None else self.eval(x) for x in (e[1], e[2], e[3])])
             check_size(count)
             return (start + step * np.arange(count, dtype=float)).reshape((1, -1))
         if k == "matrix":
@@ -734,7 +783,10 @@ class Interpreter:
 
     def range_parts(self, e):
         def part(x):
-            v = numeric(self.eval(x))
+            value = self.eval(x)
+            if temporel(value):
+                raise TemporalRange()
+            v = numeric(value)
             if v.size == 0:
                 raise MError("Les bornes d'un intervalle ne peuvent pas être vides.")
             return float(np.real(v.flat[0]))
@@ -766,6 +818,8 @@ class Interpreter:
                         raise self.unknown(base[1])
                     args.extend(self.eval_list(x))
                 i = 1
+            if base[1] == "table":       # comme MATLAB, les colonnes prennent le nom des variables données
+                self.input_names = [x[1] if x[0] == "id" else None for x in chain[0][1]] if i else []
             values = self.call_name(base[1], args, nargout if i == len(chain) else 1)
             if i == len(chain):
                 return values
@@ -789,6 +843,11 @@ class Interpreter:
                     self.call_name(arg, call_args, 0)
                 else:
                     raise MError(f"inputParser n'a pas de propriété « {arg} » (Results, Unmatched, UsingDefaults, FunctionName, KeepUnmatched, addRequired, addOptional, addParameter, parse).")
+                i += 1
+                continue
+            if temporel(value) and kind == ".":
+                from . import temps
+                value = temps.member(value, arg)
                 i += 1
                 continue
             if isinstance(value, TableObj):
@@ -946,6 +1005,8 @@ class Interpreter:
             raise
         saved = self.local_functions
         self.file_depth += 1
+        guard = confiance.execution(source, path, self.read)
+        guard.__enter__()
         try:
             if functions and not body:
                 self.local_functions = functions
@@ -963,10 +1024,17 @@ class Interpreter:
                 e.file, e.pending = name + ".m", e.pending or name
             raise
         finally:
+            guard.__exit__(None, None, None)
             self.local_functions = saved
             self.file_depth -= 1
 
-    def call_user(self, f, args, nargout):
+    def call_user(self, f, *args, **kwargs):
+        if "origine" in f:
+            with confiance.execution(*f["origine"], self.read):
+                return self._call_user(f, *args, **kwargs)
+        return self._call_user(f, *args, **kwargs)
+
+    def _call_user(self, f, args, nargout):
         if len(args) > len(f["params"]) and "varargin" not in f["params"]:
             raise MError(f"Trop d'arguments d'entrée pour « {f['name']} ».")
         if nargout > max(len(f["outs"]), 0) and "varargout" not in f["outs"] and nargout > 1:

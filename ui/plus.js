@@ -34,10 +34,11 @@
     const last = recent.length ? recent[0] : "";
     const others = recent.slice(1, 4);
     const dirOf = p => p.slice(0, Math.max(0, p.length - base(p).length - 1)) || "/";
+    const link = (text, action) => el("button", {className: "link", textContent: text, onclick: then(action)});
     const resume = last
       ? el("div", {className: "resume"}, ic("play", 22), el("div", {className: "who"}, el("small", {textContent: "Reprendre où vous en étiez"}), el("b", {textContent: base(last), title: last}), el("small", {className: "nofr", textContent: dirOf(last)})),
           button("Rouvrir", then(() => openPath(last)), "primary"))
-      : el("div", {className: "resume none"}, ic("spark", 22), el("div", {className: "who"}, el("b", {textContent: "Bienvenue !"}), el("small", {textContent: "Commencez par un exemple ou un nouveau script."})));
+      : null;
     const TIPS = ["F5 exécute le fichier ; Ctrl+Entrée exécute seulement la section en cours (entre deux lignes %%).",
       "Un point-virgule à la fin d'une ligne cache son résultat.", "Survolez un nom de variable dans l'éditeur pour voir sa valeur.",
       "F1 sur le nom d'une fonction ouvre sa fiche dans la documentation.", "Double-cliquez sur une commande de l'historique pour la relancer.",
@@ -49,16 +50,17 @@
         el("div", {className: "titles"}, el("h2", {textContent: "Bienvenue dans MiniLab"}), el("p", {textContent: "Écrivez, exécutez et comprenez vos calculs."}),
           el("span", {className: "ver", textContent: "Version " + version}))),
       el("div", {className: "inner"},
-        resume,
+        ...(resume ? [resume] : []),
         el("div", {className: "tiles"},
           tile2("filePlus", "Nouveau script", "Un fichier vide", () => newDoc()),
-          tile2("folderOpen", "Nouveau projet", "Un dossier de travail", () => newProject()),
           tile2("folder", "Ouvrir un fichier", "Un script .m", open),
-          tile2("clock", "Fichiers récents", "Les derniers ouverts", showRecent),
-          tile2("download", "Importer des données", "CSV, texte, tableur", () => { document.querySelector('#menu button[data-tab="donnees"]').click(); $("dImport").click(); }),
-          tile2("trophy", "Exercices", "S'entraîner avec correction", () => { document.querySelector('#menu button[data-tab="exercices"]').click(); $("xNext").click(); }),
           tile2("book", "Documentation", "Chaque fonction expliquée", () => window.openDocs()),
           tile2("compass", "Prise en main", "Visite en 8 étapes", startTour)),
+        el("div", {className: "more"},
+          link("Nouveau projet", () => newProject()),
+          link("Fichiers récents", showRecent),
+          link("Importer des données", () => { document.querySelector('#menu button[data-tab="donnees"]').click(); $("dImport").click(); }),
+          link("Exercices", () => { document.querySelector('#menu button[data-tab="exercices"]').click(); $("xNext").click(); })),
         el("div", {className: "cols"},
           el("div", {className: "col"},
             others.length ? el("div", {className: "mini"}, el("h4", {textContent: "Autres fichiers récents"}),

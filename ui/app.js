@@ -1752,7 +1752,7 @@ function notify(icon, text, action, go = null) {
   notices.unshift(notice);
   notices.length = Math.min(notices.length, 30);
   unread = notices.filter(n => n.unread).length; drawBell(); drawNotices(); saveSession();
-  toast(icon, text, action || (go && (() => follow(go))));
+  if (!(go && go.kind === "news")) toast(icon, text, action || (go && (() => follow(go))));
 }
 async function follow(go) {
   if ($("dlg").open) $("dlg").finish(null);

@@ -1,8 +1,12 @@
 {
  "version": "1.3.5",
- "notes": "Mise à jour de l'installation Windows depuis MiniLab, version exacte dans les applications de Windows",
+ "notes": "Dates et durées comme dans Matlab, classeurs Excel et sons, interface plus claire, mise à jour de l'installation Windows depuis MiniLab",
  "changes": [
+  "[nouveau] Dates et durées : datetime, duration, calendarDuration, NaT, calculs, formats, tableaux et graphiques datés (sans fuseaux horaires).",
+  "[nouveau] Excel et sons : readtable, readmatrix, readcell et writetable lisent et écrivent les .xlsx ; audioread et audiowrite les .wav ; clearvars et exportgraphics.",
+  "[nouveau] Sécurité : un script venu d'ailleurs demande votre accord avant d'écrire ou de supprimer hors de son dossier.",
   "[nouveau] Windows : quand l'installation doit changer, MiniLab la renouvelle lui-même après votre accord, avec signature vérifiée, et rouvre vos onglets.",
+  "[amélioré] Interface : page d'accueil allégée, titres identiques dans l'application et la documentation, moins de notifications.",
   "[corrigé] Windows : Paramètres > Applications affiche la version de MiniLab réellement utilisée."
  ]
 }

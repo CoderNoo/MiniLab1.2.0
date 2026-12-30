@@ -163,12 +163,19 @@ def num(x):
     return a
 
 
+def temporel(v):
+    """datetime, duration, calendarDuration (module temps)."""
+    return getattr(v, "kind", None) in ("datetime", "duration", "calendarDuration")
+
+
 def numeric(v):
     """Convertit une valeur en tableau utilisable dans un calcul."""
     if isinstance(v, np.ndarray):
         return v.astype(float) if v.dtype == bool else v
     if isinstance(v, Char):
         return v.a
+    if temporel(v):
+        raise MError(f"Opération impossible sur une valeur {v.kind} (utilisez datenum, posixtime, days, hours ou seconds pour obtenir un nombre).")
     kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction", MapObj: "une Map", TableObj: "une table (prenez une colonne : T.nom)"}
     raise MError(f"Opération impossible sur {kind.get(type(v), 'cette valeur')}.")
 
@@ -176,7 +183,7 @@ def numeric(v):
 def size_of(v):
     if isinstance(v, (np.ndarray,)):
         return v.shape
-    if isinstance(v, (Char, Cell)):
+    if isinstance(v, (Char, Cell)) or temporel(v):
         return v.a.shape
     if isinstance(v, TableObj):
         return (v.nrows, len(v.names))
@@ -184,6 +191,8 @@ def size_of(v):
 
 
 def class_of(v):
+    if temporel(v):
+        return v.kind
     if isinstance(v, np.ndarray):
         return "logical" if v.dtype == bool else v.dtype.name if is_int(v) else "double"
     return {StructArray: "struct", Char: "char", Cell: "cell", Struct: "struct", Func: "function_handle",
@@ -318,6 +327,8 @@ def fmt_array(a, long=False, compact=False):
 def summary(v, long=False):
     """Résumé court pour l'espace de travail et les cellules."""
     r, c = size_of(v)[:2]
+    if temporel(v) and v.a.size == 1:
+        return str(v.texts().flat[0])
     if isinstance(v, Char) and r <= 1:
         t = v.text()
         return "'" + (t if len(t) <= 40 else t[:40] + "…") + "'"
@@ -340,6 +351,8 @@ def summary(v, long=False):
 def cell_inner(x, long=False):
     """Contenu d'une case, comme MATLAB : {[3]}  {'abc'}  {1×3 double}  {2×2 cell}."""
     r, c = size_of(x)[:2]
+    if temporel(x) and x.a.size == 1:
+        return str(x.texts().flat[0])
     if isinstance(x, Char):
         return "'" + x.text() + "'" if r <= 1 else f"{r}×{c} char"
     if isinstance(x, np.ndarray):
@@ -361,6 +374,8 @@ def table_cell_text(col, i, long=False):
     if isinstance(col, Cell):
         item = col.a[i, 0]
         return "'" + item.text() + "'" if isinstance(item, Char) else cell_inner(item, long)
+    if temporel(col):
+        return str(col.texts()[i, 0])
     x = col[i, 0]
     if col.dtype == bool:
         return str(int(x))
@@ -376,7 +391,7 @@ def table_text(t, long=False):
     columns = []
     for name in t.names:
         col = t.cols[name]
-        left = isinstance(col, Cell)
+        left = isinstance(col, Cell) or temporel(col)
         cells = [table_cell_text(col, i, long) for i in range(shown)]
         width = max([len(name)] + [len(x) for x in cells])
         pad = (lambda x: x.ljust(width)) if left else (lambda x: x.rjust(width))
@@ -442,7 +457,12 @@ def _scalar_body(x, dtype, long):
 def display(v, name=None, long=False, compact=False):
     """Texte affiché pour une valeur, comme dans la fenêtre de commande de Matlab (sans le retour à la ligne final)."""
     header = ""
-    if isinstance(v, np.ndarray):
+    if temporel(v):
+        from .temps import display_body
+        header, body = display_body(v)
+        if not name:
+            return body
+    elif isinstance(v, np.ndarray):
         header = class_header(v)
         if v.size == 0 and header:
             body = ""

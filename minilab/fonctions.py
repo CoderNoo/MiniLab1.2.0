@@ -9,7 +9,7 @@ import numpy as np
 
 from .analyse import MError, KEYWORDS
 from .protection import check_write
-from .valeurs import (Sym, Lti, Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
+from .valeurs import (temporel, Sym, Lti, Char, Cell, Struct, Func, num, numeric, size_of, class_of, scalar,
                       integer, text_of, truth, display, summary, fmt_scalar, StructArray, is_int, cast_int, Integer, FORMATS)
 
 BUILTINS = {}
@@ -81,6 +81,9 @@ _SCALAR_OPS = {
 
 
 def binary(op, x, y):
+    if temporel(x) or temporel(y):
+        from . import temps
+        return temps.operate(op, x, y)
     if isinstance(x, Lti) or isinstance(y, Lti):
         from . import fonctions_signal
         return fonctions_signal.operation(op, x, y)
@@ -133,6 +136,9 @@ def float_binary(op, x, y):
 
 
 def unary(op, v):
+    if temporel(v):
+        from . import temps
+        return temps.unary(op, v)
     if isinstance(v, Lti):
         from . import fonctions_signal
         return fonctions_signal.operation("*", num(np.array(-1.0)), v) if op == "-" else v
@@ -155,6 +161,9 @@ def unary(op, v):
 def join(items, axis):
     if not items:
         return np.zeros((0, 0))
+    if any(temporel(v) for v in items):
+        from . import temps
+        return temps.concat(items, axis)
     if any(isinstance(v, (Struct, Func)) for v in items):
         if len(items) == 1:
             return items[0]

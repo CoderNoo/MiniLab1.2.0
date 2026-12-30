@@ -344,7 +344,8 @@ def _parse():
     category = None
     from .fiches_plus import EXTRA
     from .fiches_compat import EXTRA as COMPAT
-    for line in (DATA + EXTRA + COMPAT).split("\n"):
+    from .fiches_temps import EXTRA as TEMPS
+    for line in (DATA + EXTRA + COMPAT + TEMPS).split("\n"):
         if line.startswith("# "):
             if "§" in line:
                 category, fr, en = line[2:].split("§")
