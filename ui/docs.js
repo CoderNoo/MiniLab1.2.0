@@ -135,7 +135,7 @@
   function codeBlock(code, file) {
     const tryIt = () => { if (busy) return toast("⏳", "Une exécution est déjà en cours."); close(); run(code, {record: true}); };
     const insertIt = () => { close(); if (file) newDoc(); src.focus(); insert(code + "\n"); hideComplete(); };
-    return el("div", {}, el("pre", {textContent: code}), el("div", {className: "try"},
+    return el("div", {className: "code"}, el("pre", {textContent: code}), el("div", {className: "try"},
       file ? "" : button(L("▶ Essayer", "▶ Try it"), tryIt), button(L("Insérer dans l'éditeur", "Insert into the editor"), insertIt)));
   }
   const lang = () => I18N.lang === "en" ? "en" : "fr";
@@ -157,7 +157,9 @@
         ...found.map(n => entry(n, current.name === n, {name: n})));
       return [folded];
     };
-    nav.replaceChildren(el("h4", {textContent: "Guide"}), ...chapters.map(i => entry(L(CHAPTERS[i][0], CHAPTERS[i][1]), current.chapter === i, {chapter: i})),
+    const isLesson = i => /^Leçon /.test(CHAPTERS[i][0]);
+    const list = (title, ids) => ids.length ? [el("h4", {textContent: title}), ...ids.map(i => entry(L(CHAPTERS[i][0], CHAPTERS[i][1]).replace(/^(Leçon|Lesson) (\d+) ?: (.)/, (m, _, n, c) => n + ". " + c.toUpperCase()), current.chapter === i, {chapter: i}))] : [];
+    nav.replaceChildren(...list("Guide", chapters.filter(i => !isLesson(i))), ...list(L("Leçons", "Lessons"), chapters.filter(isLesson)),
       el("h4", {textContent: L("Fonctions par thème", "Functions by topic")}),
       ...categories.flatMap(([key, fr, en]) => group(L(fr, en), Object.keys(functions).filter(n => functions[n].cat === key))),
       ...group(L("Opérateurs et mots-clés", "Operators and keywords"), Object.keys(operators)));
@@ -165,16 +167,16 @@
     if (current.name) {
       const n = current.name, f = entryOf(n), category = categories.find(c => c[0] === f.cat);
       const data = window.DOC_DATA || {results: {}, notes: {}};
-      const heading = (icon, title) => el("h3", {}, el("span", {className: "ic", textContent: icon}), title);
+      const heading = (icon, title) => el("h3", {textContent: title});
       const card = (cls, ...kids) => el("section", {className: "card " + cls}, ...kids);
       const pair = p => Array.isArray(p) ? L(p[0], p[1]) : "";
       const example = code => {
         const out = data.results[code];
         const block = codeBlock(code);
         if (out === undefined || out === "") return block;
-        const shown = out === "(graphique)" ? L("Trace un graphique dans la fenêtre Graphiques.", "Draws a plot in the Plots window.") : out;
+        const shown = out === "(graphique)" ? L("Trace un graphique dans la fenêtre Graphiques.", "Draws a plot in the Plots window.") : out.replace(/^\s*\n|\s+$/g, "").replace(/\n\s*\n/g, "\n");
         block.insertBefore(el("pre", {className: "result", textContent: shown}), block.querySelector(".try"));
-        block.insertBefore(el("div", {className: "tag", textContent: L("Résultat", "Result")}), block.querySelector(".result"));
+        block.querySelector(".result").setAttribute("aria-label", L("Résultat", "Result"));
         return block;
       };
       const g = f.guide || null;
@@ -200,9 +202,15 @@
         ...(f.see && f.see.length ? [card("", heading("↔", L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other}))))] : []));
     } else {
       const [fr, en, blocks] = CHAPTERS[current.chapter];
-      page.replaceChildren(el("h2", {textContent: L(fr, en)}), el("div", {className: "lesson"}, ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])}))));
+      page.replaceChildren(el("h2", {textContent: L(fr, en)}), el("div", {className: "lesson"}, ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])}))), pager());
     }
     page.scrollTop = 0;
+  }
+  // précédent / suivant : les leçons se lisent à la suite
+  function pager() {
+    const step = (k, label) => { const c = CHAPTERS[k];
+      return c ? el("button", {onclick: () => { current = {chapter: k}; draw(); }}, el("small", {textContent: label}), L(c[0], c[1])) : ""; };
+    return el("div", {className: "pager"}, step(current.chapter - 1, L("Précédent", "Previous")), step(current.chapter + 1, L("Suivant", "Next")));
   }
   async function exportPdf() {
     const article = box.querySelector("article");

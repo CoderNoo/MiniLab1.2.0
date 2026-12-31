@@ -13,6 +13,14 @@
 
 Sous Windows, une copie posée par l'installateur lit aussi sur GitHub la description de l'installateur en même temps que la recherche de mises à jour. L'installateur lui-même n'est téléchargé qu'avec votre accord. Le mode fantôme bloque les deux.
 
+## Message à l'auteur (Aide > Signaler un problème)
+
+Rien ne part sans que vous ayez relu le contenu exact : votre texte, et, si la case est cochée, la version de MiniLab, le
+système et la version de Python. Les noms d'utilisateur, chemins, adresses électroniques et longues clés sont masqués ; le
+masquage ne reconnaît pas tout : n'écrivez aucune information personnelle. Le message est gardé 90 jours dans un espace
+privé (Vercel) que seul l'auteur peut lire. L'adresse Internet de l'expéditeur n'est pas enregistrée dans le message,
+mais l'hébergeur la traite pour recevoir la requête. Désactivé en mode fantôme et en mode examen.
+
 ## Rapports de panne
 
 Quand MiniLab lui-même tombe en panne (pas quand votre programme contient une erreur), un rapport est gardé sur votre

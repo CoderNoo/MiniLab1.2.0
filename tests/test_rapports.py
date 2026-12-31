@@ -51,6 +51,27 @@ check("tout effacer", rapports.lire() == [])
 open(os.path.join(donnees.folder(), rapports.NATIF), "w").write('Fatal Python error: Segmentation fault\n\n  File "/x/minilab/pdf.py", line 3 in ecrire\n')
 rapports.installer()
 check("arrêt brutal de la séance précédente signalé", rapports.lire()[-1]["rapport"]["genre"] == "PanneNative" and rapports.lire()[-1]["rapport"]["cadres"][0]["ligne"] == 3)
+# message écrit par l'utilisateur
+brut = "Le graphique reste vide. Fichier C:\\Users\\Jean Dupont\\secret.m, écrivez à jean@exemple.com, l'éditeur n'a rien dit."
+m = rapports.message(brut)
+check("message : chemin et adresse masqués, apostrophes gardées", "Dupont" not in m["message"] and "jean@" not in m["message"] and "Le graphique reste vide." in m["message"])
+check("message : sans la case, aucune information sur le système", rapports.message("Un problème assez long", False)["systeme"] == "")
+for mauvais in ("court", "x" * 1600):
+    try:
+        rapports.message(mauvais); check("message refusé " + mauvais[:5], False)
+    except ValueError:
+        pass
+try:
+    rapports.envoyer_message(m, True); check("message : rien en mode fantôme", False)
+except ValueError:
+    pass
+os.environ["MINILAB_RAPPORT_URL"] = f"http://127.0.0.1:{s.server_port}/api/rapport"
+Serveur.code = 201; avant = len(recus)
+check("message envoyé, référence rendue", len(rapports.envoyer_message(m)) == 16 and len(recus) == avant + 1)
+try:
+    rapports.envoyer_message(m); check("un message par minute", False)
+except ValueError:
+    pass
 s.shutdown()
 print(bad if bad else "rapports : tout est bon")
 sys.exit(1 if bad else 0)

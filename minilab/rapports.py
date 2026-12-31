@@ -163,6 +163,56 @@ def envoyer(interdit=False):
     return len(envoyes)
 
 
+LONGUEUR = 1500                    # même limite que le serveur
+_dernier_message = 0.0
+
+
+def masquer(texte):
+    """Retire d'un message écrit à la main les adresses, les chemins, le nom d'utilisateur et les longues clés."""
+    texte = "".join(c for c in str(texte).replace("\r", "") if c == "\n" or c.isprintable()).strip()
+    texte = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "<adresse>", texte)
+    texte = re.sub(r"(\b[A-Za-z]:[\\/]|\\\\|(?<![\w.])~?/(?=[\w.-]+/))[^\n]*", "<chemin>", texte)
+    texte = re.sub(r"\b(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{24,}\b", "<clé>", texte)
+    utilisateur = os.path.basename(os.path.expanduser("~"))
+    if len(utilisateur) > 2:
+        texte = re.sub(r"(?i)\b" + re.escape(utilisateur) + r"\b", "<utilisateur>", texte)
+    return texte
+
+
+def message(texte, technique=True):
+    """Le contenu exact d'un message à l'auteur, tel qu'il est montré puis envoyé."""
+    texte = masquer(texte)
+    if len(texte) < 10:
+        raise ValueError("Décrivez le problème en quelques mots (10 caractères au minimum).")
+    if len(texte) > LONGUEUR:
+        raise ValueError(f"Message trop long : {LONGUEUR} caractères au maximum.")
+    return {"format": 2, "version": _version(), "systeme": _systeme() if technique else "",
+            "python": "%d.%d" % sys.version_info[:2] if technique else "", "message": texte}
+
+
+def envoyer_message(contenu, interdit=False):
+    """Envoie un message relu par l'utilisateur et rend son numéro de référence."""
+    global _dernier_message
+    if interdit or maj.GHOST:
+        raise ValueError("Envoi désactivé en mode fantôme ou en mode examen.")
+    if time.monotonic() - _dernier_message < 60 and _dernier_message:
+        raise ValueError("Un message vient de partir : attendez une minute.")
+    corps = json.dumps(contenu, ensure_ascii=False).encode()
+    requete = urllib.request.Request(adresse(), data=corps, method="POST",
+                                     headers={"Content-Type": "application/json", "User-Agent": "MiniLab"})
+    try:
+        with urllib.request.build_opener(_SansRedirection).open(requete, timeout=10) as reponse:
+            if reponse.status not in (200, 201):
+                raise ValueError("Le serveur a refusé le message.")
+    except urllib.error.HTTPError as e:
+        raise ValueError("La boîte de réception est pleine : réessayez plus tard." if e.code == 429 else
+                         "Le serveur a refusé le message.") from None
+    except (OSError, urllib.error.URLError):
+        raise ValueError("Envoi impossible (pas de connexion ?). Copiez le message pour l'envoyer plus tard.") from None
+    _dernier_message = time.monotonic()
+    return hashlib.sha256(contenu["message"].encode()).hexdigest()[:16]
+
+
 def apercu():
     """Ce que la fenêtre affiche : le contenu exact, et la ligne de code de MiniLab concernée."""
     sortie = []

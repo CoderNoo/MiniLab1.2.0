@@ -6,7 +6,7 @@ const magasin = process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID ?
   async existe(chemin) {
     try { await head(chemin); return true; } catch (e) { if (e instanceof BlobNotFoundError) return false; throw e; }
   },
-  async compte() { return (await list({ prefix: "rapports/", limit: RAPPORTS_MAX })).blobs.length; },
+  async compte(prefixe) { return (await list({ prefix: prefixe, limit: RAPPORTS_MAX })).blobs.length; },
   async ecrire(chemin, texte) {
     await put(chemin, texte, { access: "private", contentType: "application/json", addRandomSuffix: false, ttlDays: JOURS });
   },

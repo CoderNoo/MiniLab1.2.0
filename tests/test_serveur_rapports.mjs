@@ -4,7 +4,7 @@ import { traiter, RAPPORTS_MAX } from "../api/_rapport.js";
 const bon = { format: 1, empreinte: "0123456789abcdef", version: "1.3.4", systeme: "Windows 11", python: "3.12", installe: true,
   origine: "moteur", genre: "KeyError", cadres: [{ fichier: "minilab/pdf.py", ligne: 3, fonction: "ecrire" }] };
 const coffre = new Map();
-const magasin = { existe: async c => coffre.has(c), compte: async () => coffre.size, ecrire: async (c, t) => coffre.set(c, t) };
+const magasin = { existe: async c => coffre.has(c), compte: async (p = "") => [...coffre.keys()].filter(c => c.startsWith(p) || c.startsWith("plein")).length, ecrire: async (c, t) => coffre.set(c, t) };
 let ratés = 0;
 const veut = async (nom, code, corps, methode = "POST", type = "application/json", m = magasin) => {
   const obtenu = await traiter(methode, type, typeof corps === "string" ? corps : JSON.stringify(corps), m);
@@ -25,4 +25,14 @@ await veut("fonction piégée", 400, { ...bon, cadres: [{ fichier: "minilab/pdf.
 await veut("sans espace de stockage", 503, bon, "POST", "application/json", null);
 for (let i = coffre.size; i < RAPPORTS_MAX; i++) coffre.set("plein" + i, "");
 await veut("espace plein : refus", 429, { ...bon, empreinte: "f".repeat(16) });
+coffre.clear();
+const msg = { format: 2, version: "1.3.6", systeme: "Windows 11", python: "3.12", message: "Le bouton Exécuter ne répond plus." };
+await veut("message de l'utilisateur gardé", 201, { ...msg, courriel: "a@b.c" });
+console.log(([...coffre.values()][0].includes("a@b.c") ? "ECHEC " : "OK    ") + "aucun champ en plus");
+await veut("message trop court", 400, { ...msg, message: "aide" });
+await veut("message trop long", 400, { ...msg, message: "a".repeat(1600) });
+await veut("message non textuel", 400, { ...msg, message: { x: 1 } });
+for (let i = 0; i < 200; i++) coffre.set("messages/x" + i, "");
+await veut("boîte à messages pleine", 429, { ...msg, message: "Un autre problème assez long." });
+await veut("les rapports de panne passent toujours", 201, bon);
 process.exit(ratés ? 1 : 0);

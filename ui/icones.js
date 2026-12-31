@@ -168,7 +168,7 @@ window.mlHTML = (() => { try { const p = window.trustedTypes && trustedTypes.cre
     gNew:"plus", gSubplot:"subplot", gHold:"layers", gShow:"image", gCloseOne:"close", gClose:"closeBox", gCopy:"copy", gPng:"imagePng", gSvg:"svg", gPdf:"pdf",
     vLeft:"panelLeft", vRight:"panelRight", vConsole:"panelBottom", vEditor:"panelEditor", vLayout:"layout", vReset:"reset", vTheme:"contrast",
     vBigger:"textPlus", vSmaller:"textMinus", vFontReset:"text", vSide:"panelSide", vFocus:"focus", vProject:"screen", vFull:"fullscreen", vExam:"exam",
-    bDocs:"book", bTour:"compass", bWelcome:"home", bFunctions:"fx", bHelp:"keyboard", bLookfor:"searchPlus", bNews:"spark", bReport:"flag",
+    bDocs:"book", bTour:"compass", bWelcome:"home", bHelp:"keyboard", bLookfor:"searchPlus", bNews:"spark", bReport:"flag",
     bCheck:"refresh", bIntegrity:"shield", bDiag:"pulse", bAbout:"infoCircle"
   };
   // anciens emojis (fenêtres, réglages) → icône

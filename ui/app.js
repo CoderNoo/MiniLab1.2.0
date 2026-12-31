@@ -1170,16 +1170,34 @@ async function integrityCheck() {
   }
   await sheet(icon, headline, "Vérification des fichiers du programme", el("div", {}, ...rows), [["Fermer", true]]);
 }
-async function errorReport() {
-  const r = await api("report", {window: windowErrors});
-  const box = el("textarea", {value: r.text, readOnly: true, className: "report", rows: 12});
-  const info = el("small", {textContent: "Aucun fichier, code ni historique n'est inclus. Relisez avant d'envoyer."});
-  sheet("🛈", "Signaler un problème", "À copier puis coller dans votre message", el("div", {}, box, info), [["Fermer", null], ["Copier", "copy"]]);
-  $("dlg").querySelector(".primary").onclick = async () => {
-    box.select();
-    try { await navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand("copy"); }
-    info.textContent = "Rapport copié.";
-  };
+async function errorReport(draft = {text: "", technique: true}) {
+  const what = el("textarea", {value: draft.text, className: "report-text", rows: 6, maxLength: 1500,
+    placeholder: "Ce que vous faisiez, ce qui s'est passé, ce que vous attendiez."});
+  what.setAttribute("aria-label", "Description du problème");
+  const technique = el("input", {type: "checkbox", checked: draft.technique});
+  const step = await sheet("🛈", "Signaler un problème", "Votre message va à l'auteur de MiniLab. N'y mettez ni mot de passe ni information personnelle.",
+    el("div", {}, what, el("label", {className: "report-option"}, technique, el("span", {textContent: "Joindre la version de MiniLab et du système"})),
+      el("div", {className: "buttons"}, el("button", {textContent: "Copier le rapport technique", onclick: async () => {
+        const r = await api("report", {window: windowErrors});
+        await navigator.clipboard.writeText(r.text); toast("✅", "Rapport copié.");
+      }}), el("button", {textContent: "Voir les rapports de panne", onclick: () => { $("dlg").finish(null); showReports(); }}))),
+    [["Annuler", null], ["Vérifier avant envoi", "next"]]);
+  if (step !== "next") return;
+  draft = {text: what.value, technique: technique.checked};
+  let p;
+  try { p = await api("report_preview", draft); }
+  catch (e) { await message("⚠", "Message incomplet", e.message); return errorReport(draft); }
+  const exact = JSON.stringify(p.message, null, 1);
+  const ok = await sheet("🛈", "Voici exactement ce qui partira", p.blocked ? "Envoi désactivé en mode fantôme ou examen : vous pouvez copier le message." : "Noms d'utilisateur, chemins et adresses sont masqués.",
+    el("pre", {className: "report", textContent: exact}),
+    [["Modifier", "back"], ["Copier", "copy"], ...(p.blocked ? [["Fermer", null]] : [["Envoyer", "send"]])]);
+  if (ok === "back") return errorReport(draft);
+  if (ok === "copy") { await navigator.clipboard.writeText(exact); return void toast("✅", "Message copié."); }
+  if (ok !== "send") return;
+  try {
+    const sent = await api("report_send", draft);
+    await message("✅", "Message envoyé", "Merci. Référence à citer si vous en reparlez : " + sent.reference);
+  } catch (e) { await message("⚠", "Message non envoyé", e.message); return errorReport(draft); }
 }
 /* Rapports de panne : rien ne part sans accord ; la fenêtre montre exactement ce qui serait envoyé. */
 const reportView = list => el("div", {}, ...list.map(r => el("details", {},
@@ -1714,7 +1732,7 @@ const actions = {
   vFull: () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { toast("Plein écran indisponible"); } },
   vExam: () => quickSetting(settings.examen ? {examen: false, propositions: true, verification: true} : {examen: true, propositions: false, verification: false}),
   vBigger: () => quickSetting({police: settings.police + 1}), vSmaller: () => quickSetting({police: settings.police - 1}),
-  bFunctions: () => window.openDocs(), bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
+  bNews: () => whatsNew(changes), bIntegrity: () => integrityCheck().catch(e => message("⚠", "Vérification impossible", e.message)), bReport: () => errorReport().catch(e => message("⚠", "Rapport impossible", e.message)),
   bCheck: () => openSettings("Mises à jour")};
 for (const [id, action] of Object.entries(actions)) { $(id).onclick = action; $(id).addEventListener("mousedown", e => e.preventDefault()); }
 

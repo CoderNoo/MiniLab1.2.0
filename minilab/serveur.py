@@ -310,6 +310,12 @@ class Session:
         if name == "seen":
             donnees.save("version_vue.json", maj.current())
             return {"ok": True}
+        if name in ("report_preview", "report_send"):
+            contenu = rapports.message(d.get("text", ""), d.get("technique", True) is True)
+            interdit = bool(self.settings["fantome"] or self.settings["examen"])
+            if name == "report_preview":
+                return {"message": contenu, "blocked": interdit}
+            return {"reference": rapports.envoyer_message(contenu, interdit)}
         if name == "report":
             return {"text": seance.report(maj.current(), d.get("window", []))}
         if name == "restart":
