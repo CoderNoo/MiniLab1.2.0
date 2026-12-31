@@ -1,0 +1,32 @@
+name: Analyse de sécurité (CodeQL)
+
+# Relit le code Python et JavaScript à la recherche de failles connues (injection,
+# chemin de fichier non contrôlé, etc.). Gratuit pour un dépôt public.
+on:
+  push:
+    branches: [main, "dev-*"]
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        langage: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.langage }}
+          build-mode: none
+          config: |
+            paths-ignore:
+              - site-genere
+              - tests
+      - uses: github/codeql-action/analyze@v4
