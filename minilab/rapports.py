@@ -169,7 +169,8 @@ _dernier_message = 0.0
 
 def masquer(texte):
     """Retire d'un message écrit à la main les adresses, les chemins, le nom d'utilisateur et les longues clés."""
-    texte = "".join(c for c in str(texte).replace("\r", "") if c == "\n" or c.isprintable()).strip()
+    texte = str(texte)[:4 * LONGUEUR]          # borné avant les recherches de motifs, qui ralentissent sur un texte immense
+    texte = "".join(c for c in texte.replace("\r", "") if c == "\n" or c.isprintable()).strip()
     texte = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "<adresse>", texte)
     texte = re.sub(r"(\b[A-Za-z]:[\\/]|\\\\|(?<![\w.])~?/(?=[\w.-]+/))[^\n]*", "<chemin>", texte)
     texte = re.sub(r"\b(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{24,}\b", "<clé>", texte)

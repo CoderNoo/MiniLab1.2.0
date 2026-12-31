@@ -1512,7 +1512,8 @@ class Figures:
         return out
 
 
-STYLE = re.compile(r"^(--|-\.|:|-|[rgbcmykw]|[o+*.xsd^v<>ph])+$")
+# une seule classe de caractères : avec des variantes qui se recouvrent, une longue chaîne de tirets bloquait MiniLab
+STYLE = re.compile(r"^[-:rgbcmykwo+*.xsd^v<>ph]+$")
 PROPS = {"linewidth": "linewidth", "markersize": "markersize", "color": "color", "linestyle": "linestyle"}
 
 
