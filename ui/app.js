@@ -121,6 +121,7 @@ let renderFrame = 0, lastGutter = "", debugLine = 0, debugDoc = null;
 function renderSoon() { renderFrame = renderFrame || requestAnimationFrame(() => { renderFrame = 0; render(); }); }
 function render() {
   const d = doc(), list = problemsOf(d);
+  if ($("start")) $("start").hidden = src.value !== "";
   marks = new Map();
   for (const p of list) if (marks.get(p.line) !== "error") marks.set(p.line, p.severity);
   liveLines = new Set(list.filter(p => p.live).map(p => p.line));
@@ -533,7 +534,7 @@ function modal(title, body, buttons, icon = "❖", subtitle = "", variant = "") 
   return new Promise(done => {
     const finish = v => { d.close(); done(v); };
     const actions = el("div", {className: "actions"}, ...buttons.map(([label, value]) => el("button", {textContent: label,
-      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation", "Ne pas envoyer"].includes(label) ? "" : "primary",
+      className: ["Annuler", "Fermer", "Plus tard", "Passer cette version", "Documentation", "Ne pas envoyer", "Modifier", "Copier"].includes(label) ? "" : "primary",
       onclick: () => finish(typeof value === "function" ? value() : value)})));
     const tile = el("span", {className: "sheet-icon"});
     tile.innerHTML = mlHTML(window.MiniIcons ? window.MiniIcons.byEmoji(icon, 22) : "");
@@ -928,6 +929,7 @@ function toggleProjection() {
   useLayout({hideLeft: true, hideRight: true}, .55); quickSetting({police: 22});
 }
 function applySettings() {
+  showRibbon(settings.ruban !== false);
   document.body.classList.toggle("examen", !!settings.examen);
   if ($("vExam")) $("vExam").classList.toggle("on", !!settings.examen);
   if ($("vProject")) $("vProject").classList.toggle("on", !!beforeProjection);
@@ -1695,9 +1697,16 @@ async function quickSetting(changes) {
 }
 
 /* ---------------------------------------------------------------- barre à onglets */
-for (const tab of $("menu").children) tab.ondblclick = () => document.body.classList.toggle("ruban-ferme");
+function showRibbon(open) {
+  document.body.classList.toggle("ruban-ferme", !open);
+  $("bRibbon").setAttribute("aria-expanded", String(open));
+}
+function setRibbon(open) { showRibbon(open); if (settings.ruban !== open) void quickSetting({ruban: open}); }
+const toggleRibbon = () => setRibbon(document.body.classList.contains("ruban-ferme"));
+$("bRibbon").onclick = toggleRibbon;
+for (const tab of $("menu").children) tab.ondblclick = toggleRibbon;
 for (const tab of $("menu").children) tab.onclick = () => {
-  document.body.classList.remove("ruban-ferme");
+  setRibbon(true);
   for (const other of $("menu").children) other.classList.toggle("on", other === tab);
   for (const panel of document.querySelectorAll(".ribbon")) panel.hidden = panel.dataset.panel !== tab.dataset.tab;
 };
@@ -1860,6 +1869,7 @@ addEventListener("keydown", e => {
   if ($("dlg").open) return;
   if (e.key === "F5") runFile();
   else if (e.key === "F9") runSelection();
+  else if (ctrl && e.key === "F1") toggleRibbon();
   else if (e.key === "F1") (window.helpAt || help)();
   else if (e.key === "F3") findNext();
   else if (ctrl && k === "s") save(e.shiftKey);

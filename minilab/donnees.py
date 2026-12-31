@@ -24,7 +24,7 @@ DEFAULTS = {"theme": "clair", "police": 14, "format": "short", "propositions": T
             "verification": True, "rouvrir": True, "variables": True, "schema": 2,
             "langue": "auto", "accueil": True, "visite": False, "ignore_maj": "", "fantome": False,
             "ouverture": "meme", "fenetre_lancement": "derniere", "limite_temps": 0, "examen": False, "economie_memoire": True, "rapports": "demander",
-            "animations": True, "densite": "confortable", "tabulation": 4, "barre_etat": True}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
+            "animations": True, "densite": "confortable", "tabulation": 4, "barre_etat": True, "ruban": True}     # fichier .m ouvert depuis l'Explorateur : meme | nouvelle | demander
 
 
 def load(name, default):

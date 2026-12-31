@@ -15,6 +15,12 @@
     try { await openPath(join(folder, name)); }
     catch (e) { message("📂", "Exemple introuvable", "Les exemples se trouvent dans le dossier MiniLab de vos documents."); }
   }
+  const start = el("div", {id: "start", hidden: src.value !== ""},
+    el("p", {textContent: "Écrivez votre programme ici, puis appuyez sur F5."}),
+    el("div", {}, el("span", {textContent: "Ou partez d'un exemple :"}),
+      ...["demo_bases.m", "aire_cercle.m", "demo_graphique.m"].map(f => el("button", {type: "button", className: "link nofr", textContent: f, onclick: () => openExample(f)}))));
+  $("code").append(start);
+
   async function showWelcome() {
     const first = !settings.visite;
     const then = action => () => { closeWelcome(); if (first) quickSetting({visite: true}); action(); };
