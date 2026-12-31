@@ -5,7 +5,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "3.0.1"
   },
   "overrides": {
     "zod": "4.6.7"
