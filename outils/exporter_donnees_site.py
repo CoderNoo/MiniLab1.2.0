@@ -7,7 +7,7 @@ sys.path.insert(0, ROOT)
 from minilab import fiches, sorties, exercices
 
 def git(*a):
-    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout
 
 english = {}
 src = open(os.path.join(ROOT, "ui", "anglais.js"), encoding="utf-8").read()
@@ -30,9 +30,9 @@ def version_key(v):
 # (Les anciennes branches dev-1.2.x couvrent les versions d'avant l'historique unique.)
 found = {}
 sources = [(c.split()[0], c.split()[1]) for c in git("log", "--format=%H %cs", "--", "version.json").splitlines() if c.strip()]
-sources += [(br, git("log", "-1", "--format=%cs", br).strip()) for br in ["dev-1.2.9", "dev-1.2.8", "dev-1.2.7", "dev-1.2.6", "dev-1.2.5"]]
+sources += [(br, (git("log", "-1", "--format=%cs", br) or git("log", "-1", "--format=%cs", "origin/" + br)).strip()) for br in ["dev-1.2.9", "dev-1.2.8", "dev-1.2.7", "dev-1.2.6", "dev-1.2.5"]]
 for ref, date in sources:
-    raw = git("show", ref + ":version.json")
+    raw = git("show", ref + ":version.json") or git("show", "origin/" + ref + ":version.json")
     if not raw:
         continue
     try:

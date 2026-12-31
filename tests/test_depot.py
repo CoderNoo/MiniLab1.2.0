@@ -11,4 +11,7 @@ cible = os.path.join(ROOT, m["url"])
 check("le zip annoncé par manifest.json existe", os.path.isfile(cible))
 check("son empreinte correspond", os.path.isfile(cible) and hashlib.sha256(open(cible, "rb").read()).hexdigest() == m["sha256"])
 check("au plus deux fichiers de mise à jour (sinon : git rm les plus anciens)", len(zips) <= 2)
+site = json.load(open(os.path.join(ROOT, "site", "donnees.json"), encoding="utf-8"))
+courante = json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))["version"]
+check("le site annonce la version en cours (sinon : python3 outils/exporter_donnees_site.py)", site["releases"][0]["version"] == courante)
 print(f"{len(bad)} échec(s)" if bad else "dépôt : tout est bon"); sys.exit(1 if bad else 0)

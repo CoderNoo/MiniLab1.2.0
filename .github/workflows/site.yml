@@ -23,11 +23,15 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # l'historique des versions est relu depuis git
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Fabriquer le site avec sa vraie adresse
         run: |
+          pip install numpy scipy matplotlib
+          python outils/exporter_donnees_site.py     # fonctions et nouveautés toujours à jour
           python outils/generer_site.py
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           REPO="${GITHUB_REPOSITORY#*/}"
