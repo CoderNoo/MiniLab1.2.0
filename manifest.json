@@ -1,15 +1,18 @@
 {
- "version": "1.3.5",
- "notes": "Dates et durées comme dans Matlab, classeurs Excel et sons, interface plus claire, mise à jour de l'installation Windows depuis MiniLab",
+ "version": "1.3.6",
+ "notes": "Documentation expliquée et épurée, catégories et jointures de tables, signalement d'erreur qui envoie vraiment",
  "changes": [
-  "[nouveau] Dates et durées : datetime, duration, calendarDuration, NaT, calculs, formats, tableaux et graphiques datés (sans fuseaux horaires).",
-  "[nouveau] Excel et sons : readtable, readmatrix, readcell et writetable lisent et écrivent les .xlsx ; audioread et audiowrite les .wav ; clearvars et exportgraphics.",
-  "[nouveau] Sécurité : un script venu d'ailleurs demande votre accord avant d'écrire ou de supprimer hors de son dossier.",
-  "[nouveau] Windows : quand l'installation doit changer, MiniLab la renouvelle lui-même après votre accord, avec signature vérifiée, et rouvre vos onglets.",
-  "[amélioré] Interface : page d'accueil allégée, titres identiques dans l'application et la documentation, moins de notifications.",
-  "[corrigé] Windows : Paramètres > Applications affiche la version de MiniLab réellement utilisée."
+  "[nouveau] Documentation : 119 fonctions courantes expliquées en détail (rôle, formes d'appel, exemples commentés, erreur fréquente, fonctions voisines).",
+  "[amélioré] Documentation redessinée : syntaxe en tableau, accès direct aux parties d'une fiche, « Voir aussi » sur chaque fonction.",
+  "[nouveau] Catégories : categorical, categories, countcats, renamecats, mergecats et les fonctions voisines.",
+  "[nouveau] Tables : groupsummary, innerjoin, outerjoin, struct2table. Graphiques : tiledlayout, nexttile, bar3.",
+  "[nouveau] Signaler un problème : écrivez votre message, relisez exactement ce qui partira, puis envoyez. Noms, chemins et adresses sont masqués.",
+  "[nouveau] Ruban repliable (bouton en haut ou Ctrl+F1) et accès aux exemples sur un fichier vide.",
+  "[corrigé] fprintf écrit NaN et Inf comme Matlab.",
+  "[corrigé] Petite fenêtre : les onglets restent visibles, la figure n'est plus coupée, un long nom de fichier ne cache plus la croix.",
+  "[amélioré] Le bouton « Aide des fonctions », en double avec la documentation, est retiré."
  ],
- "url": "mises-a-jour/MiniLab_maj_1.3.5.zip",
- "sha256": "842807d86cdfec22e1e57909d2b05477cafe5f82f2c36db7c9b4cbdeaf83ef05",
- "signature": "30a64ccd3098704c60907edc7fd947078381c3e90f9d9257bbfb892d0b04ae1ab99d4094410ebceac2e16f2d117b564c31cf10744aa9394181f3b08a93508b09"
+ "url": "mises-a-jour/MiniLab_maj_1.3.6.zip",
+ "sha256": "6c8de4f3698f0e371e7affd55a59d652dce7113bd3430890bf55ddf573645222",
+ "signature": "679f85085a6194738cc8f69c2201bd0cf82443e23b71efff9216565832b61727e729765346a0735e17cfd4aa96b5b44d972654a1883b6d209b5bc2bc1e988d01"
 }
