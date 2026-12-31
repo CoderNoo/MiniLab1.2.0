@@ -167,8 +167,6 @@
     if (current.name) {
       const n = current.name, f = entryOf(n), category = categories.find(c => c[0] === f.cat);
       const data = window.DOC_DATA || {results: {}, notes: {}};
-      const heading = (icon, title) => el("h3", {textContent: title});
-      const card = (cls, ...kids) => el("section", {className: "card " + cls}, ...kids);
       const pair = p => Array.isArray(p) ? L(p[0], p[1]) : "";
       const example = code => {
         const out = data.results[code];
@@ -183,23 +181,32 @@
       const syntaxes = (f.syntax || [f.usage]);
       const list = f.examples && f.examples.length ? f.examples : (f.example ? [f.example] : []);
       const note = category && data.notes[f.cat] ? pair(data.notes[f.cat]) : "";
+      const sections = [];
+      const section = (cls, short, title, ...kids) => { const box_ = el("section", {className: cls}, el("h3", {textContent: title}), ...kids); sections.push([short, box_]); return box_; };
+      const forms = g && g.formes.length ? g.formes : syntaxes.map(sx => [sx, "", ""]);
+      const steps = g && g.pas.length ? g.pas : list.map(code => [code, "", ""]);
+      const body = [
+        ...(g ? [el("p", {className: "purpose", textContent: L(g.but[0], g.but[1])})] : []),
+        section("", L("Syntaxe", "Syntax"), g && g.formes.length ? L("Façons de l'appeler", "Ways to call it") : L("Comment l'écrire", "How to write it"),
+          el("dl", {className: "forms"}, ...forms.flatMap(([sx, fr, en]) => [el("dt", {textContent: sx}), el("dd", {textContent: L(fr, en)})]))),
+        ...(f.inputs ? [section("io", L("Entrées et sorties", "Inputs and outputs"), L("Entrées et sorties", "Inputs and outputs"),
+          el("dl", {className: "forms"}, el("dt", {textContent: L("Ce qu'on lui donne", "What you give it")}), el("dd", {textContent: pair(f.inputs)}),
+            el("dt", {textContent: L("Ce qu'elle renvoie", "What it returns")}), el("dd", {textContent: pair(f.outputs)})))] : []),
+        ...(steps.length ? [section("", L("Exemples", "Examples"), steps.length > 1 ? L("Exemples", "Examples") : L("Exemple", "Example"),
+          ...steps.map(([code, fr, en]) => el("div", {className: "sample"}, fr ? el("p", {textContent: L(fr, en)}) : "", example(code))))] : []),
+        ...(g && g.erreurs.length ? [section("warn", L("Erreurs fréquentes", "Common mistakes"), L("Erreurs fréquentes", "Common mistakes"),
+          ...g.erreurs.map(([sf, se, rf, re]) => el("div", {className: "mistake"}, el("strong", {textContent: L(sf, se)}), el("p", {textContent: L(rf, re)}))))] :
+          f.pitfalls ? [section("warn", L("Pièges", "Pitfalls"), L("Pièges à éviter", "Pitfalls to avoid"), el("p", {textContent: pair(f.pitfalls)}))] : []),
+        ...(note ? [el("section", {className: "note"}, el("p", {textContent: note}))] : []),
+        ...(f.see && f.see.length ? [section("", L("Voir aussi", "See also"), L("Voir aussi", "See also"),
+          el("ul", {className: "see"}, ...f.see.filter(entryOf).map(other => el("li", {}, entry(other, false, {name: other}), el("span", {textContent: text(other)})))))] : [])];
+      const jumps = sections.length > 2 ? el("div", {className: "jumps"}, ...sections.map(([short, box_]) => button(short, () => box_.scrollIntoView({block: "start"})))) : "";
       page.replaceChildren(
-        el("div", {className: "hero"}, el("h2", {textContent: n}),
-          category ? el("span", {className: "badge", textContent: L(category[1], category[2])}) : "",
-          el("p", {textContent: text(n)})),
-        ...(g ? [card("tip", heading("🎯", L("À quoi ça sert", "What it is for")), el("p", {textContent: L(g.but[0], g.but[1])}))] : []),
-        card("", heading("✎", g ? L("Toutes les façons de l'appeler", "Every way to call it") : L("Comment l'utiliser", "How to use it")),
-          ...(g ? g.formes.flatMap(([sx, fr, en]) => [el("pre", {className: "syntax", textContent: sx}), el("p", {className: "why", textContent: L(fr, en)})]) :
-            syntaxes.map(sx => el("pre", {className: "syntax", textContent: sx})))),
-        ...(f.inputs ? [card("io", el("div", {}, heading("⇥", L("Ce qu'on lui donne", "What you give it")), el("p", {textContent: pair(f.inputs)})),
-          el("div", {}, heading("⇤", L("Ce qu'elle renvoie", "What it returns")), el("p", {textContent: pair(f.outputs)})))] : []),
-        ...(g ? [card("", heading("▶", L("Pas à pas, avec des exemples commentés", "Step by step, with commented examples")),
-          ...g.pas.map(([code, fr, en], k) => el("div", {className: "step"}, el("div", {className: "num", textContent: k + 1}), el("div", {}, example(code), el("p", {className: "why", textContent: L(fr, en)})))))] : []),
-        ...(!g && list.length ? [card("", heading("▶", list.length > 1 ? L("Exemples", "Examples") : L("Exemple", "Example")), ...list.map(example))] : []),
-        ...(g ? [card("warn", heading("⚠", L("Erreurs fréquentes et comment les corriger", "Common mistakes and how to fix them")),
-          ...g.erreurs.map(([sf, se, rf, re]) => el("div", {className: "mistake"}, el("strong", {textContent: L(sf, se)}), el("p", {textContent: L(rf, re)}))))] : f.pitfalls ? [card("warn", heading("⚠", L("Pièges et erreurs fréquentes", "Pitfalls and common mistakes")), el("p", {textContent: pair(f.pitfalls)}))] : []),
-        ...(note ? [card("tip", heading("💡", L("À savoir sur ce thème", "Good to know about this topic")), el("p", {textContent: note}))] : []),
-        ...(f.see && f.see.length ? [card("", heading("↔", L("Voir aussi", "See also")), el("div", {className: "see"}, ...f.see.map(other => entry(other, false, {name: other}))))] : []));
+        el("div", {className: "hero"},
+          category ? el("span", {className: "topic", textContent: L(category[1], category[2])}) : "",
+          el("h2", {textContent: n}),
+          el("p", {textContent: text(n)}), jumps),
+        ...body);
     } else {
       const [fr, en, blocks] = CHAPTERS[current.chapter];
       page.replaceChildren(el("h2", {textContent: L(fr, en)}), el("div", {className: "lesson"}, ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])}))), pager());

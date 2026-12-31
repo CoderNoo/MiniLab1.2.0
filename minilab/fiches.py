@@ -384,6 +384,24 @@ def _parse():
                 functions[target]["guide"] = guide
                 extra = [c for c, _, _ in guide.get("pas", []) if c not in functions[target].get("examples", [])]
                 functions[target]["guide_codes"] = extra
+    # explications détaillées des fonctions courantes qui n'avaient qu'une phrase
+    from .explications import EXPLICATIONS
+    for name, more in EXPLICATIONS.items():
+        fiche = functions.get(name)
+        if fiche is None:
+            continue
+        fiche["see"] = list(dict.fromkeys(more["see"] + fiche["see"]))
+        if more["but"] and not fiche.get("guide"):
+            fiche["guide"] = {k: more[k] for k in ("but", "formes", "pas", "erreurs")}
+            fiche["guide_codes"] = [c for c, _, _ in more["pas"] if c not in fiche.get("examples", [])]
+    # à défaut : les fonctions rangées juste à côté dans le même thème
+    by_category = {}
+    for name, fiche in functions.items():
+        by_category.setdefault(fiche["cat"], []).append(name)
+    for names in by_category.values():
+        for i, name in enumerate(names):
+            if not functions[name]["see"]:
+                functions[name]["see"] = [o for o in names[max(0, i - 3):i + 4] if o != name]
     from .guides_langage import GUIDES_LANGAGE
     for name, guide in GUIDES_LANGAGE.items():
         for target in name.split(","):

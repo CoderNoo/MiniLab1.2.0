@@ -476,7 +476,7 @@ button.tool span{display:block;min-height:25px}
 #docs nav h4{margin:var(--sp-4) var(--sp-2) var(--sp-1);font-size:var(--fs-label);font-weight:600;color:var(--muted)}
 #docs nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:5px var(--sp-2);color:var(--ink);font:inherit;cursor:pointer}
 #docs nav button:hover{background:var(--card)}
-#docs nav button.on{background:var(--accent);color:#fff}
+#docs nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
 #docs nav summary{cursor:pointer;padding:5px var(--sp-2);border-radius:var(--r-sm)}#docs nav summary:hover{background:var(--card)}
 #docs nav details button{padding-left:var(--sp-5);font-family:Consolas,"Cascadia Mono",Menlo,monospace}
 #docs article{flex:1;overflow:auto;padding:var(--sp-5) var(--sp-5) 64px}
@@ -491,35 +491,44 @@ button.tool span{display:block;min-height:25px}
 #docs .try button{font:inherit;background:none;border:0;border-radius:var(--r-sm);padding:4px 10px;color:var(--accent);font-weight:600;cursor:pointer}
 #docs .try button:hover{background:var(--accent-soft)}
 #docs .hero{padding-bottom:var(--sp-4);margin-bottom:var(--sp-5);border-bottom:1px solid var(--line)}
-#docs .hero h2{display:inline;font-family:Consolas,"Cascadia Mono",Menlo,monospace}
-#docs .hero .badge{margin-left:var(--sp-3);font-size:var(--fs-label);color:var(--muted)}
-#docs .hero p{margin:var(--sp-2) 0 0;font-size:16px}
-#docs section{margin-bottom:var(--sp-5)}
+#docs .hero .topic{display:block;margin-bottom:var(--sp-1);font-size:var(--fs-label);color:var(--muted)}
+#docs .hero h2{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:32px}
+#docs .hero p{margin:var(--sp-2) 0 0;font-size:var(--fs-xl);line-height:1.5;color:var(--muted)}
+#docs .jumps{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
+#docs .jumps button{font:inherit;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 12px;color:var(--ink);cursor:pointer}
+#docs .jumps button:hover{border-color:var(--accent);color:var(--accent)}
+#docs article p.purpose{margin:0 auto var(--sp-5);max-width:720px}
+#docs section{margin-bottom:32px;scroll-margin-top:var(--sp-4)}
 #docs article h3{margin:0 0 var(--sp-3);font-size:var(--fs-xl);font-weight:600;color:var(--ink)}
-#docs section.io{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5)}
-#docs section.tip,#docs section.warn{padding:var(--sp-4);border-radius:var(--r-md);background:var(--accent-soft)}
-#docs section.warn{background:color-mix(in srgb,var(--warn) 12%,transparent)}
-#docs section.tip p,#docs section.warn p{margin-bottom:0}
-#docs pre.syntax{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--soft);margin-bottom:var(--sp-2)}
-#docs .why{color:var(--muted)}
-#docs .step{display:flex;gap:var(--sp-3)}
-#docs .step .num{flex:none;width:24px;height:24px;margin-top:var(--sp-2);border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center}
-#docs .step>div:last-child{flex:1;min-width:0}
-#docs .mistake{margin-bottom:var(--sp-3)}
-#docs .see{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-#docs .see button{font:13px Consolas,Menlo,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 10px;cursor:pointer}
+#docs dl.forms{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);margin:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+#docs .forms dd{font-size:14px}
+#docs .forms dt,#docs .forms dd{margin:0;padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--line);line-height:1.6}
+#docs .forms dt:first-of-type,#docs .forms dt:first-of-type+dd{border-top:0}
+#docs .forms dt{background:var(--soft);font:13px/1.8 Consolas,"Cascadia Mono",Menlo,monospace;overflow-wrap:anywhere}
+#docs .forms dd:empty{border-top-color:var(--line)}
+#docs .forms:not(:has(dd:not(:empty))){display:block}#docs .forms:not(:has(dd:not(:empty))) dd{display:none}
+#docs .sample p{margin-bottom:var(--sp-2)}
+#docs section.warn{padding:var(--sp-4);border-radius:var(--r-md);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+#docs section.warn p{margin-bottom:0}
+#docs .mistake+.mistake{margin-top:var(--sp-3)}
+#docs section.note p{color:var(--muted);padding-left:var(--sp-3);border-left:3px solid var(--line)}
+#docs .see{list-style:none;margin:0;padding:0}
+#docs .see li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:var(--sp-3);align-items:baseline;padding:var(--sp-1) 0;border-top:1px solid var(--line)}
+#docs .see button{justify-self:start;font:600 13px Consolas,Menlo,monospace;background:none;border:0;padding:4px 0;color:var(--accent);cursor:pointer;text-align:left}
+#docs .see button:hover{text-decoration:underline}
+#docs .see span{color:var(--muted)}
 #docs .pager{display:flex;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--line)}
 #docs .pager button{font:inherit;background:none;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-2) var(--sp-4);color:var(--ink);cursor:pointer;text-align:left}
 #docs .pager button:hover{border-color:var(--accent)}#docs .pager small{display:block;color:var(--muted)}#docs .pager button:last-child{margin-left:auto;text-align:right}
-@media(max-width:850px){#docs section.io{grid-template-columns:1fr}#docs article{padding:var(--sp-4)}}
-@media(max-width:650px){#docs nav{width:150px}}
+@media(max-width:850px){#docs dl.forms{grid-template-columns:minmax(0,1fr)}#docs .forms dd{border-top:0!important}#docs article{padding:var(--sp-4)}#docs .see li{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:650px){#docs nav{width:150px}#docs .bar{flex-wrap:wrap}#docs .bar input{min-width:0}#docs .bar button{white-space:nowrap}}
 @media print{
   body>*:not(#docs){display:none!important}
   #docs{position:static;background:#fff;color:#000;display:block}
   #docs .bar,#docs nav,#docs article button{display:none!important}
   #docs .body{display:block;overflow:visible;height:auto}
   #docs article{overflow:visible;height:auto;max-height:none;padding:0;width:auto}
-  #docs pre,#docs .card{break-inside:avoid}
+  #docs pre,#docs .sample,#docs dl.forms{break-inside:avoid}#docs .jumps{display:none}
   @page{margin:16mm}
 }
 /* accessibilité : focus visible au clavier, mouvement réduit, thème natif, défilement dans les fenêtres */

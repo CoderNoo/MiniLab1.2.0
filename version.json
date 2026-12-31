@@ -1,12 +1,15 @@
 {
  "version": "1.3.6",
- "notes": "Signaler un problème envoie vraiment votre message, documentation redessinée, meilleure tenue sur petit écran",
+ "notes": "Documentation expliquée et épurée, catégories et jointures de tables, signalement d'erreur qui envoie vraiment",
  "changes": [
+  "[nouveau] Documentation : 119 fonctions courantes expliquées en détail (rôle, formes d'appel, exemples commentés, erreur fréquente, fonctions voisines).",
+  "[amélioré] Documentation redessinée : syntaxe en tableau, accès direct aux parties d'une fiche, « Voir aussi » sur chaque fonction.",
+  "[nouveau] Catégories : categorical, categories, countcats, renamecats, mergecats et les fonctions voisines.",
+  "[nouveau] Tables : groupsummary, innerjoin, outerjoin, struct2table. Graphiques : tiledlayout, nexttile, bar3.",
   "[nouveau] Signaler un problème : écrivez votre message, relisez exactement ce qui partira, puis envoyez. Noms, chemins et adresses sont masqués.",
-  "[amélioré] Documentation redessinée : colonne de lecture, exemples en cartes, chapitres précédent et suivant.",
   "[nouveau] Ruban repliable (bouton en haut ou Ctrl+F1) et accès aux exemples sur un fichier vide.",
-  "[corrigé] Petite fenêtre : les onglets Affichage et Aide restent visibles et la figure n'est plus coupée.",
-  "[corrigé] Onglets : un nom de fichier très long ne cache plus le bouton de fermeture.",
+  "[corrigé] fprintf écrit NaN et Inf comme Matlab.",
+  "[corrigé] Petite fenêtre : les onglets restent visibles, la figure n'est plus coupée, un long nom de fichier ne cache plus la croix.",
   "[amélioré] Le bouton « Aide des fonctions », en double avec la documentation, est retiré."
  ]
 }
