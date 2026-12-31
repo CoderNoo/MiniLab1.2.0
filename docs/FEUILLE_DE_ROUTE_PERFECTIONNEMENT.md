@@ -44,6 +44,7 @@ Chaque lot se termine par : un test qui reproduit le défaut, la correction, les
 Chaque fonction arrive avec sa fiche et son exemple testé. Rédaction originale : rien n'est copié de la documentation MathWorks.
 
 ### Lot 3, version 1.3.6 : interface sur petits écrans
+- Fait en 1.3.6 : C6, C7, C9 (largeur minimale de 760 px assumée), C8 déjà réglé, ruban repliable, fichier vide, essai de données extrêmes. Reste : revue d'accessibilité complète.
 - C6 à C9, puis essais avec données extrêmes (`break-ui`) et revue d'accessibilité (`web-design-guidelines`).
 
 ### Lot 4 : chasser les bugs avant vous (à chaque version)

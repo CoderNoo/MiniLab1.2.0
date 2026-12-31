@@ -107,7 +107,7 @@ function tabs() {
   $("tabs").replaceChildren(...docs.map((d, i) => {
     const x = el("span", {textContent: "✕", title: "Fermer l'onglet", onclick: e => { e.stopPropagation(); closeDoc(i); }});
     return el("div", {className: "tab" + (i === cur ? " on" : ""), onclick: () => show(i), title: d.path || ""},
-      d.name + (d.content !== d.saved ? " •" : ""), x);
+      el("span", {className: "tab-name", textContent: d.name}), d.content !== d.saved ? " •" : "", x);
   }));
 }
 async function closeDoc(i) {
