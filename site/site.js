@@ -89,3 +89,33 @@
     near.forEach(function (n) { out.append(link(n)); });
   });
 })();
+
+/* Page vivante : repère de lecture, courbe réglable, compteur de fonctions. Sans bibliothèque, rien n'est envoyé. */
+(function () {
+  var calme = matchMedia("(prefers-reduced-motion: reduce)").matches, top = document.querySelector(".top");
+  if (top) {
+    var bar = document.createElement("div"), prevu = false; bar.className = "lu"; top.appendChild(bar);
+    var lire = function () { prevu = false; var d = document.documentElement, m = d.scrollHeight - d.clientHeight; bar.style.transform = "scaleX(" + (m > 0 ? Math.min(1, d.scrollTop / m) : 0) + ")"; };
+    addEventListener("scroll", function () { if (!prevu) { prevu = true; requestAnimationFrame(lire); } }, { passive: true }); lire();
+  }
+  var live = document.getElementById("live");
+  if (live) {
+    var f = live.querySelector("[name=f]"), a = live.querySelector("[name=a]"), path = live.querySelector("path");
+    var dessine = function () {
+      var F = +f.value, A = +a.value, d = "";
+      for (var i = 0; i <= 400; i++) d += (i ? "L" : "M") + (i * 1.5).toFixed(1) + " " + (150 - 60 * A * Math.sin(F * i / 400 * 2 * Math.PI)).toFixed(1);
+      path.setAttribute("d", d);
+      live.querySelector("[data-f]").textContent = live.querySelector("[data-of]").textContent = F;
+      live.querySelector("[data-a]").textContent = live.querySelector("[data-oa]").textContent = A;
+    };
+    f.addEventListener("input", dessine); a.addEventListener("input", dessine); dessine();
+  }
+  var n = document.querySelector(".count");
+  if (n && !calme && "IntersectionObserver" in window) {
+    var total = parseInt(n.textContent, 10), vu = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; vu.disconnect(); var t0 = performance.now();
+      (function pas(t) { var k = Math.min(1, (t - t0) / 1100); n.textContent = Math.round(total * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(pas); })(t0);
+    }, { threshold: .6 });
+    if (total) vu.observe(n);
+  }
+})();

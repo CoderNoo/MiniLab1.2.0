@@ -205,6 +205,13 @@ def home(c):
 <div class="ide" id="ide"><div class="ide-bar"><div class="ide-tabs">{tabs}</div><button type="button" class="run" id="replay">{c.t("Exécuter", "Run")}</button></div>{stages}</div>
 <p class="proof">{c.t("Code, courbes et console produits par MiniLab lui-même.", "Code, curves and console produced by MiniLab itself.")}</p></div></section>
 <section class="gallery" id="graphiques"><div class="wrap"><div class="sec-head"><h2>{c.t("Quelques lignes, une figure.", "A few lines, one figure.")}</h2><p>{c.t("Choisissez un type de graphique : l'image sort de MiniLab, avec le code qui la dessine.", "Pick a kind of plot: the picture comes out of MiniLab, with the code that draws it.")}</p></div>
+<div class="live" id="live"><div class="live-code"><pre>x = linspace(0, 2*pi, 400);
+y = <span data-a>1</span> * sin(<span data-f>3</span> * x);
+plot(x, y)</pre>
+<label>{c.t("Fréquence", "Frequency")} <input type="range" name="f" min="1" max="12" step="1" value="3"><output data-of>3</output></label>
+<label>{c.t("Amplitude", "Amplitude")} <input type="range" name="a" min="0.2" max="2" step="0.1" value="1"><output data-oa>1</output></label>
+<p>{c.t("Aperçu dessiné par cette page : déplacez un curseur.", "Preview drawn by this page: move a slider.")}</p></div>
+<svg viewBox="0 0 600 300" preserveAspectRatio="none" role="img" aria-label="{c.t("Sinusoïde réglable", "Adjustable sine wave")}"><line x1="0" y1="150" x2="600" y2="150"/><line x1="0" y1="30" x2="600" y2="30"/><line x1="0" y1="270" x2="600" y2="270"/><path vector-effect="non-scaling-stroke"/></svg></div>
 <div class="viewer">{radios}{figs}</div></div></section>
 <section class="tour" id="visite"><div class="wrap"><div class="sec-head"><h2>{c.t("De l'écriture à la correction", "From writing to fixing")}</h2></div>
 <div class="tour-grid"><div class="steps-col">{steps}</div><div class="screen" aria-hidden="true">{screen}</div></div></div></section>
