@@ -808,8 +808,11 @@ def format_text(fmt, args):
                 else:
                     flags = spec[:-1].split(".")[0]
                     out.append((flags + "s") % fmt_scalar(v))
-            else:
+            elif math.isfinite(v):
                 out.append(spec % v)
+            else:                                  # Matlab écrit NaN et Inf, Python écrirait nan et inf
+                word = "NaN" if v != v else ("-Inf" if v < 0 else "+Inf" if "+" in spec else "Inf")
+                out.append((re.sub(r"[+ 0#]|\.\d+", "", spec[:-1]) + "s") % word)
         if not stopped:
             out.append(fmt[pos:])
         if stopped or not specs or k >= len(values):

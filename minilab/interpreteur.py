@@ -9,7 +9,7 @@ from .valeurs import (Sym, Char, Cell, Struct, Func, MapObj, ParserObj, TableObj
                       text_of, class_of, StructArray, is_int, cast_int, temporel)
 from .temps import Temporal
 from . import confiance
-from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal, fonctions_temps, fonctions_fichiers, categoriel  # noqa: F401  (le second ajoute des fonctions)
+from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal, fonctions_temps, fonctions_fichiers, categoriel, fonctions_groupes, fonctions_tuiles  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
