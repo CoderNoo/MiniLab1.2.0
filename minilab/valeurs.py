@@ -164,8 +164,8 @@ def num(x):
 
 
 def temporel(v):
-    """datetime, duration, calendarDuration (module temps)."""
-    return getattr(v, "kind", None) in ("datetime", "duration", "calendarDuration")
+    """datetime, duration, calendarDuration (module temps) et categorical : des valeurs écrites par leur classe."""
+    return getattr(v, "kind", None) in ("datetime", "duration", "calendarDuration", "categorical")
 
 
 def numeric(v):
@@ -174,6 +174,8 @@ def numeric(v):
         return v.astype(float) if v.dtype == bool else v
     if isinstance(v, Char):
         return v.a
+    if temporel(v) and v.kind == "categorical":
+        raise MError("Opération impossible sur des catégories (double(c) donne leurs numéros).")
     if temporel(v):
         raise MError(f"Opération impossible sur une valeur {v.kind} (utilisez datenum, posixtime, days, hours ou seconds pour obtenir un nombre).")
     kind = {Cell: "un tableau de cellules", Struct: "une structure", Func: "une fonction", MapObj: "une Map", TableObj: "une table (prenez une colonne : T.nom)"}

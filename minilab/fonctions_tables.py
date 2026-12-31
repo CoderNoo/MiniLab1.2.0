@@ -261,7 +261,15 @@ def _summary(it, a, n):
     it.write(f"Table de {t.nrows} ligne(s) et {len(t.names)} variable(s) :\n\n")
     for name in t.names:
         col = t.cols[name]
-        if isinstance(col, Cell):
+        if getattr(col, "kind", None) == "categorical":
+            from . import categoriel
+            it.write(f"    {name} : {t.nrows}×1 categorical\n")
+            for label, total in zip(col.cats, categoriel.counts(col)):
+                it.write(f"        {label}  {int(total)}\n")
+            it.write("\n")
+        elif temporel(col):
+            it.write(f"    {name} : {t.nrows}×1 {col.kind}\n\n")
+        elif isinstance(col, Cell):
             texts = [c.text() for c in col.a.flatten(order="F")]
             it.write(f"    {name} : {t.nrows}×1 texte, {len(set(texts))} valeur(s) différente(s)\n\n")
         else:

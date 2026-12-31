@@ -9,7 +9,7 @@ from .valeurs import (Sym, Char, Cell, Struct, Func, MapObj, ParserObj, TableObj
                       text_of, class_of, StructArray, is_int, cast_int, temporel)
 from .temps import Temporal
 from . import confiance
-from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal, fonctions_temps, fonctions_fichiers  # noqa: F401  (le second ajoute des fonctions)
+from . import extensions, aide, fonctions, fonctions_plus, fonctions_extra, fonctions_ajout, fonctions_optim, fonctions_texte, fonctions_dates, fonctions_tables, fonctions_stats, fonctions_compat, fonctions_calcul, fonctions_interface, fonctions_signal, fonctions_temps, fonctions_fichiers, categoriel  # noqa: F401  (le second ajoute des fonctions)
 
 
 class Break(Exception):
@@ -538,6 +538,10 @@ class Interpreter:
         from . import temps
         if deleting:
             return current.new(self.delete(current.a, args))
+        if "categorical" in (getattr(current, "kind", None), getattr(value, "kind", None)):
+            from . import categoriel
+            current, value = categoriel.prepare(current, value)
+            return current.new(self.set_array(current.a, args, value.a, lambda s: np.full(s, np.nan)))
         if current is None or (isinstance(current, np.ndarray) and current.size == 0):
             current = value.new(np.zeros((0, 0), dtype=value.dtype))
         if not temporel(value):

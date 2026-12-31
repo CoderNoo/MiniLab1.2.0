@@ -315,6 +315,9 @@ COMPARE = {"==": np.equal, "~=": np.not_equal, "<": np.less, "<=": np.less_equal
 
 
 def operate(op, x, y):
+    if "categorical" in (getattr(x, "kind", None), getattr(y, "kind", None)):
+        from . import categoriel
+        return categoriel.operate(op, x, y)
     try:
         out = _operate(op, x, y)
     except ValueError:
@@ -406,6 +409,9 @@ def unary(op, v):
 
 
 def concat(items, axis):
+    if any(getattr(v, "kind", None) == "categorical" for v in items):
+        from . import categoriel
+        return categoriel.concat(items, axis)
     kinds = {type(v) for v in items if isinstance(v, Temporal)}
     first = next(v for v in items if isinstance(v, Temporal))
     converted = []
