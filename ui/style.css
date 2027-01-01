@@ -472,6 +472,12 @@ button.tool span{display:block;min-height:25px}
 #docs .bar button{font:inherit;padding:6px 12px;border-radius:var(--r-sm);border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}
 #docs .bar button:hover{background:#ffffff22}
 #docs .body{flex:1;display:flex;min-height:0}
+/* ouverture et fermeture en douceur */
+#docs{animation:docs-in .24s cubic-bezier(.22,1,.36,1)}
+#docs.closing{animation:docs-out .16s ease-in forwards;pointer-events:none}
+@keyframes docs-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes docs-out{to{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){#docs,#docs.closing{animation:none}}
 #docs nav{flex:none;width:252px;overflow:auto;background:var(--soft);border-right:1px solid var(--line);padding:var(--sp-2) var(--sp-2) var(--sp-5)}
 #docs nav h4{margin:var(--sp-4) var(--sp-2) var(--sp-1);font-size:var(--fs-label);font-weight:600;color:var(--muted)}
 #docs nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:5px var(--sp-2);color:var(--ink);font:inherit;cursor:pointer}

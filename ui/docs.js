@@ -212,6 +212,7 @@
       page.replaceChildren(el("h2", {textContent: L(fr, en)}), el("div", {className: "lesson"}, ...blocks.map(b => b.c ? codeBlock(b.c, b.file) : el("p", {textContent: L(b[0], b[1])}))), pager());
     }
     page.scrollTop = 0;
+    if (!calm() && page.animate) page.animate([{opacity: 0, transform: "translateY(6px)"}, {opacity: 1, transform: "none"}], {duration: 180, easing: "cubic-bezier(.22,1,.36,1)"});
   }
   // précédent / suivant : les leçons se lisent à la suite
   function pager() {
@@ -232,9 +233,18 @@
       await modal(L("PDF enregistré", "PDF saved"), el("p", {textContent: done.path, style: "word-break:break-all"}), [["OK", () => null]]);
     } catch (e) { await modal(L("Le PDF n'a pas pu être créé", "The PDF could not be created"), el("p", {textContent: e.message}), [["OK", () => null]]); }
   }
-  function close() { if (box) box.remove(); box = null; cmd.focus(); }
+  const calm = () => document.body.classList.contains("sans-animation") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function close(now) {                           // la fenêtre s'efface en douceur, sauf si on la rouvre aussitôt
+    const old = box; box = null;
+    if (old) {
+      if (now === true || calm()) old.remove();
+      else { old.classList.add("closing"); old.removeAttribute("aria-live"); setTimeout(() => old.remove(), 160); }
+    }
+    cmd.focus();
+  }
   function open(name) {
-    close();
+    document.querySelectorAll("#docs").forEach(old => old.remove());
+    box = null;
     if ($("dlg").open) $("dlg").finish(null);
     query = "";
     current = name && entryOf(name) ? {name} : {chapter: 0};
@@ -248,7 +258,7 @@
     box = el("div", {id: "docs", className: "nofr"},
       el("div", {className: "bar"}, (() => { const title = el("strong"); title.innerHTML = mlHTML(window.MiniIcons.byEmoji("📘", 18)); title.append("Documentation"); return title; })(), search,
         el("button", {textContent: L("Exporter en PDF", "Export as PDF"), title: L("Enregistre la page affichée en PDF dans le dossier courant", "Saves the displayed page as a PDF in the current folder"), onclick: exportPdf}),
-        button(L("Fermer", "Close"), close)),
+        button(L("Fermer", "Close"), () => close())),
       el("div", {className: "body"}, el("nav"), el("article")));
     document.body.append(box);
     draw();
