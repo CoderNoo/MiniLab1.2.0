@@ -137,18 +137,40 @@ B Calcule {n} pour un angle donné en degrés. Les angles remarquables tombent j
 F y = {n}(x)§x est en degrés, nombre ou tableau.§x is in degrees, number or array.
 E y = {n}([0 45 180])§Trois angles à la fois, sans convertir en radians.§Three angles at once, no conversion to radians.
 V sin cos tan deg2rad
-@asin,acos,atan
-B Retrouve un angle à partir de son rapport trigonométrique ({n}). Le résultat est en radians.§Recovers an angle from its trigonometric ratio ({n}). The result is in radians.
-F a = {n}(x)§x est le rapport connu ; a est l'angle en radians.§x is the known ratio; a is the angle in radians.
-E a = {n}(0.5) * 180/pi§On convertit l'angle obtenu en degrés.§The angle is converted to degrees.
-V atan2 sin cos tan
-@asind,acosd,atand
-B Retrouve un angle, directement en degrés, à partir d'un rapport trigonométrique.§Recovers an angle, directly in degrees, from a trigonometric ratio.
-F a = {n}(x)§x est le rapport ; a est en degrés.§x is the ratio; a is in degrees.
-E a = {n}(1)§Angle dont le rapport vaut 1.§Angle whose ratio is 1.
-V asin acos atan rad2deg
-@asin,acos,asind,acosd
+@asin
+B Retrouve un angle à partir de son rapport trigonométrique (asin). Le résultat est en radians.§Recovers an angle from its trigonometric ratio (asin). The result is in radians.
+F a = asin(x)§x est le rapport connu ; a est l'angle en radians.§x is the known ratio; a is the angle in radians.
+E a = asin(0.5) * 180/pi§On convertit l'angle obtenu en degrés.§The angle is converted to degrees.
 X Le résultat est complexe.§The result is complex.§x sort de l'intervalle [-1, 1] : bornez-le avec min(max(x, -1), 1) si c'est un arrondi.§x is outside [-1, 1]: clamp it with min(max(x, -1), 1) if it is rounding noise.
+V atan2 sin cos tan
+@acos
+B Retrouve un angle à partir de son rapport trigonométrique (acos). Le résultat est en radians.§Recovers an angle from its trigonometric ratio (acos). The result is in radians.
+F a = acos(x)§x est le rapport connu ; a est l'angle en radians.§x is the known ratio; a is the angle in radians.
+E a = acos(0.5) * 180/pi§On convertit l'angle obtenu en degrés.§The angle is converted to degrees.
+X Le résultat est complexe.§The result is complex.§x sort de l'intervalle [-1, 1] : bornez-le avec min(max(x, -1), 1) si c'est un arrondi.§x is outside [-1, 1]: clamp it with min(max(x, -1), 1) if it is rounding noise.
+V atan2 sin cos tan
+@atan
+B Retrouve un angle à partir de son rapport trigonométrique (atan). Le résultat est en radians.§Recovers an angle from its trigonometric ratio (atan). The result is in radians.
+F a = atan(x)§x est le rapport connu ; a est l'angle en radians.§x is the known ratio; a is the angle in radians.
+E a = atan(0.5) * 180/pi§On convertit l'angle obtenu en degrés.§The angle is converted to degrees.
+V atan2 sin cos tan
+@asind
+B Retrouve un angle, directement en degrés, à partir d'un rapport trigonométrique.§Recovers an angle, directly in degrees, from a trigonometric ratio.
+F a = asind(x)§x est le rapport ; a est en degrés.§x is the ratio; a is in degrees.
+E a = asind(1)§Angle dont le rapport vaut 1.§Angle whose ratio is 1.
+X Le résultat est complexe.§The result is complex.§x sort de l'intervalle [-1, 1] : bornez-le avec min(max(x, -1), 1) si c'est un arrondi.§x is outside [-1, 1]: clamp it with min(max(x, -1), 1) if it is rounding noise.
+V asin acos atan rad2deg
+@acosd
+B Retrouve un angle, directement en degrés, à partir d'un rapport trigonométrique.§Recovers an angle, directly in degrees, from a trigonometric ratio.
+F a = acosd(x)§x est le rapport ; a est en degrés.§x is the ratio; a is in degrees.
+E a = acosd(1)§Angle dont le rapport vaut 1.§Angle whose ratio is 1.
+X Le résultat est complexe.§The result is complex.§x sort de l'intervalle [-1, 1] : bornez-le avec min(max(x, -1), 1) si c'est un arrondi.§x is outside [-1, 1]: clamp it with min(max(x, -1), 1) if it is rounding noise.
+V asin acos atan rad2deg
+@atand
+B Retrouve un angle, directement en degrés, à partir d'un rapport trigonométrique.§Recovers an angle, directly in degrees, from a trigonometric ratio.
+F a = atand(x)§x est le rapport ; a est en degrés.§x is the ratio; a is in degrees.
+E a = atand(1)§Angle dont le rapport vaut 1.§Angle whose ratio is 1.
+V asin acos atan rad2deg
 @atan2
 B Donne l'angle du point (x, y) vu de l'origine, dans le bon quadrant, entre -pi et pi.§Gives the angle of the point (x, y) seen from the origin, in the right quadrant, between -pi and pi.
 F a = atan2(y, x)§y est l'ordonnée (en premier !), x l'abscisse.§y is the vertical coordinate (first!), x the horizontal one.
@@ -160,18 +182,23 @@ B Calcule {n}, une fonction hyperbolique construite avec des exponentielles. On 
 F y = {n}(x)§x est un nombre ou un tableau (ce n'est pas un angle).§x is a number or an array (not an angle).
 E x = linspace(-2, 2, 50); plot(x, {n}(x))§Trace l'allure de la courbe.§Plots the shape of the curve.
 V asinh acosh atanh exp
-@asinh,acosh,atanh
-B Fonction réciproque hyperbolique {n} : retrouve x à partir du résultat de la fonction hyperbolique.§Inverse hyperbolic function {n}: recovers x from the result of the hyperbolic function.
-F y = {n}(x)§x est la valeur connue, nombre ou tableau.§x is the known value, number or array.
-V sinh cosh tanh
 @asinh
+B Fonction réciproque hyperbolique asinh : retrouve x à partir du résultat de la fonction hyperbolique.§Inverse hyperbolic function asinh: recovers x from the result of the hyperbolic function.
+F y = asinh(x)§x est la valeur connue, nombre ou tableau.§x is the known value, number or array.
 E x = asinh(sinh(2))§On retrouve 2.§We get 2 back.
+V sinh cosh tanh
 @acosh
+B Fonction réciproque hyperbolique acosh : retrouve x à partir du résultat de la fonction hyperbolique.§Inverse hyperbolic function acosh: recovers x from the result of the hyperbolic function.
+F y = acosh(x)§x est la valeur connue, nombre ou tableau.§x is the known value, number or array.
 E x = acosh(cosh(2))§On retrouve 2.§We get 2 back.
 X Le résultat est complexe.§The result is complex.§acosh demande x >= 1.§acosh needs x >= 1.
+V sinh cosh tanh
 @atanh
+B Fonction réciproque hyperbolique atanh : retrouve x à partir du résultat de la fonction hyperbolique.§Inverse hyperbolic function atanh: recovers x from the result of the hyperbolic function.
+F y = atanh(x)§x est la valeur connue, nombre ou tableau.§x is the known value, number or array.
 E x = atanh(tanh(0.7))§On retrouve 0,7.§We get 0.7 back.
 X Le résultat est Inf ou complexe.§The result is Inf or complex.§atanh demande x strictement entre -1 et 1.§atanh needs x strictly between -1 and 1.
+V sinh cosh tanh
 @deg2rad
 B Convertit des degrés en radians, l'unité attendue par sin, cos et tan.§Converts degrees to radians, the unit expected by sin, cos and tan.
 F r = deg2rad(d)§d est en degrés, nombre ou tableau ; r en radians.§d is in degrees, number or array; r in radians.
@@ -350,19 +377,30 @@ F [B, i] = sortrows(A)§i indique l'ancien numéro de chaque ligne.§i gives the
 F T2 = sortrows(T, 'Age', 'descend')§Pour une table : nom de la colonne et sens du tri.§For a table: column name and sort direction.
 E notes = [1 12; 2 17; 3 9]; classement = sortrows(notes, -2)§Classe les élèves de la meilleure note à la moins bonne.§Ranks students from best to worst mark.
 V sort issorted unique
-@union,intersect,setdiff,setxor
-B Opération d'ensembles {n} sur deux listes de nombres. Le résultat est trié, sans doublons.§Set operation {n} on two lists of numbers. The result is sorted, without duplicates.
-F c = {n}(a, b)§a et b sont des vecteurs ; c est le nouveau vecteur.§a and b are vectors; c is the new vector.
-X Erreur avec des cellules de textes.§Error with cell arrays of text.§MiniLab n'applique {n} qu'aux nombres (et caractères).§MiniLab applies {n} to numbers (and characters) only.
-V unique ismember
 @union
+B Opération d'ensembles union sur deux listes de nombres. Le résultat est trié, sans doublons.§Set operation union on two lists of numbers. The result is sorted, without duplicates.
+F c = union(a, b)§a et b sont des vecteurs ; c est le nouveau vecteur.§a and b are vectors; c is the new vector.
 E c = union([5 1], [3 1])§Tout ce qui est dans l'un ou l'autre : 1 3 5.§Everything in either one: 1 3 5.
+X Erreur avec des cellules de textes.§Error with cell arrays of text.§MiniLab n'applique union qu'aux nombres (et caractères).§MiniLab applies union to numbers (and characters) only.
+V unique ismember
 @intersect
+B Opération d'ensembles intersect sur deux listes de nombres. Le résultat est trié, sans doublons.§Set operation intersect on two lists of numbers. The result is sorted, without duplicates.
+F c = intersect(a, b)§a et b sont des vecteurs ; c est le nouveau vecteur.§a and b are vectors; c is the new vector.
 E c = intersect([2 4 6 8], [3 4 5 6])§Les valeurs communes : 4 et 6.§The shared values: 4 and 6.
+X Erreur avec des cellules de textes.§Error with cell arrays of text.§MiniLab n'applique intersect qu'aux nombres (et caractères).§MiniLab applies intersect to numbers (and characters) only.
+V unique ismember
 @setdiff
+B Opération d'ensembles setdiff sur deux listes de nombres. Le résultat est trié, sans doublons.§Set operation setdiff on two lists of numbers. The result is sorted, without duplicates.
+F c = setdiff(a, b)§a et b sont des vecteurs ; c est le nouveau vecteur.§a and b are vectors; c is the new vector.
 E absents = setdiff(1:6, [2 5 3])§Ce qui est dans le premier mais pas le second : 1 4 6.§In the first but not the second: 1 4 6.
+X Erreur avec des cellules de textes.§Error with cell arrays of text.§MiniLab n'applique setdiff qu'aux nombres (et caractères).§MiniLab applies setdiff to numbers (and characters) only.
+V unique ismember
 @setxor
+B Opération d'ensembles setxor sur deux listes de nombres. Le résultat est trié, sans doublons.§Set operation setxor on two lists of numbers. The result is sorted, without duplicates.
+F c = setxor(a, b)§a et b sont des vecteurs ; c est le nouveau vecteur.§a and b are vectors; c is the new vector.
 E c = setxor([1 2 3], [3 4])§Ce qui n'est que d'un seul côté : 1 2 4.§Found on one side only: 1 2 4.
+X Erreur avec des cellules de textes.§Error with cell arrays of text.§MiniLab n'applique setxor qu'aux nombres (et caractères).§MiniLab applies setxor to numbers (and characters) only.
+V unique ismember
 @isequal
 B Répond par un seul vrai/faux : les deux valeurs ont-elles la même taille et le même contenu ?§Answers a single true/false: do the two values have the same size and content?
 F tf = isequal(a, b)§a et b sont des nombres, tableaux, textes ou structures ; d'autres valeurs peuvent être ajoutées.§a and b are numbers, arrays, texts or structures; more values may be added.
@@ -380,28 +418,32 @@ F tf = issorted(x)§x est un vecteur ; les égalités sont permises.§x is a vec
 E tf = issorted([2 2 7 10])§Vrai : la liste ne descend jamais.§True: the list never goes down.
 X issorted(x, 'descend') répond faux pour une liste décroissante.§issorted(x, 'descend') answers false for a descending list.§MiniLab ignore l'option : testez issorted(flip(x)).§MiniLab ignores the option: test issorted(flip(x)).
 V sort flip
-@cummax,cummin
-B {n} garde, à chaque position, l'extrême rencontré depuis le début (un record courant).§{n} keeps, at each position, the extreme seen since the start (a running record).
-F m = {n}(x)§x est un vecteur ; pour une matrice, le calcul se fait colonne par colonne.§x is a vector; for a matrix it works column by column.
-V cumsum max min
 @cummax
+B cummax garde, à chaque position, l'extrême rencontré depuis le début (un record courant).§cummax keeps, at each position, the extreme seen since the start (a running record).
+F m = cummax(x)§x est un vecteur ; pour une matrice, le calcul se fait colonne par colonne.§x is a vector; for a matrix it works column by column.
 E records = cummax([12 15 11 18 16])§Record de score après chaque partie : 12 15 15 18 18.§Best score after each game: 12 15 15 18 18.
+V cumsum max min
 @cummin
+B cummin garde, à chaque position, l'extrême rencontré depuis le début (un record courant).§cummin keeps, at each position, the extreme seen since the start (a running record).
+F m = cummin(x)§x est un vecteur ; pour une matrice, le calcul se fait colonne par colonne.§x is a vector; for a matrix it works column by column.
 E plus_bas = cummin([50 47 52 45 49])§Prix le plus bas vu jusqu'ici : 50 47 47 45 45.§Lowest price seen so far: 50 47 47 45 45.
+V cumsum max min
 @rms
 B Valeur efficace : racine de la moyenne des carrés. Elle mesure l'intensité d'un signal qui oscille autour de zéro.§Root mean square: the square root of the mean of the squares. It measures the strength of a signal oscillating around zero.
 F r = rms(x)§x est un vecteur ; pour une matrice, un résultat par colonne.§x is a vector; for a matrix, one result per column.
 E t = linspace(0, 1, 1000); r = rms(325*sin(2*pi*50*t))§La tension du secteur de crête 325 V vaut environ 230 V efficaces.§A 325 V peak mains voltage is about 230 V rms.
 V mean std norm
-@geomean,harmmean
-B {n} résume des valeurs positives par une moyenne différente de la moyenne ordinaire.§{n} summarizes positive values with a mean different from the ordinary one.
-F m = {n}(x)§x est un vecteur de valeurs positives ; pour une matrice, une moyenne par colonne.§x is a vector of positive values; for a matrix, one mean per column.
-V mean median
 @geomean
+B geomean résume des valeurs positives par une moyenne différente de la moyenne ordinaire.§geomean summarizes positive values with a mean different from the ordinary one.
+F m = geomean(x)§x est un vecteur de valeurs positives ; pour une matrice, une moyenne par colonne.§x is a vector of positive values; for a matrix, one mean per column.
 E taux = geomean([1.10 0.90 1.20]) - 1§Croissance moyenne sur trois ans : environ 5,9 % par an.§Average growth over three years: about 5.9% per year.
 X Le résultat est NaN.§The result is NaN.§Une valeur est négative : la moyenne géométrique demande des valeurs positives.§A value is negative: the geometric mean needs positive values.
+V mean median
 @harmmean
+B harmmean résume des valeurs positives par une moyenne différente de la moyenne ordinaire.§harmmean summarizes positive values with a mean different from the ordinary one.
+F m = harmmean(x)§x est un vecteur de valeurs positives ; pour une matrice, une moyenne par colonne.§x is a vector of positive values; for a matrix, one mean per column.
 E v = harmmean([60 40])§Vitesse moyenne d'un aller à 60 et d'un retour à 40 km/h : 48.§Average speed for going at 60 and returning at 40 km/h: 48.
+V mean median
 @prctile
 B Donne la valeur sous laquelle se trouve un certain pourcentage des données.§Gives the value below which a certain percentage of the data lies.
 F p = prctile(x, p)§x contient les données, p un ou plusieurs pourcentages de 0 à 100.§x holds the data, p one or more percentages from 0 to 100.
@@ -496,18 +538,26 @@ B Donne des vecteurs unitaires perpendiculaires qui engendrent les mêmes direct
 F Q = orth(A)§Le nombre de colonnes de Q est le rang de A.§The number of columns of Q is the rank of A.
 E Q = orth([2 4; 0 0])§Les deux colonnes sont alignées : un seul vecteur de base.§The two columns are aligned: a single basis vector.
 V null qr rank
-@issymmetric,isdiag,istriu,istril
-B Vérifie la forme d'une matrice ({n}) et répond par un seul vrai/faux.§Checks the shape of a matrix ({n}) and answers a single true/false.
-F tf = {n}(A)§A est la matrice à tester.§A is the matrix to test.
-V transpose triu tril diag
 @issymmetric
+B Vérifie la forme d'une matrice (issymmetric) et répond par un seul vrai/faux.§Checks the shape of a matrix (issymmetric) and answers a single true/false.
+F tf = issymmetric(A)§A est la matrice à tester.§A is the matrix to test.
 E A = [2 5; 5 1]; tf = issymmetric(A)§Vrai : A est égale à sa transposée.§True: A equals its transpose.
+V transpose triu tril diag
 @isdiag
+B Vérifie la forme d'une matrice (isdiag) et répond par un seul vrai/faux.§Checks the shape of a matrix (isdiag) and answers a single true/false.
+F tf = isdiag(A)§A est la matrice à tester.§A is the matrix to test.
 E tf = isdiag([4 0; 0 7])§Vrai : tout est nul hors de la diagonale.§True: all zero off the diagonal.
+V transpose triu tril diag
 @istriu
+B Vérifie la forme d'une matrice (istriu) et répond par un seul vrai/faux.§Checks the shape of a matrix (istriu) and answers a single true/false.
+F tf = istriu(A)§A est la matrice à tester.§A is the matrix to test.
 E tf = istriu(triu(magic(4)))§Vrai : rien sous la diagonale.§True: nothing below the diagonal.
+V transpose triu tril diag
 @istril
+B Vérifie la forme d'une matrice (istril) et répond par un seul vrai/faux.§Checks the shape of a matrix (istril) and answers a single true/false.
+F tf = istril(A)§A est la matrice à tester.§A is the matrix to test.
 E tf = istril([1 0; 3 4])§Vrai : rien au-dessus de la diagonale.§True: nothing above the diagonal.
+V transpose triu tril diag
 @poly
 B Construit le polynôme qui a les racines voulues ; pour une matrice carrée, donne son polynôme caractéristique.§Builds the polynomial having the wanted roots; for a square matrix, gives its characteristic polynomial.
 F p = poly(r)§r est la liste des racines ; p les coefficients, du plus haut degré au terme constant.§r lists the roots; p the coefficients, highest degree first.
@@ -565,51 +615,87 @@ B Résout y' = f(t, y) à partir d'une valeur de départ, comme ode45.§Solves y
 F [t, y] = ode23(f, [t0 tf], y0)§f donne la pente, [t0 tf] la durée, y0 la valeur initiale ; t et y sont en colonnes.§f gives the slope, [t0 tf] the time span, y0 the initial value; t and y are columns.
 E [t, y] = ode23(@(t,y) 0.5*y*(1 - y/100), [0 20], 5); plot(t, y)§Croissance logistique d'une population.§Logistic growth of a population.
 V ode45 integral
-@isinf,isfinite
-B Teste chaque élément ({n}) et renvoie un tableau de vrai/faux de même taille.§Tests each element ({n}) and returns a true/false array of the same size.
-F tf = {n}(x)§x est un nombre ou un tableau.§x is a number or array.
-V isnan Inf any
 @isinf
+B Teste chaque élément (isinf) et renvoie un tableau de vrai/faux de même taille.§Tests each element (isinf) and returns a true/false array of the same size.
+F tf = isinf(x)§x est un nombre ou un tableau.§x is a number or array.
 E y = 1 ./ [2 0 4]; y(isinf(y)) = 0§Remplace la division par zéro par 0.§Replaces the division by zero with 0.
+V isnan Inf any
 @isfinite
+B Teste chaque élément (isfinite) et renvoie un tableau de vrai/faux de même taille.§Tests each element (isfinite) and returns a true/false array of the same size.
+F tf = isfinite(x)§x est un nombre ou un tableau.§x is a number or array.
 E x = [3 NaN 5 Inf]; s = sum(x(isfinite(x)))§Somme des seules vraies valeurs : 8.§Sum of the real values only: 8.
-@isnumeric,ischar,islogical,iscell,isstruct,isinteger,isfloat,iscellstr,isobject
-B Répond vrai ou faux à la question « est-ce du type testé par {n} ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by {n}?". Used to check function arguments.
-F tf = {n}(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
-V class isa
+V isnan Inf any
 @isnumeric
+B Répond vrai ou faux à la question « est-ce du type testé par isnumeric ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by isnumeric?". Used to check function arguments.
+F tf = isnumeric(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = isnumeric(3.5), b = isnumeric(true)§Vrai pour un nombre, faux pour une valeur logique.§True for a number, false for a logical value.
+V class isa
 @ischar
+B Répond vrai ou faux à la question « est-ce du type testé par ischar ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by ischar?". Used to check function arguments.
+F tf = ischar(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = ischar('abc'), b = ischar({'abc'})§Un texte oui, une cellule non.§A text yes, a cell no.
+V class isa
 @islogical
+B Répond vrai ou faux à la question « est-ce du type testé par islogical ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by islogical?". Used to check function arguments.
+F tf = islogical(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E tf = islogical([1 2] > 1)§Une comparaison donne un tableau logique : vrai.§A comparison gives a logical array: true.
+V class isa
 @iscell
+B Répond vrai ou faux à la question « est-ce du type testé par iscell ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by iscell?". Used to check function arguments.
+F tf = iscell(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = iscell({1, 'a'}), b = iscell([1 2])§Seuls les tableaux à accolades sont des cellules.§Only brace arrays are cells.
+V class isa
 @isstruct
+B Répond vrai ou faux à la question « est-ce du type testé par isstruct ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by isstruct?". Used to check function arguments.
+F tf = isstruct(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E s.nom = 'Ana'; tf = isstruct(s)§Une variable à champs : vrai.§A variable with fields: true.
+V class isa
 @isinteger
+B Répond vrai ou faux à la question « est-ce du type testé par isinteger ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by isinteger?". Used to check function arguments.
+F tf = isinteger(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = isinteger(3), b = isinteger(int8(3))§Teste le type, pas la valeur : 3 est un double.§Tests the type, not the value: 3 is a double.
 X isinteger(3) répond faux.§isinteger(3) answers false.§Pour savoir si un nombre est entier : x == round(x).§To know whether a number is whole: x == round(x).
+V class isa
 @isfloat
+B Répond vrai ou faux à la question « est-ce du type testé par isfloat ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by isfloat?". Used to check function arguments.
+F tf = isfloat(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = isfloat(pi), b = isfloat(int32(1))§Un double oui, un entier typé non.§A double yes, a typed integer no.
+V class isa
 @iscellstr
+B Répond vrai ou faux à la question « est-ce du type testé par iscellstr ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by iscellstr?". Used to check function arguments.
+F tf = iscellstr(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E a = iscellstr({'x', 'y'}), b = iscellstr({'x', 2})§Vrai seulement si chaque case est un texte.§True only if every cell is text.
+V class isa
 @isobject
+B Répond vrai ou faux à la question « est-ce du type testé par isobject ? ». Sert à vérifier les arguments d'une fonction.§Answers true or false to "is this the type tested by isobject?". Used to check function arguments.
+F tf = isobject(x)§x est n'importe quelle valeur ; tf est un seul vrai/faux.§x is any value; tf is a single true/false.
 E tf = isobject([1 2 3])§Un tableau ordinaire n'est pas un objet : faux.§An ordinary array is not an object: false.
-@isscalar,isvector,isrow,iscolumn,ismatrix
-B Teste la forme d'un tableau avec {n} : un seul vrai/faux.§Tests the shape of an array with {n}: a single true/false.
-F tf = {n}(x)§x est la valeur à examiner.§x is the value to examine.
-V size numel isempty
+V class isa
 @isscalar
+B Teste la forme d'un tableau avec isscalar : un seul vrai/faux.§Tests the shape of an array with isscalar: a single true/false.
+F tf = isscalar(x)§x est la valeur à examiner.§x is the value to examine.
 E a = isscalar(7), b = isscalar([7 8])§Un seul élément ou pas.§A single element or not.
+V size numel isempty
 @isvector
+B Teste la forme d'un tableau avec isvector : un seul vrai/faux.§Tests the shape of an array with isvector: a single true/false.
+F tf = isvector(x)§x est la valeur à examiner.§x is the value to examine.
 E a = isvector([1; 2; 3]), b = isvector(eye(2))§Une ligne ou une colonne oui, une matrice non.§A row or column yes, a matrix no.
+V size numel isempty
 @isrow
+B Teste la forme d'un tableau avec isrow : un seul vrai/faux.§Tests the shape of an array with isrow: a single true/false.
+F tf = isrow(x)§x est la valeur à examiner.§x is the value to examine.
 E a = isrow('abc'), b = isrow([1; 2])§Un texte est une ligne de caractères.§A text is a row of characters.
+V size numel isempty
 @iscolumn
+B Teste la forme d'un tableau avec iscolumn : un seul vrai/faux.§Tests the shape of an array with iscolumn: a single true/false.
+F tf = iscolumn(x)§x est la valeur à examiner.§x is the value to examine.
 E x = (1:3)'; tf = iscolumn(x)§La transposée d'une ligne est une colonne.§A transposed row is a column.
+V size numel isempty
 @ismatrix
+B Teste la forme d'un tableau avec ismatrix : un seul vrai/faux.§Tests the shape of an array with ismatrix: a single true/false.
+F tf = ismatrix(x)§x est la valeur à examiner.§x is the value to examine.
 E tf = ismatrix(5)§Tout tableau à 2 dimensions compte, même un seul nombre.§Any 2-dimensional array counts, even a single number.
+V size numel isempty
 @isa
 B Vérifie qu'une valeur appartient à un type ou à une famille de types.§Checks whether a value belongs to a type or a family of types.
 F tf = isa(x, 'classe')§'classe' peut être un type précis ('int8', 'char') ou une famille ('numeric', 'integer', 'float').§'classe' may be a precise type ('int8', 'char') or a family ('numeric', 'integer', 'float').
@@ -670,23 +756,26 @@ F s = dec2hex(n)§n est un entier ou un vecteur.§n is an integer or a vector.
 F s = dec2hex(n, largeur)§largeur fixe le nombre minimal de chiffres.§largeur sets the minimum number of digits.
 E s = [dec2hex(255, 2) dec2hex(128, 2) dec2hex(0, 2)]§Code couleur d'un orange : 'FF8000'.§Color code of an orange: 'FF8000'.
 V hex2dec dec2bin
-@bin2dec,hex2dec
-B Lit un texte écrit en base 2 (bin2dec) ou 16 (hex2dec) et donne le nombre ordinaire.§Reads a text written in base 2 (bin2dec) or 16 (hex2dec) and gives the ordinary number.
-F n = {n}(s)§s est le texte ; les espaces sont ignorés.§s is the text; spaces are ignored.
-V dec2bin dec2hex base2dec
 @bin2dec
+B Lit un texte écrit en base 2 (bin2dec) ou 16 (hex2dec) et donne le nombre ordinaire.§Reads a text written in base 2 (bin2dec) or 16 (hex2dec) and gives the ordinary number.
+F n = bin2dec(s)§s est le texte ; les espaces sont ignorés.§s is the text; spaces are ignored.
 E n = bin2dec('1111 1111')§Huit bits à 1 : 255.§Eight bits set: 255.
+V dec2bin dec2hex base2dec
 @hex2dec
+B Lit un texte écrit en base 2 (bin2dec) ou 16 (hex2dec) et donne le nombre ordinaire.§Reads a text written in base 2 (bin2dec) or 16 (hex2dec) and gives the ordinary number.
+F n = hex2dec(s)§s est le texte ; les espaces sont ignorés.§s is the text; spaces are ignored.
 E n = hex2dec('1F4')§Donne 500.§Gives 500.
-@dec2base,base2dec
-B Convertit entre nombre ordinaire et écriture dans une base de 2 à 36.§Converts between ordinary numbers and writing in a base from 2 to 36.
-V dec2bin dec2hex
+V dec2bin dec2hex base2dec
 @dec2base
+B Convertit entre nombre ordinaire et écriture dans une base de 2 à 36.§Converts between ordinary numbers and writing in a base from 2 to 36.
 F r = dec2base(x, base)§x est un entier positif, base un entier de 2 à 36 ; r est un texte.§x is a non-negative integer, base from 2 to 36; r is text.
 E r = dec2base(100, 8)§100 en base 8 s'écrit '144'.§100 in base 8 is '144'.
+V dec2bin dec2hex
 @base2dec
+B Convertit entre nombre ordinaire et écriture dans une base de 2 à 36.§Converts between ordinary numbers and writing in a base from 2 to 36.
 F n = base2dec(s, base)§s est le texte à lire, base sa base.§s is the text to read, base its base.
 E n = base2dec('2101', 3)§Donne 64.§Gives 64.
+V dec2bin dec2hex
 @int2str
 B Arrondit à l'entier puis transforme en texte, pour composer des messages.§Rounds to an integer then turns into text, to build messages.
 F s = int2str(x)§x est un nombre ou un tableau.§x is a number or array.
@@ -734,24 +823,30 @@ F tf = strcmpi(a, b)§a et b sont des textes ; si l'un est une cellule, on obtie
 E tf = strcmpi({'OUI', 'non', 'Oui'}, 'oui')§Donne 1 0 1.§Gives 1 0 1.
 X == donne une erreur ou compare lettre par lettre.§== raises an error or compares letter by letter.§Pour des textes, utilisez strcmp ou strcmpi.§For texts use strcmp or strcmpi.
 V strcmp lower
-@strncmp,strncmpi
+@strncmp
 B Compare seulement le début de deux textes ; la version avec i ignore la casse.§Compares only the beginning of two texts; the i version ignores case.
-F tf = {n}(a, b, n)§a et b sont les textes, n le nombre de caractères comparés.§a and b are the texts, n the number of characters compared.
+F tf = strncmp(a, b, n)§a et b sont les textes, n le nombre de caractères comparés.§a and b are the texts, n the number of characters compared.
+E tf = strncmp({'data1.csv', 'Data2.csv', 'note.txt'}, 'data', 4)§Seul le premier commence par 'data' en minuscules.§Only the first begins with lowercase 'data'.
 X Faux alors que le début est identique.§False although the beginning matches.§Si un texte a moins de n caractères, la réponse est fausse.§If a text is shorter than n characters, the answer is false.
 V strcmp startsWith
-@strncmp
-E tf = strncmp({'data1.csv', 'Data2.csv', 'note.txt'}, 'data', 4)§Seul le premier commence par 'data' en minuscules.§Only the first begins with lowercase 'data'.
 @strncmpi
+B Compare seulement le début de deux textes ; la version avec i ignore la casse.§Compares only the beginning of two texts; the i version ignores case.
+F tf = strncmpi(a, b, n)§a et b sont les textes, n le nombre de caractères comparés.§a and b are the texts, n the number of characters compared.
 E tf = strncmpi({'data1.csv', 'Data2.csv', 'note.txt'}, 'data', 4)§Les deux premiers conviennent.§The first two match.
-@startsWith,endsWith
-B Vérifie avec {n} le début ou la fin d'un texte.§Checks the beginning or end of a text with {n}.
-F tf = {n}(s, motif)§s est un texte ou une cellule ; motif peut être une cellule de plusieurs choix.§s is a text or cell; motif may be a cell of several choices.
-X L'option 'IgnoreCase' n'a pas d'effet.§The 'IgnoreCase' option has no effect.§Comparez en minuscules : {n}(lower(s), motif).§Compare in lowercase: {n}(lower(s), motif).
-V contains strncmp regexp
+X Faux alors que le début est identique.§False although the beginning matches.§Si un texte a moins de n caractères, la réponse est fausse.§If a text is shorter than n characters, the answer is false.
+V strcmp startsWith
 @startsWith
+B Vérifie avec startsWith le début ou la fin d'un texte.§Checks the beginning or end of a text with startsWith.
+F tf = startsWith(s, motif)§s est un texte ou une cellule ; motif peut être une cellule de plusieurs choix.§s is a text or cell; motif may be a cell of several choices.
 E tf = startsWith({'img01', 'doc', 'img02'}, 'img')§Donne 1 0 1.§Gives 1 0 1.
+X L'option 'IgnoreCase' n'a pas d'effet.§The 'IgnoreCase' option has no effect.§Comparez en minuscules : startsWith(lower(s), motif).§Compare in lowercase: startsWith(lower(s), motif).
+V contains strncmp regexp
 @endsWith
+B Vérifie avec endsWith le début ou la fin d'un texte.§Checks the beginning or end of a text with endsWith.
+F tf = endsWith(s, motif)§s est un texte ou une cellule ; motif peut être une cellule de plusieurs choix.§s is a text or cell; motif may be a cell of several choices.
 E tf = endsWith('photo.jpg', {'.png', '.jpg'})§Vrai : l'une des deux extensions convient.§True: one of the two extensions fits.
+X L'option 'IgnoreCase' n'a pas d'effet.§The 'IgnoreCase' option has no effect.§Comparez en minuscules : endsWith(lower(s), motif).§Compare in lowercase: endsWith(lower(s), motif).
+V contains strncmp regexp
 @reverse
 B Écrit un texte à l'envers.§Writes a text backwards.
 F r = reverse(s)§s est un texte ou une cellule de textes.§s is a text or cell of texts.
@@ -767,25 +862,33 @@ B Compte combien de fois un motif apparaît dans un texte, sans chevauchement.§
 F r = count(s, motif)§s est le texte (ou une cellule), motif ce qu'on compte.§s is the text (or a cell), motif what we count.
 E n = count('le chat et le chien', 'le')§Donne 2.§Gives 2.
 V strfind contains erase
-@extractBefore,extractAfter
-B Récupère avec {n} la partie d'un texte située d'un côté d'un repère.§Gets with {n} the part of a text on one side of a marker.
-F r = {n}(s, motif)§s est le texte, motif le repère (la première occurrence compte).§s is the text, motif the marker (the first occurrence counts).
+@extractBefore
+B Récupère avec extractBefore la partie d'un texte située d'un côté d'un repère.§Gets with extractBefore the part of a text on one side of a marker.
+F r = extractBefore(s, motif)§s est le texte, motif le repère (la première occurrence compte).§s is the text, motif the marker (the first occurrence counts).
+E nom = extractBefore('rapport.pdf', '.')§Le nom sans extension : 'rapport'.§The name without extension: 'rapport'.
 X Le repère est absent et on récupère tout le texte.§The marker is absent and the whole text is returned.§Testez d'abord contains(s, motif). Une position numérique n'est pas acceptée : utilisez s(1:k).§Test contains(s, motif) first. A numeric position is not accepted: use s(1:k).
 V split contains strfind
-@extractBefore
-E nom = extractBefore('rapport.pdf', '.')§Le nom sans extension : 'rapport'.§The name without extension: 'rapport'.
 @extractAfter
+B Récupère avec extractAfter la partie d'un texte située d'un côté d'un repère.§Gets with extractAfter the part of a text on one side of a marker.
+F r = extractAfter(s, motif)§s est le texte, motif le repère (la première occurrence compte).§s is the text, motif the marker (the first occurrence counts).
 E domaine = extractAfter('ana@exemple.org', '@')§Donne 'exemple.org'.§Gives 'exemple.org'.
-@isspace,isletter,isdigit
-B Examine un texte caractère par caractère avec {n} et répond vrai ou faux pour chacun.§Examines a text character by character with {n} and answers true or false for each.
-F tf = {n}(s)§s est le texte ; tf a la même longueur.§s is the text; tf has the same length.
-V isstrprop
+X Le repère est absent et on récupère tout le texte.§The marker is absent and the whole text is returned.§Testez d'abord contains(s, motif). Une position numérique n'est pas acceptée : utilisez s(1:k).§Test contains(s, motif) first. A numeric position is not accepted: use s(1:k).
+V split contains strfind
 @isspace
+B Examine un texte caractère par caractère avec isspace et répond vrai ou faux pour chacun.§Examines a text character by character with isspace and answers true or false for each.
+F tf = isspace(s)§s est le texte ; tf a la même longueur.§s is the text; tf has the same length.
 E s = 'a b c'; s(isspace(s)) = []§Supprime tous les espaces : 'abc'.§Removes every space: 'abc'.
+V isstrprop
 @isletter
+B Examine un texte caractère par caractère avec isletter et répond vrai ou faux pour chacun.§Examines a text character by character with isletter and answers true or false for each.
+F tf = isletter(s)§s est le texte ; tf a la même longueur.§s is the text; tf has the same length.
 E n = sum(isletter('R2-D2'))§Deux lettres.§Two letters.
+V isstrprop
 @isdigit
+B Examine un texte caractère par caractère avec isdigit et répond vrai ou faux pour chacun.§Examines a text character by character with isdigit and answers true or false for each.
+F tf = isdigit(s)§s est le texte ; tf a la même longueur.§s is the text; tf has the same length.
 E s = 'Lot 42B'; chiffres = s(isdigit(s))§Garde les chiffres : '42'.§Keeps the digits: '42'.
+V isstrprop
 @isstrprop
 B Teste chaque caractère d'un texte selon la catégorie demandée.§Tests each character of a text against the requested category.
 F tf = isstrprop(s, categorie)§categorie : 'alpha', 'digit', 'alphanum', 'upper', 'lower', 'wspace' ou 'punct'.§categorie: 'alpha', 'digit', 'alphanum', 'upper', 'lower', 'wspace' or 'punct'.
@@ -808,4 +911,244 @@ B Transforme un tableau de caractères à plusieurs lignes en cellule, une case 
 F c = cellstr(s)§s est le tableau de texte.§s is the character array.
 E c = cellstr(['lun'; 'mar'; 'mer']); premier = c{1}§Trois textes indépendants.§Three separate texts.
 V char iscellstr
+@num2cell
+B Range chaque élément d'un tableau dans sa propre case de cellule. Utile pour mêler ensuite des nombres et du texte.§Puts each element of an array into its own cell. Useful to later mix numbers and text.
+F r = num2cell(x)§x est un tableau ; r est une cellule de même taille.§x is an array; r is a cell of the same size.
+E c = num2cell([12 15 9])§Trois cases contenant chacune un nombre.§Three cells holding one number each.
+V cell struct2cell iscell
+@cell2mat
+B Recolle le contenu d'une cellule en une seule matrice.§Glues the contents of a cell back into one matrix.
+F r = cell2mat(c)§c est une cellule de nombres (ou de textes) dont les blocs s'emboîtent.§c is a cell of numbers (or texts) whose blocks fit together.
+E m = cell2mat({[1; 2], [3 4; 5 6]})§Les blocs côte à côte donnent une matrice 2×3.§Side-by-side blocks give a 2×3 matrix.
+V cell struct2cell iscell
+@numfields
+B Compte les champs d'une structure.§Counts the fields of a structure.
+F r = numfields(s)§s est une structure ; r est un nombre. Pour les noms, utilisez fieldnames.§s is a structure; r is a number. For the names use fieldnames.
+E p.nom = 'Ana'; p.age = 20; p.ville = 'Jacmel'; n = numfields(p)§Trois champs.§Three fields.
+V fieldnames isfield
+@setfield
+B Accède à un champ dont le nom est contenu dans un texte, par exemple choisi par l'utilisateur.§Accesses a field whose name is held in a text, for instance chosen by the user.
+F s2 = setfield(s, 'champ', valeur)§Renvoie une copie de s avec le champ écrit ; s ne change pas.§Returns a copy of s with the field written; s is unchanged.
+E s = struct(); matiere = 'maths'; s = setfield(s, matiere, 17)§Crée le champ maths.§Creates the maths field.
+X La structure n'a pas changé.§The structure did not change.§Récupérez le résultat : s = setfield(s, ...).§Keep the result: s = setfield(s, ...).
+V isfield fieldnames rmfield
+@getfield
+B Accède à un champ dont le nom est contenu dans un texte, par exemple choisi par l'utilisateur.§Accesses a field whose name is held in a text, for instance chosen by the user.
+F v = getfield(s, 'champ')§v est le contenu du champ demandé.§v is the content of the requested field.
+E s.x = 3; s.y = 4; champ = 'y'; v = getfield(s, champ)§Lit le champ dont le nom est dans la variable : 4.§Reads the field named by the variable: 4.
+X Erreur « Champ inexistant ».§Error saying the field does not exist.§Testez avec isfield(s, champ).§Test with isfield(s, champ).
+V isfield fieldnames rmfield
+@rmfield
+B Renvoie une structure sans le champ désigné.§Returns a structure without the named field.
+F s2 = rmfield(s, 'champ')§s est la structure, 'champ' le nom à retirer.§s is the structure, 'champ' the name to remove.
+E p = struct('nom', 'Ben', 'code', 1234); p = rmfield(p, 'code')§Retire une donnée à ne pas afficher.§Removes data that should not be shown.
+X Erreur si le champ n'existe pas.§Error when the field does not exist.§Testez avec isfield d'abord.§Test with isfield first.
+V fieldnames isfield
+@orderfields
+B Range les champs d'une structure par ordre alphabétique.§Sorts the fields of a structure alphabetically.
+F s2 = orderfields(s)§s est la structure ; les valeurs suivent leurs noms.§s is the structure; values follow their names.
+E s = orderfields(struct('poire', 3, 'banane', 5, 'kaki', 1))§Affiche banane, kaki, poire.§Shows banane, kaki, poire.
+V fieldnames isfield
+@struct2cell
+B Extrait les valeurs d'une structure dans une cellule en colonne, sans les noms.§Extracts the values of a structure into a column cell, without the names.
+F c = struct2cell(s)§s est une structure simple ; c suit l'ordre des champs.§s is a single structure; c follows the field order.
+E s = struct('a', 4, 'b', 9); total = sum(cell2mat(struct2cell(s)))§Additionne les valeurs de tous les champs : 13.§Adds the values of all fields: 13.
+V fieldnames cell struct
+@cell2struct
+B Construit une structure à partir d'une cellule de valeurs et d'une liste de noms.§Builds a structure from a cell of values and a list of names.
+F s = cell2struct(valeurs, noms, dim)§valeurs et noms sont des cellules de même longueur ; dim est la dimension le long de laquelle sont les champs (1 : colonne, 2 : ligne).§valeurs and noms are cells of equal length; dim is the dimension holding the fields (1: column, 2: row).
+E s = cell2struct({'Léa', 19}, {'nom', 'age'}, 2)§Les valeurs sont en ligne, donc dim = 2.§Values are in a row, so dim = 2.
+V fieldnames cell struct
+@bsxfun
+B Applique une opération entre deux tableaux en répétant automatiquement la dimension qui ne contient qu'un élément.§Applies an operation between two arrays, automatically repeating any dimension holding a single element.
+F C = bsxfun(f, A, B)§f est une fonction à deux entrées (@plus, @times…), A et B les tableaux.§f is a two-input function (@plus, @times…), A and B the arrays.
+E T = bsxfun(@times, (1:5)', 1:5)§Table de multiplication 5×5.§A 5×5 multiplication table.
+V plus times repmat arrayfun
+@func2str
+B Passe d'une fonction à son texte et inversement : utile pour l'afficher ou la choisir à partir d'un texte.§Goes from a function to its text and back: useful to display it or pick it from a text.
+F r = func2str(f)§f est une poignée de fonction ; r est son écriture en texte.§f is a function handle; r is its text form.
+E f = @(t) 3*t + 2; titre = ['y = ' func2str(f)]§Titre construit à partir de la formule.§A title built from the formula.
+V feval
+@str2func
+B Passe d'une fonction à son texte et inversement : utile pour l'afficher ou la choisir à partir d'un texte.§Goes from a function to its text and back: useful to display it or pick it from a text.
+F f = str2func(s)§s est un nom de fonction ('cos') ou une formule '@(x) ...' ; f s'utilise comme une fonction.§s is a function name ('cos') or a formula '@(x) ...'; f is used like a function.
+E f = str2func('@(x) x.^2 - 1'); y = f([1 2 3])§Donne 0 3 8.§Gives 0 3 8.
+V feval
+@deal
+B Affecte plusieurs variables en une seule ligne.§Assigns several variables in a single line.
+F [a, b] = deal(x, y)§a reçoit x, b reçoit y.§a receives x, b receives y.
+F [a, b] = deal(x)§Avec une seule entrée, chaque sortie reçoit x.§With a single input, every output receives x.
+E a = 1; b = 2; [a, b] = deal(b, a)§Échange deux variables.§Swaps two variables.
+V size
+@nargin
+B Dans une fonction, indique combien d'arguments l'appelant a donnés. Sert à fournir des valeurs par défaut.§Inside a function, tells how many arguments the caller gave. Used to supply default values.
+F nargin§Aucun argument ; à utiliser dans un fichier de fonction.§No argument; use it inside a function file.
+E function r = saluer(nom), if nargin < 1, nom = 'ami'; end, r = ['Bonjour ' nom]; end§nom prend une valeur par défaut s'il manque.§nom gets a default value when missing.
+V exist nargin nargout
+@nargout
+B Dans une fonction, indique combien de résultats l'appelant demande. Permet d'éviter un calcul inutile.§Inside a function, tells how many results the caller asks for. Lets you skip useless work.
+F nargout§Aucun argument ; à utiliser dans un fichier de fonction.§No argument; use it inside a function file.
+E function [s, m] = bilan(v), s = sum(v); if nargout > 1, m = mean(v); end, end§La moyenne n'est calculée que si elle est demandée.§The mean is computed only when requested.
+V exist nargin nargout
+@warning
+B Signale un problème sans arrêter le programme, contrairement à error.§Reports a problem without stopping the program, unlike error.
+F warning('message')§Affiche « Attention : message ».§Shows the message as a warning.
+F warning('format %d', valeur)§Le message est composé comme avec fprintf.§The message is built as with fprintf.
+E stock = 2; if stock < 5, warning('Stock bas : %d', stock), end§Le programme continue après l'avertissement.§The program goes on after the warning.
+X warning('off') affiche « off » au lieu de couper les avertissements.§warning('off') prints "off" instead of silencing warnings.§MiniLab ne permet pas de désactiver les avertissements.§MiniLab cannot turn warnings off.
+V error disp fprintf
+@exist
+B Dit si un nom est déjà utilisé, et par quoi.§Tells whether a name is already used, and by what.
+F r = exist('nom')§r vaut 1 (variable), 2 (fichier .m du dossier courant), 5 (fonction de MiniLab) ou 0 (rien).§r is 1 (variable), 2 (.m file in the current folder), 5 (MiniLab function) or 0 (nothing).
+E if ~exist('compteur'), compteur = 0; end, compteur = compteur + 1§Crée la variable seulement la première fois.§Creates the variable only the first time.
+V isvarname isfield who
+@isvarname
+B Vérifie qu'un texte peut servir de nom de variable : une lettre d'abord, puis lettres, chiffres ou _.§Checks that a text can be a variable name: a letter first, then letters, digits or _.
+F tf = isvarname('nom')§Répond vrai ou faux.§Answers true or false.
+E a = isvarname('note_2'), b = isvarname('2note')§Un nom ne commence pas par un chiffre.§A name cannot start with a digit.
+V exist iskeyword isvarname
+@iskeyword
+B Vérifie si un texte est un mot réservé du langage (if, for, end…).§Checks whether a text is a reserved word of the language (if, for, end…).
+F tf = iskeyword('mot')§Répond vrai ou faux ; le mot est obligatoire.§Answers true or false; the word is required.
+E a = iskeyword('while'), b = iskeyword('pi')§pi est une fonction, pas un mot réservé.§pi is a function, not a reserved word.
+V exist iskeyword isvarname
+@pause
+B Fait attendre le programme, par exemple entre deux étapes d'une animation.§Makes the program wait, for example between two steps of an animation.
+F pause(secondes)§Durée d'attente, qui peut être décimale.§Waiting time, which may be fractional.
+E for k = 3:-1:1, disp(k), pause(0.2), end§Un compte à rebours.§A countdown.
+V tic toc input
+@display
+B Affiche une valeur précédée de son nom, comme quand on omet le point-virgule.§Shows a value with its name, as when the semicolon is omitted.
+F display(x)§x est une variable ou une valeur (affichée alors sous le nom ans).§x is a variable or a value (then shown as ans).
+E total = 4*25; display(total)§Affiche total = 100.§Shows total = 100.
+V disp fprintf
+@format
+B Règle le nombre de décimales à l'écran. La valeur en mémoire ne change pas.§Sets how many decimals are shown. The stored value does not change.
+F format long§Beaucoup de chiffres.§Many digits.
+F format short§4 décimales, le réglage habituel.§4 decimals, the usual setting.
+F format§Sans rien : revient au réglage habituel.§With nothing: back to the usual setting.
+E format bank; prix = 1234.5678, format short§Deux décimales, comme pour de l'argent.§Two decimals, as for money.
+E format rat; r = 0.75, format short§Affiche la fraction 3/4.§Shows the fraction 3/4.
+V disp fprintf num2str
+@more
+B Accepté pour la compatibilité avec les scripts MATLAB : MiniLab n'interrompt pas l'affichage page par page.§Accepted for compatibility with MATLAB scripts: MiniLab does not page the output.
+F more off§Sans effet visible.§No visible effect.
+E more off; disp(1:5)§Un script MATLAB commençant ainsi fonctionne.§A MATLAB script starting this way works.
+V exist pwd
+@ver
+B Indique le nom du logiciel : MiniLab.§Tells the name of the software: MiniLab.
+F ver§Écrit le nom ; il n'y a pas de liste de boîtes à outils.§Prints the name; there is no toolbox list.
+E ver§Affiche MiniLab.§Shows MiniLab.
+V exist pwd
+@version
+B Renvoie le texte qui identifie le logiciel.§Returns the text identifying the software.
+F v = version§v est un texte.§v is a text.
+E v = version; est_minilab = strcmp(v, 'MiniLab')§Permet à un script de savoir qu'il tourne dans MiniLab.§Lets a script know it runs in MiniLab.
+V exist pwd
+@computer
+B Donne un code qui identifie le type de système de l'ordinateur.§Gives a code identifying the computer's system type.
+F c = computer§c est un texte, différent sous Windows, Mac et Linux.§c is a text, different on Windows, Mac and Linux.
+E c = computer§Affiche le code de votre système.§Shows the code of your system.
+V exist pwd
+@plus
+B plus est la forme « fonction » d'un opérateur élément par élément. Elle sert quand il faut passer une opération à bsxfun ou arrayfun.§plus is the function form of an element-wise operator. Used when an operation must be passed to bsxfun or arrayfun.
+F c = plus(a, b)§a et b sont des tableaux de même taille, ou des nombres seuls.§a and b are arrays of the same size, or single numbers.
+E c = plus([1 2], [10; 20])§Comme a + b : les dimensions se répètent, résultat 2×2.§Like a + b: dimensions expand, 2×2 result.
+V bsxfun arrayfun
+@minus
+B minus est la forme « fonction » d'un opérateur élément par élément. Elle sert quand il faut passer une opération à bsxfun ou arrayfun.§minus is the function form of an element-wise operator. Used when an operation must be passed to bsxfun or arrayfun.
+F c = minus(a, b)§a et b sont des tableaux de même taille, ou des nombres seuls.§a and b are arrays of the same size, or single numbers.
+E ecarts = minus([14 11 17], 12)§Comme v - 12 : 2 -1 5.§Like v - 12: 2 -1 5.
+V bsxfun arrayfun
+@times
+B times est la forme « fonction » d'un opérateur élément par élément. Elle sert quand il faut passer une opération à bsxfun ou arrayfun.§times is the function form of an element-wise operator. Used when an operation must be passed to bsxfun or arrayfun.
+F c = times(a, b)§a et b sont des tableaux de même taille, ou des nombres seuls.§a and b are arrays of the same size, or single numbers.
+E c = times([2 3 4], [5 6 7])§Comme .* : 10 18 28.§Like .*: 10 18 28.
+V bsxfun arrayfun
+@rdivide
+B rdivide est la forme « fonction » d'un opérateur élément par élément. Elle sert quand il faut passer une opération à bsxfun ou arrayfun.§rdivide is the function form of an element-wise operator. Used when an operation must be passed to bsxfun or arrayfun.
+F c = rdivide(a, b)§a et b sont des tableaux de même taille, ou des nombres seuls.§a and b are arrays of the same size, or single numbers.
+E c = rdivide([10 20 30], [2 5 10])§Comme ./ : 5 4 3.§Like ./: 5 4 3.
+V bsxfun arrayfun
+@ldivide
+B ldivide est la forme « fonction » d'un opérateur élément par élément. Elle sert quand il faut passer une opération à bsxfun ou arrayfun.§ldivide is the function form of an element-wise operator. Used when an operation must be passed to bsxfun or arrayfun.
+F c = ldivide(a, b)§a et b sont des tableaux de même taille, ou des nombres seuls.§a and b are arrays of the same size, or single numbers.
+E c = ldivide([2 5 10], [10 20 30])§Division « à l'envers » : b divisé par a, donc 5 4 3.§Reversed division: b divided by a, so 5 4 3.
+X Le quotient est inversé.§The quotient is upside down.§ldivide(a, b) calcule b ./ a.§ldivide(a, b) computes b ./ a.
+V bsxfun arrayfun
+@mtimes
+B Forme fonction du produit matriciel A*B (lignes par colonnes).§Function form of the matrix product A*B (rows by columns).
+F C = mtimes(A, B)§Le nombre de colonnes de A doit égaler le nombre de lignes de B.§The number of columns of A must equal the number of rows of B.
+E s = mtimes([2 3], [4; 5])§Produit ligne par colonne : 2×4 + 3×5 = 23.§Row times column: 2×4 + 3×5 = 23.
+V times mpower dot
+@mrdivide
+B Forme fonction de A/B : cherche x tel que x*B = A.§Function form of A/B: finds x with x*B = A.
+F x = mrdivide(A, B)§A et B ont le même nombre de colonnes.§A and B have the same number of columns.
+E x = mrdivide([6 8], [2 0; 0 4])§x vaut [3 2].§x is [3 2].
+V inv linsolve pinv
+@mldivide
+B Forme fonction de A\B : résout le système A*x = B.§Function form of A\B: solves the system A*x = B.
+F x = mldivide(A, B)§A contient les coefficients, B le second membre.§A holds the coefficients, B the right-hand side.
+E x = mldivide([1 1; 1 -1], [10; 2])§Deux nombres de somme 10 et de différence 2 : 6 et 4.§Two numbers with sum 10 and difference 2: 6 and 4.
+V inv linsolve pinv
+@mpower
+B Forme fonction de A^n : multiplie une matrice carrée par elle-même.§Function form of A^n: multiplies a square matrix by itself.
+F C = mpower(A, n)§A est une matrice carrée ou un nombre, n l'exposant.§A is a square matrix or a number, n the exponent.
+E F = mpower([1 1; 1 0], 10)§Les puissances de cette matrice donnent la suite de Fibonacci (55).§Powers of this matrix give the Fibonacci sequence (55).
+V power mtimes expm
+@eq
+B eq est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§eq is the function form of a comparison; the result is true or false for each element.
+F tf = eq(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = eq([5 7 5], 5)§Égal à (==) : 1 0 1.§Equal to (==): 1 0 1.
+V isequal find any
+@lt
+B lt est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§lt is the function form of a comparison; the result is true or false for each element.
+F tf = lt(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = lt([8 10 12], 10)§Strictement inférieur (<) : 1 0 0.§Strictly less (<): 1 0 0.
+V isequal find any
+@gt
+B gt est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§gt is the function form of a comparison; the result is true or false for each element.
+F tf = gt(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = gt([8 10 12], 10)§Strictement supérieur (>) : 0 0 1.§Strictly greater (>): 0 0 1.
+V isequal find any
+@le
+B le est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§le is the function form of a comparison; the result is true or false for each element.
+F tf = le(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = le([8 10 12], 10)§Inférieur ou égal (<=) : 1 1 0.§Less or equal (<=): 1 1 0.
+V isequal find any
+@ge
+B ge est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§ge is the function form of a comparison; the result is true or false for each element.
+F tf = ge(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = ge([8 10 12], 10)§Supérieur ou égal (>=) : 0 1 1.§Greater or equal (>=): 0 1 1.
+V isequal find any
+@ne
+B ne est la forme « fonction » d'une comparaison ; le résultat est vrai ou faux pour chaque élément.§ne is the function form of a comparison; the result is true or false for each element.
+F tf = ne(a, b)§a et b sont de même taille, ou l'un est un seul nombre.§a and b have the same size, or one is a single number.
+E tf = ne([5 7 5], 5)§Différent de (~=) : 0 1 0.§Different from (~=): 0 1 0.
+V isequal find any
+@and
+B Forme fonction de & : vrai quand les deux conditions sont vraies.§Function form of &: true when both conditions are true.
+F tf = and(a, b)§a et b sont logiques ou numériques (0 = faux).§a and b are logical or numeric (0 = false).
+E age = [15 22 40]; tf = and(age >= 18, age < 30)§Seul le deuxième est dans la tranche.§Only the second is in the range.
+V xor not any all
+@or
+B Forme fonction de | : vrai quand au moins une condition est vraie.§Function form of |: true when at least one condition is true.
+F tf = or(a, b)§a et b sont logiques ou numériques (0 = faux).§a and b are logical or numeric (0 = false).
+E x = [-5 3 12]; dehors = or(x < 0, x > 10)§Valeurs hors de l'intervalle : 1 0 1.§Values outside the range: 1 0 1.
+V xor not any all
+@not
+B Forme fonction de ~ : le vrai devient faux et inversement.§Function form of ~: true becomes false and vice versa.
+F r = not(a)§a est logique ou numérique.§a is logical or numeric.
+E present = [true false true]; absents = find(not(present))§Numéro de l'absent : 2.§Number of the absent one: 2.
+V and or xor
+@uminus
+B Forme fonction du signe moins : change le signe.§Function form of the minus sign: flips the sign.
+F r = uminus(a)§a est un nombre ou un tableau.§a is a number or array.
+E r = uminus([3 -4 0])§Donne -3 4 0.§Gives -3 4 0.
+V and or xor
+@who
+B Liste les noms des variables en mémoire.§Lists the names of the variables in memory.
+F who§Aucun argument ; pour la taille et la classe, utilisez whos.§No argument; for size and class use whos.
+E a = 5; nom = 'Ana'; who§Affiche a et nom.§Shows a and nom.
+V whos clear exist
 """
