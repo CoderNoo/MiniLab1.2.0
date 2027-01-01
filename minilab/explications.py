@@ -1,6 +1,7 @@
 """Explications détaillées des fonctions courantes (affichées dans la Documentation).
 Une ligne par élément, champs séparés par § :
 @nom · B à quoi ça sert · F forme d'appel · E exemple commenté · X erreur fréquente, puis le remède · V fonctions voisines."""
+import importlib
 
 TEXTE = r"""
 @linspace
@@ -531,27 +532,31 @@ V tic
 
 
 def lire(texte):
-    result, name = {}, None
+    result, names = {}, []
     for line in texte.split("\n"):
-        if line.startswith("@"):
-            name = line[1:].strip()
-            result[name] = {"but": None, "formes": [], "pas": [], "erreurs": [], "see": []}
-        elif name and line[:2] in ("B ", "F ", "E ", "X ", "V "):
-            kind, parts = line[0], line[2:].split("§")
-            entry = result[name]
-            if kind == "V":
-                entry["see"] = parts[0].split()
-                continue
-            if kind == "B":
-                entry["but"] = tuple(parts[:2])
-                continue
-            if kind == "X":
-                entry["erreurs"].append(tuple(parts[:4]))
-                continue
-            head = parts[0]
-            fr, en = (parts + ["", ""])[1:3]
-            entry["formes" if kind == "F" else "pas"].append((head, fr, en))
+        if line.startswith("@"):                       # « @a,b,c » : une même explication, {n} devenant chaque nom
+            names = [x.strip() for x in line[1:].split(",") if x.strip()]
+            for name in names:
+                result[name] = {"but": None, "formes": [], "pas": [], "erreurs": [], "see": []}
+        elif line[:2] in ("B ", "F ", "E ", "X ", "V "):
+            kind = line[0]
+            for name in names:
+                parts, entry = line[2:].replace("{n}", name).split("§"), result[name]
+                if kind == "V":
+                    entry["see"] = [o for o in parts[0].split() if o != name]
+                elif kind == "B":
+                    entry["but"] = tuple((parts + parts)[:2])
+                elif kind == "X":
+                    entry["erreurs"].append(tuple((parts + ["", "", ""])[:4]))
+                else:
+                    head, fr, en = (parts + ["", ""])[:3]
+                    entry["formes" if kind == "F" else "pas"].append((head, fr, en))
     return result
 
 
 EXPLICATIONS = lire(TEXTE)
+for _lot in range(1, 5):                               # explications_1.py à explications_4.py : les autres familles
+    try:
+        EXPLICATIONS.update(lire(importlib.import_module(f".explications_{_lot}", __package__).TEXTE))
+    except ModuleNotFoundError:
+        pass
