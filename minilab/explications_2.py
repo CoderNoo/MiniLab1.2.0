@@ -477,14 +477,19 @@ B La commande {n} est acceptée pour que les programmes venus de Matlab tournent
 F {n}§Ne fait rien.§Does nothing.
 E {n}, disp('suite du programme')§L'exécution continue normalement.§Execution just goes on.
 V disp whos
-@addpath,rmpath
-B Acceptée par compatibilité, sans effet : MiniLab cherche vos fonctions dans le dossier courant.§Accepted for compatibility, no effect: MiniLab looks for your functions in the current folder.
-F {n}('dossier')§Le dossier est ignoré.§The folder is ignored.
-E {n}('outils'), disp(pwd)§Rien ne change ; vos fonctions doivent être dans ce dossier.§Nothing changes; your functions must be in this folder.
-X Vos fonctions d'un autre dossier restent introuvables.§Functions in another folder stay unknown.§Placez-les dans le dossier courant ou changez de dossier avec cd.§Put them in the current folder or change folder with cd.
-V cd path which
+@addpath
+B Ajoute un dossier à la liste où MiniLab cherche vos fonctions et scripts, après le dossier courant. Utile pour ranger vos fonctions à part.§Adds a folder to the places where MiniLab looks for your functions and scripts, after the current folder. Handy to keep functions apart.
+F addpath('dossier')§dossier est un dossier existant ; il reste pris en compte jusqu'à la fermeture de MiniLab ou rmpath.§folder must exist; it stays until MiniLab closes or rmpath.
+E mkdir('outils'), addpath('outils'), path§path affiche le dossier courant puis les dossiers ajoutés.§path shows the current folder, then the added ones.
+X « Dossier introuvable ».§“Folder not found”.§Le dossier doit exister : vérifiez son nom, ou créez-le avec mkdir.§The folder must exist: check its name, or create it with mkdir.
+V rmpath path cd
+@rmpath
+B Retire un dossier ajouté par addpath : ses fonctions ne sont plus trouvées.§Removes a folder added with addpath: its functions are no longer found.
+F rmpath('dossier')§Un dossier absent de la liste est simplement ignoré.§A folder not in the list is simply ignored.
+E mkdir('outils'), addpath('outils'), rmpath('outils'), path§Seul le dossier courant reste.§Only the current folder remains.
+V addpath path
 @path,which
-B path affiche le dossier courant ; which dit d'où vient une fonction (intégrée ou fichier à vous).§path shows the current folder; which tells where a function comes from (built-in or your file).
+B path affiche le dossier courant puis les dossiers ajoutés par addpath ; which dit d'où vient une fonction (intégrée ou fichier à vous).§path shows the current folder then those added with addpath; which tells where a function comes from (built-in or your file).
 F path§Affiche le dossier de travail.§Prints the working folder.
 F which nom§nom est la fonction cherchée.§nom is the function looked up.
 E which mean§Indique que mean est intégrée à MiniLab.§Says mean is built into MiniLab.
